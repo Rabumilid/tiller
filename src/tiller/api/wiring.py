@@ -79,7 +79,7 @@ def open_market(settings: Settings, call: StartSession, clock: Clock,
 def new_session(settings: Settings, connect: Callable[..., McpClient] = McpClient, **models) -> Callable[..., Session]:
     def make(call: StartSession, engine: Engine, clock: MarketClock, own: Engine, seen: Callable[[Market], None]) -> Session:
         return Session(
-            call.run_id, engine, clock, on_market=seen,
+            call.run_id, engine, clock, on_market=seen, brief=call.brief,
             open_market=lambda clock: open_market(settings, call, clock, connect),
             # One ledger, in real time, for all runs. Four market weeks in an hour are still one week of budget.
             models=lambda: connect_models(own, SystemClock(), scope=f"{call.run_id}:", **models))

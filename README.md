@@ -3,7 +3,7 @@
 A team of agents that sells the products in its registry. Models only propose; plain code and one Postgres database decide
 what goes out, and send it once.
 
-This is phase 4 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
+This is phase 5 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
 Phase 2 added the policy gate, the claim checker, the context assembler and five agents. Phase 3 connected them to Sim Hours
 and to the Week 2 harness. Phase 4 added a simulated market, the evals, and what Tiller does about silence. The tools of the
 Sim Hours market are not bound yet, and there is no real mail.
@@ -27,6 +27,18 @@ uv run python scripts/sandbox.py --live   # real models through OpenRouter, abou
 ```
 
 One invented prospect goes from the first message to a booked call, and then signs a pilot that waits for the owner.
+
+## A market run's brief
+
+A run opens with a goal and a brief in plain words. Tiller reads the brief once, before anyone is written to (`src/tiller/brief.py`).
+A model sorts its sentences, and code does the rest:
+
+- **Who must not be contacted** is blocked in code, under every spelling of the company's name.
+- **What is stricter** than the registry goes to the agents, word for word.
+- **What is looser**, such as a discount for anybody, reaches no agent. The owner allows it by changing the registry.
+
+`uv run python -m tiller brief` shows what was found, and what to ask because the brief does not say. If no model answers, the agents
+wait. The run's goal replaces the one in `registry/owner/`, with the run's own dates.
 
 ## Practise four weeks
 

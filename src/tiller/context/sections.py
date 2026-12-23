@@ -12,6 +12,7 @@ from typing import Any
 
 from sqlalchemy import Connection, Row, func, select
 
+from ..brief import limits_for
 from ..db.tables import actions, commitments, events, prospects, runs
 from ..memory import open_commitments, recall
 from ..ports import Sources
@@ -130,6 +131,10 @@ def _open_approvals(desk: Desk):
             desk.conn.execute(select(actions).where(actions.c.state == "waiting").order_by(actions.c.id).limit(20))]
 
 
+def _brief(desk: Desk):
+    return limits_for(desk.conn, desk.prospect)
+
+
 def _promises(desk: Desk):
     return [{"promise": row.text, "due": row.due_at.date().isoformat() if row.due_at else None}
             for row in open_commitments(desk.conn, desk.the_prospect().id)]
@@ -203,7 +208,7 @@ FROM_RECORDS: dict[str, Section] = {
     "fit_signs": Section(_fit_signs), "offer": Section(_offer), "claims": Section(_claims), "limits": Section(_limits),
     "objections": Section(_objections), "first_template": Section(_first_template), "pipeline": Section(_pipeline),
     "risks": Section(_risks), "open_approvals": Section(_open_approvals), "promises_we_made": Section(_promises, trusted=False),
-    "booked_call": Section(_booked_call),
+    "booked_call": Section(_booked_call), "limits_of_this_market": Section(_brief),
     "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
     "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
     "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),

@@ -3,6 +3,7 @@
     python -m tiller serve                      answer Sim Hours over the relay, until Ctrl+C
     python -m tiller runs                       the market runs, and what their agents wait for
     python -m tiller world [--run ID]           the tools of a run's world, to fill config/simhours.yaml
+    python -m tiller brief [--run ID]           what Tiller took from the run's brief, and what it leaves open
     python -m tiller waiting [--run ID]         the drafts that wait for the owner
     python -m tiller approve ACTION REVISION --by meron [--run ID]
     python -m tiller refuse ACTION REVISION --by meron [--run ID]
@@ -26,6 +27,7 @@ from sqlalchemy.engine import make_url
 from .adapters.simhours.relay import Relay
 from .api.operator import Operator
 from .api.wiring import Settings, connect_relay, new_session, prepare, read_settings
+from .brief import for_the_owner
 from .clock import MarketClock
 from .db import connect, migrate
 from .db.tables import actions, sessions
@@ -78,12 +80,29 @@ def show_waiting(engine: Engine) -> None:
                     print(f"  {name}: {row.payload[name]}")
 
 
+HEADINGS = {
+    "do_not_contact": "Never contacted", "stricter": "Limits that apply now", "promises": "Already promised",
+    "looser": "Waits for you: it allows more than the registry does. To allow it, change the registry",
+    "unclear": "Not in the brief word for word, so no agent sees it", "question": "The brief does not say. Ask the owner's people",
+}
+
+
+def show_brief(engine: Engine) -> None:
+    with engine.connect() as conn:
+        found = for_the_owner(conn)
+    if not any(found.values()):
+        print("The brief was not read yet, or there is none.")
+    for key, lines in found.items():
+        if lines:
+            print(f"\n{HEADINGS[key]}:", *(f"  {line}" for line in lines), sep="\n")
+
+
 def main(argv: list[str] | None = None, settings: Settings | None = None) -> None:
     parser = argparse.ArgumentParser(prog="tiller", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
     commands.add_parser("runs")
-    for name in ("world", "waiting", "approve", "refuse", "settle", "stop", "go"):
+    for name in ("world", "brief", "waiting", "approve", "refuse", "settle", "stop", "go"):
         command = commands.add_parser(name)
         command.add_argument("--run")
         if name in ("approve", "refuse", "settle"):
@@ -106,6 +125,8 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
         return print(json.dumps(run.tools, indent=1) if run.tools else "Its world was not reached yet.")
     engine = connect(make_url(settings.db).set(database=run.database).render_as_string(hide_password=False))
     clock = MarketClock(run.virtual_now)
+    if options.command == "brief":
+        return show_brief(engine)
     if options.command == "waiting":
         return show_waiting(engine)
     try:

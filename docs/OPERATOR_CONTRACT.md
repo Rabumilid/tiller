@@ -27,4 +27,7 @@ are still on it. `ignored`, it is saved, and no agent will act on it.
   `config/simhours.yaml` is empty. When a run opens, `python -m tiller world` prints the tools.
 - **The name of the token** for the world's door. The check sends none. Tiller takes `operator_token`, `app_token` or `token`,
   else any field that ends in `token`.
-- **Fields of the goal** beyond its text and measure. They are saved with the run, but no agent reads them yet.
+- **Fields of the goal** beyond its text and measure. Tiller reads a whole-number `target` if there is one. It knows no field for the
+  last day, so a run's goal lasts as long as the one in `registry/owner/` (27 days) from the market's first day.
+- **How to ask the owner's people.** `python -m tiller brief` lists what the brief leaves open. If the market has a tool or a
+  mailbox for such questions, it is still to be connected.

@@ -30,6 +30,7 @@ FACTS = {
 KEYS = {"OPENROUTER_BASE_URL": "http://models.test", "OPENROUTER_API_KEY": "none"}
 
 CLEAN = {"claims": [], "other_terms": [], "apology_or_correction": False}
+SORTED = {"do_not_contact": [], "stricter": [], "promises": [], "looser": []}
 REPLY = {"text": "", "claims": [], "book_slot": None, "declined": False, "stop_contact": False, "promises": [], "notes": [],
          "ask_the_owner": None}
 
@@ -51,6 +52,7 @@ class Brain:
             "outreach": {"opener": "Your changelog lists nine fixes to refund and skip rules this quarter.", "claims": []},
             "checker": CLEAN,
             "summary": {"summary": "They asked about refunds and we answered."},
+            "brief": SORTED,
             "pilot": {"brief": "A desk for refund and skip requests, and one change."},
         }
 
@@ -69,7 +71,7 @@ class Brain:
     def __call__(self, messages):
         system, data = messages[0]["content"], json.loads(messages[1]["content"])
         who = (system.split()[3] if system.startswith("You are the") else
-               "checker" if system.startswith("You check") else "summary")
+               "checker" if system.startswith("You check") else "brief" if system.startswith("You sort") else "summary")
         self.asked.append((who, system, data))
         answer = self.answers[who]
         return json.dumps(answer(data) if callable(answer) else answer)

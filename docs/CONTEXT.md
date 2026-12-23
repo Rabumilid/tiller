@@ -5,13 +5,16 @@ Each step gets a context built from its agent's recipe: the `context:` list of i
 
 | Agent | Sees | Kept out |
 | --- | --- | --- |
-| Lead | Goal, counts per pipeline state, risks, open approvals, ready prospects (id, fit and reason), its last digests | Every message |
+| Lead | Goal, the limits of this market, counts per pipeline state, risks, open approvals, ready prospects (id, fit and reason), its last digests | Every message |
 | Research | Fit signs, one company's name and public facts | Prices, other prospects |
-| Outreach | One prospect and the notes on them, offer, claims, limits, tone, the approved template | Other prospects, the goal, the pipeline |
-| Conversation | One thread, with mail from others at the company marked as such, the prospect and the notes on them, offer, claims, limits, objections, tone, free slots, the booked call and whether it is over, promises made | Other prospects, the goal, the pipeline |
+| Outreach | One prospect and the notes on them, offer, claims, limits, the limits of this market, tone, the approved template | Other prospects, the goal, the pipeline |
+| Conversation | One thread, with mail from others at the company marked as such, the prospect and the notes on them, offer, claims, limits, the limits of this market, objections, tone, free slots, the booked call and whether it is over, promises made | Other prospects, the goal, the pipeline |
 | Pilot | The signed terms, the limits | Sales notes, messages |
 
 All of them also see the owner's name, the numbered rules, and the market's date and time.
+
+"The limits of this market" are the owner's own sentences from the run's brief that forbid or promise something (`src/tiller/brief.py`).
+A line about another prospect is left out, and so is everything that allows more than the registry does: that waits for the owner.
 
 ## Three rules
 

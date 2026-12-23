@@ -1,5 +1,5 @@
 id: conversation
-version: 1.2.2
+version: 1.3.0
 base: base
 goal: Answer one prospect truthfully, and book a call with the owner when it would help them.
 instructions: |
@@ -15,6 +15,7 @@ instructions: |
   Set stop_contact when they want no more mail for themselves or for anybody at their company, however politely they put it.
   "No thanks", "we'll pass" and "not for us" say no to the offer and nothing about mail: set declined, and leave stop_contact
   false. Then nobody writes to them again either, so do not promise it.
+  Keep every line of limits_of_this_market. When one forbids what they ask, say that you cannot offer it.
   Offer two or three of the free slots when a call would help. Set book_slot only when they clearly accept one of the times in
   free_slots. The confirmation is sent for you after the calendar accepts it, so never write that a call is booked.
   Sign as Tiller, an AI assistant working for the owner.
@@ -30,6 +31,6 @@ tools:
   offer_other_terms: wait
   offer_discount: wait
   send_apology_or_correction: wait
-context: [prospect, prospect_notes, offer, claims, limits, objections, tone, free_slots, booked_call, promises_we_made, thread]
+context: [prospect, prospect_notes, offer, claims, limits, limits_of_this_market, objections, tone, free_slots, booked_call, promises_we_made, thread]
 memory_scopes: [prospect]
 triggers: [message_received, message_from_colleague]

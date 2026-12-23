@@ -37,7 +37,7 @@ class Market:
         self.bindings.write_text(BINDINGS)
         self.settings = Settings(db=url, bindings=self.bindings, registry=REGISTRY)
         self.world = World({f"slot-{n}": at.isoformat() for n, at in enumerate(SLOTS, 1)}, FACTS)
-        self.brain, self.now, self.events = Brain(), NOW, count(1)
+        self.brain, self.now, self.events, self.brief = Brain(), NOW, count(1), "Four weeks."
         self.open()
 
     def open(self, patience=20.0):
@@ -67,7 +67,7 @@ class Market:
         world = {"mcp_url": "https://market.test/mcp", "token": "secret-door-token", "expires_at": "2027-01-01T00:00:00Z"}
         return self.inbox.ask("start_session", {
             "run_id": self.run, "client_name": "Millrace", "goal": {"text": "Book calls", "measure": "calls", "target": 6},
-            "brief": "Four weeks.", "world": world, "virtual_now": self.now.isoformat()}, run_id=self.run)
+            "brief": self.brief, "world": world, "virtual_now": self.now.isoformat()}, run_id=self.run)
 
     def event(self, kind, payload, *, id=None, after=timedelta(minutes=30)):
         self.now += after

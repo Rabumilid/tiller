@@ -2,6 +2,7 @@
 
 import logging
 import threading
+import time
 from collections.abc import Callable
 from datetime import datetime
 
@@ -12,10 +13,12 @@ from sqlalchemy.engine import make_url
 from ..clock import MarketClock, SystemClock
 from ..db import connect, create, migrate
 from ..db.tables import contract_answers, sessions
+from ..registry import take_goal
 from .contract import DESCRIBE, Deliver, StartSession, Stop
 from .session import Market, Session
 
 log = logging.getLogger("tiller.operator")
+OPENING = 10.0  # seconds that a first event waits for its run to open
 CHECK = "check-"  # what a contract check puts in front of every value
 
 
@@ -75,6 +78,8 @@ class Operator:
             return {"event_id": call.event_id, "status": "ignored"}
         if first := self._first(session.run_id, "deliver", call.event_id):
             return first
+        end = time.monotonic() + within
+        session.opened(min(within, OPENING))
         self._reach(session, call.virtual_now)
         event = session.take(call.event_id, call.kind, call.payload)
         if session.stopped:
@@ -82,7 +87,7 @@ class Operator:
         elif event is None:
             status = "ignored" if session.market and not session.market.problems else "deferred"
         else:
-            status = "handled" if session.settled(event, within) else "deferred"
+            status = "handled" if session.settled(event, end - time.monotonic()) else "deferred"
         return self._answer(session.run_id, "deliver", call.event_id, {"event_id": call.event_id, "status": status})
 
     def status(self, run_id: str | None) -> dict:
@@ -132,6 +137,8 @@ class Operator:
         migrate(url)
         engine, clock = connect(url), MarketClock(call.virtual_now)
         self.prepare(engine, clock)
+        with engine.begin() as conn:
+            take_goal(conn, clock, call.goal.model_dump(mode="json"))
 
         def seen(market: Market) -> None:
             with self.engine.begin() as conn:

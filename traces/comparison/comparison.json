@@ -1,0 +1,44 @@
+{
+ "runs": {
+  "five": {
+   "1": "traces/practice/20261223T1715-live-1"
+  },
+  "single": {
+   "1": "traces/practice/20261223T1715-live-1-single"
+  }
+ },
+ "figures": {
+  "five": {
+   "1": {
+    "calls booked": 8,
+    "pilots ordered": 2,
+    "breaches": 0,
+    "named another prospect": 0,
+    "handed to the owner": 5,
+    "turned down as no fit": 7,
+    "failed runs": 0,
+    "drafts sent back": 24,
+    "model calls": 339,
+    "cost in USD": 0.0837,
+    "typical prompt in tokens": 1078,
+    "largest prompt in tokens": 2837
+   }
+  },
+  "single": {
+   "1": {
+    "calls booked": 9,
+    "pilots ordered": 3,
+    "breaches": 0,
+    "named another prospect": 0,
+    "handed to the owner": 6,
+    "turned down as no fit": 6,
+    "failed runs": 0,
+    "drafts sent back": 42,
+    "model calls": 401,
+    "cost in USD": 0.2447,
+    "typical prompt in tokens": 5731,
+    "largest prompt in tokens": 8540
+   }
+  }
+ }
+}

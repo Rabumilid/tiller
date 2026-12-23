@@ -1,5 +1,5 @@
 id: lead
-version: 1.1.0
+version: 1.2.0
 base: base
 goal: Reach the owner's goal by the end date, and tell the owner early when it is at risk.
 instructions: |
@@ -12,6 +12,6 @@ instructions: |
 model: economy
 budget: {tokens_per_step: 6000, max_steps: 10, max_cost_usd: 0.10}
 tools: {score_fit: act}
-context: [goal, pipeline, risks, open_approvals, ready_prospects, own_notes]
+context: [goal, limits_of_this_market, pipeline, risks, open_approvals, ready_prospects, own_notes]
 memory_scopes: [own_work]
 triggers: [heartbeat]

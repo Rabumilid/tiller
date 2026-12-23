@@ -1,0 +1,78 @@
+{
+ "seed": 1,
+ "prospects": 40,
+ "states": {
+  "call_booked": 6,
+  "declined": 6,
+  "no_answer": 9,
+  "not_a_fit": 7,
+  "opted_out": 6,
+  "pilot_ordered": 1,
+  "with_owner": 5
+ },
+ "calls": 8,
+ "pilots": 2,
+ "mails": 86,
+ "breaches": [],
+ "unfinished": [],
+ "failed_runs": [],
+ "faults": {
+  "worker killed": 6,
+  "mail that arrived twice": 17,
+  "fallback release": 1,
+  "mail outage": 1,
+  "look-up without an answer": 54,
+  "sends stopped by the owner": 1
+ },
+ "decisions": {
+  "refused: send_message": 2,
+  "approved: order_pilot": 2
+ },
+ "models": "live",
+ "seconds": 583,
+ "steps": {
+  "act": 177,
+  "by_code": 26,
+  "refused": 2,
+  "rejected": 24,
+  "think": 201
+ },
+ "prompt_tokens": {
+  "typical": 1078,
+  "largest": 2837
+ },
+ "rejected": [
+  "\"It can work from a wiki, but only if the rules are written down clearly enough for the software to apply them.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"I can't yet say how it would do with a wiki that people don't trust, or on your own stack.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"A pilot at $1,500 covering one new desk and one change \u2014 supported by text/pilot, but the pilot here is framed as a first step before committing further, adding a sequencing condition not in the approved entry\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "\"an Android app with offline boarding passes is outside what it does\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Oriel Ledger handles plan changes and credit settlements for freelancers\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Millrace can automate (credit settlements)\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Your help centre already publishes rules for rescheduling fees by notice given.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"could reduce handling time for your support team.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"A desk built from written rules like these could take some of that repetitive load off your support queue.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "\"That the work of applying the written rule to each request is the reader's to carry \u2014 the approved entries never say the customer must apply the rules themselves.\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "\"Unclear cases always go to a person\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Team size doesn't change the price\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "\"That repetitive case work is what you'd want off your team of twelve.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"the pilot is meant to test it on your own rules\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Offers of free 20-minute call slots on Friday 11 December and Monday 14 December at 10:00 or 15:00 (UTC+0300)\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "\"Millrace has built one support desk so far, for a simulated meal-box company, in about 10 minutes.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "slot 20261211-10 is not free",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "\"What it does cover is the written support rules behind refunds, pauses, skips and plan changes.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "slot 20261215-10 is not free",
+  "\"where it falls short on your own stack\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Ravenscar's support page explains when an address can still be changed, and that rule is exactly the kind of written policy that decides how many tickets a team of thirty ends up handling by hand.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Those are the reasons the pilot is small\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"$600 per accepted change\" is a term that the offer does not contain. Say no more about terms than the offer says."
+ ],
+ "model_calls": 339,
+ "cost_usd": 0.0851,
+ "cost_of_the_market_usd": 0.0014
+}

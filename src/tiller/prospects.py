@@ -2,6 +2,7 @@
 
 from sqlalchemy import Connection, Row, select, update
 
+from .brief import keep_away
 from .clock import Clock
 from .db.tables import prospects
 from .policy import opt_out
@@ -16,11 +17,13 @@ OPEN = ("new", "researched", "queued", "contacted", "in_conversation")  # Tiller
 
 def add_prospect(conn: Connection, clock: Clock, *, id: str, product: str, company: str, company_name: str,
                  first_name: str, role: str, email: str) -> None:
-    """Record a prospect and ask the research agent to look at the company."""
+    """Record a prospect and ask the research agent to look at the company, unless the brief says to stay away."""
     now, email = clock.now(), email.strip().lower()
     conn.execute(prospects.insert().values(
         id=id, product=product, company=company, company_name=company_name, first_name=first_name, role=role, email=email,
         domain=email.rpartition("@")[2], state="new", created_at=now, updated_at=now))
+    if keep_away(conn, clock, find(conn, id)):
+        return
     receive(conn, clock, "pipeline", f"added:{id}", "prospect_added", id, {"prospect": id})
 
 

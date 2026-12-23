@@ -10,6 +10,7 @@ from datetime import timedelta
 from sqlalchemy import Connection, Engine, Row, exists, func, or_, select, update
 
 from ..adapters.simhours.bindings import Bindings, pick
+from ..brief import read_brief, save_brief, was_read
 from ..clock import Clock, MarketClock, SystemClock
 from ..db.tables import actions, events, runs
 from ..executor import Worker
@@ -44,11 +45,12 @@ class Market:
 class Session:
     def __init__(self, run_id: str, engine: Engine, clock: MarketClock, *, open_market: Callable[[Clock], Market],
                  models: Callable[[], Models], on_market: Callable[[Market], None] = lambda market: None,
-                 product: str = "delivery-harness"):
+                 product: str = "delivery-harness", brief: str = ""):
         self.run_id, self.engine, self.clock, self.product = run_id, engine, clock, product
         self._open_market, self._models, self._on_market = open_market, models, on_market
+        self.brief = brief.strip()
         self.market: Market | None = None
-        self._closing, self._wake = threading.Event(), threading.Event()
+        self._closing, self._wake, self._opened = threading.Event(), threading.Event(), threading.Event()
         self._thread = threading.Thread(target=self._work, name=f"session-{run_id[:8]}", daemon=True)
 
     def start(self) -> None:
@@ -58,6 +60,10 @@ class Session:
         self._closing.set()
         self._wake.set()
         self._thread.join(timeout=10)
+
+    def opened(self, within: float) -> bool:
+        """Wait until the world was reached and the brief was read. An event that comes sooner is saved all the same."""
+        return self._opened.wait(within)
 
     # What the contract asks for
 
@@ -162,13 +168,26 @@ class Session:
         if self.market is None or market.problems != self.market.problems:
             for problem in market.problems:
                 log.error("run %s: agents wait: %s", self.run_id, problem)
-        self.market = market
         self._on_market(market)
+        models = self._models()
+        self._learn_the_brief(models)  # before self.market is set, so before any prospect is listed
+        self.market = market
+        self._opened.set()
         if market.problems:
             return None
         self._read_what_waited()
-        return make_worker(self.engine, clock=self.clock, lease_clock=SystemClock(), models=self._models(),
+        return make_worker(self.engine, clock=self.clock, lease_clock=SystemClock(), models=models,
                            sources=market.sources, ports=market.ports, send_lease=timedelta(minutes=5))
+
+    def _learn_the_brief(self, models: Models) -> None:
+        """Raises when no model answers, and then the next round tries again."""
+        with self.engine.connect() as conn:
+            if not self.brief or was_read(conn):
+                return
+        found = read_brief(models, self.brief)
+        with self.engine.begin() as conn:
+            save_brief(conn, self.clock, self.brief, found)
+            trace(conn, self.clock, "market.brief", reason=", ".join(f"{name}: {len(value)}" for name, value in found))
 
     def counts(self) -> dict[str, int]:
         with self.engine.connect() as conn:
