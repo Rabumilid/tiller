@@ -3,7 +3,7 @@
 version: 2
 budget:
   run_usd: 0.05                    # one agent run
-  weekly_usd: 1.00                 # all runs, from Monday 00:00 UTC; the OpenRouter key has its own limit
+  weekly_usd: 2.50                 # all runs, from Monday 00:00 UTC; the OpenRouter key has its own limit
   weekly_reserve_usd: 0.0
   tokens: 200000                   # one agent run
   kill_switch_file: var/MODELS_OFF # exists -> no model calls at all
@@ -45,3 +45,6 @@ changelog:
   - at: "2026-12-23"
     change: economy starts with Claude Haiku 5.5 instead of DeepSeek V4 Flash
     reason: in the first live run DeepSeek gave no answer for 40 s, as it did in Week 2; the prices are nearly the same
+  - at: "2026-12-23"
+    change: weekly limit raised from $1.00 to $2.50
+    reason: the owner raised it for phase 5; the first dollar went into the live evals and practice markets of phase 4

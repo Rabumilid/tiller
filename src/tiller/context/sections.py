@@ -19,6 +19,10 @@ from ..registry_reads import live, live_all, live_product
 from ..schemas import Agent, Entry, Owner, Product
 
 
+class NoProspect(LookupError):
+    pass
+
+
 @dataclass
 class Desk:
     """What the sections of one step may read, and a record of what they did read."""
@@ -39,12 +43,12 @@ class Desk:
 
     def the_product(self) -> Product:
         if self.product is None:
-            raise LookupError(f"{self.agent.id} needs a prospect whose product is live")
+            raise NoProspect(f"{self.agent.id} needs a prospect whose product is live")
         return self.stamped(self.product)
 
     def the_prospect(self) -> Row:
         if self.prospect is None:
-            raise LookupError(f"{self.agent.id} needs a prospect")
+            raise NoProspect(f"{self.agent.id} needs a prospect")
         self.seen.append(f"prospect:{self.prospect.id}")
         return self.prospect
 
@@ -176,6 +180,13 @@ def _ready(desk: Desk):
     return [{"id": row.id, "fit": row.fit, "why": row.reason} for row in rows]
 
 
+def _everyone(desk: Desk):
+    """The whole pipeline with its notes. No agent of the registry has this; the single agent of the comparison does."""
+    return [{"id": row.id, "first_name": row.first_name, "company": row.company_name, "state": row.state,
+             "notes": [note.text for note in recall(desk.conn, "prospect", row.id, limit=5)]}
+            for row in desk.conn.execute(select(prospects).order_by(prospects.c.id)).all()]
+
+
 def _signed_terms(desk: Desk):
     payload = desk.event["payload"]
     return {key: payload[key] for key in ("contract_id", "price_usd", "scope") if key in payload}
@@ -196,6 +207,7 @@ FROM_RECORDS: dict[str, Section] = {
     "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
     "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
     "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),
+    "everyone": Section(_everyone, trusted=False),
 }
 
 

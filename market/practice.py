@@ -18,6 +18,7 @@ from time import sleep
 import yaml
 from sqlalchemy import Engine, func, select, text
 
+from tiller.agents import AGENTS
 from tiller.clock import FixedClock, MarketClock
 from tiller.db.tables import actions, prospects, runs
 from tiller.effects import decide, resolve_unknown
@@ -37,6 +38,7 @@ from .outside import ADDIS, Outside
 from .people import Crowd, Person
 from .player import Player, Say
 from .referee import Breach, Truth, judge
+from .single import Single, install
 from .voice import plain
 
 HERE = Path(__file__).parent
@@ -75,7 +77,7 @@ class Practice:
     """`models` makes a router of its own for each worker, because a router serves one question at a time."""
 
     def __init__(self, engine: Engine, crowd: Crowd, models: Callable[[], Models], *, seed: int = 1, workers: int = 1,
-                 retry_wait: float = 0,
+                 retry_wait: float = 0, single: bool = False,
                  voice: Callable[[Player, Say], str] = plain, schedule: dict | None = None):
         self.engine, self.crowd, self.seed, self.voice = engine, crowd, seed, voice
         self.retry_wait = retry_wait  # real seconds; an outage of the model provider does not end sooner in market time
@@ -98,6 +100,9 @@ class Practice:
 
         with engine.begin() as conn:
             load(conn, self.clock, HERE.parent / "registry")
+            if single:
+                install(conn, self.clock)
+        self.agents = (Single,) if single else AGENTS
         self.set_price(self.schedule["price"]["first"], "0.9.0")
         self.models = [models() for _ in range(workers)]
         self.workers = [self._worker(number) for number in range(workers)]
@@ -296,7 +301,8 @@ class Practice:
 
     def _worker(self, number: int) -> Worker:
         return make_worker(self.engine, clock=self.clock, lease_clock=self.lease_clock, models=self.models[number],
-                           sources=self.outside.sources, ports=self.outside.ports, at=self._point)
+                           sources=self.outside.sources, ports=self.outside.ports, agents=self.agents,
+                           at=self._point)
 
     def _a_worker_will_die(self) -> None:
         self.dies_after = self.rng.randint(1, 40)

@@ -60,6 +60,7 @@ class Plan:
 class AgentProgram:
     id: str
     answer: type[Strict]
+    skip_without_prospect = False  # an agent with one recipe for every job leaves out what a job has no prospect for
 
     def __init__(self, office: Office):
         self.office = office
@@ -104,7 +105,8 @@ class AgentProgram:
             route = live(conn, "agent", self.id).model
         event = {**run.event, "thread_key": run.thread_key}
         context = assemble(self.office.engine, self.office.sources, self.id, event, self.answer, feedback=why,
-                           summarize=summarize, now=self.office.clock.now())
+                           summarize=summarize, now=self.office.clock.now(),
+                           skip_without_prospect=self.skip_without_prospect)
         answer = self.office.models.ask(route, context.messages, self.answer, run_id=run.id, who=self.id)
         return StepResult(
             "think", {"answer": answer.value.model_dump(mode="json"), "stamps": context.stamps}, model=answer.model,

@@ -22,13 +22,13 @@ def test_the_checker_has_another_maker_than_every_writer(sales):
 def test_every_call_run_and_week_has_a_limit(sales):
     router = sales.worker.programs["lead"].office.models.router
     assert all(stage.max_cost_per_call <= 0.01 for stage in router.routing.stages.values())
-    assert (router.routing.budget_usd, router.weekly_spendable()) == (0.05, 1.0)
+    assert (router.routing.budget_usd, router.weekly_spendable()) == (0.05, 2.5)
     assert all(model.price_in is not None and model.price_out is not None for model in router.registry.models.values())
 
 
 def test_nothing_is_written_or_sent_when_the_week_is_used_up(sales):
     router = sales.worker.programs["lead"].office.models.router
-    router.ledger.put("paid_week", json.dumps({"week_start": router.week_start_ts(), "usd": 1.0}))
+    router.ledger.put("paid_week", json.dumps({"week_start": router.week_start_ts(), "usd": router.weekly_spendable()}))
     sales.meet()
     assert (sales.brain.asked, sales.sent) == ([], [])
 

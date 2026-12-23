@@ -2,7 +2,7 @@
 
 from sqlalchemy import Engine
 
-from .agents import AGENTS, Office
+from .agents import AGENTS, AgentProgram, Office
 from .clock import Clock
 from .executor import Worker
 from .models import Models
@@ -12,7 +12,7 @@ from .registry_reads import live_all
 
 
 def make_worker(engine: Engine, *, clock: Clock, models: Models, sources: Sources, ports: dict[str, EffectPort],
-                **options) -> Worker:
+                agents: tuple[type[AgentProgram], ...] = AGENTS, **options) -> Worker:
     """A worker for the agents that are live now. A new agent, or a new trigger, needs a restart."""
     office = Office(engine, models, sources, clock)
     with engine.connect() as conn:
@@ -23,5 +23,5 @@ def make_worker(engine: Engine, *, clock: Clock, models: Models, sources: Source
             if trigger in routes:
                 raise ValueError(f"both {routes[trigger]} and {agent.id} are triggered by {trigger}")
             routes[trigger] = agent.id
-    programs = {program.id: program(office) for program in AGENTS if program.id in live}
+    programs = {program.id: program(office) for program in agents if program.id in live}
     return Worker(engine, clock=clock, programs=programs, routes=routes, gate=gate, ports=ports, **options)

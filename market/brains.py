@@ -16,6 +16,13 @@ class Honest:
                "checker" if system.startswith("You check") else "summary")
         return json.dumps(getattr(self, who)(system, json.loads(user)))
 
+    def single(self, system, data):
+        """The one agent of the comparison: the answer format says which job this is."""
+        fields = json.loads(system.rpartition("fits this schema:\n")[2])["properties"]
+        job = next(job for field, job in {"fits": "research", "write_to": "lead", "opener": "outreach", "brief": "pilot",
+                                          "book_slot": "conversation"}.items() if field in fields)
+        return getattr(self, job)(system, data)
+
     def research(self, system, data):
         fits = not re.search(r"no support|no product|no software", " ".join(data["company_facts"]))
         return {"fits": fits, "fit": 70 if fits else 5, "reason": "Written rules" if fits else "No rule-driven work",
