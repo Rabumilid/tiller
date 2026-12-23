@@ -131,3 +131,22 @@ def test_an_approved_template_goes_out_only_word_for_word(rule, change, tier):
     with rule.sales.engine.begin() as conn:
         save_check(conn, rule.sales.clock, draft, Findings(claims=[], other_terms=[], apology_or_correction=False), None)
     assert rule("outreach", draft).tier == tier
+
+
+@pytest.mark.parametrize("found, sent", [
+    ({"quote": "its checks have never all passed", "claim_id": "text/limit-2"}, True),  # a limit needs no listing
+    ({"quote": "it turns rules into a small desk", "claim_id": "text/first-message"}, True),
+    ({"quote": "a pilot is $1,500", "claim_id": "text/pilot"}, True),
+    ({"quote": "fallbacks hand more cases to a person", "claim_id": "text/objection-3"}, True),
+    ({"quote": "its checks have never all passed", "claim_id": None}, False),
+    ({"quote": "it never fails"}, False),  # no id at all
+    ({"quote": "it is certified", "claim_id": "text/limit-99"}, False),  # the checker made this id up
+    ({"quote": "it is certified", "claim_id": "certified"}, False),
+    ({"quote": "it cost $0.21", "claim_id": "model-cost"}, False),  # a real claim that the draft does not list
+])
+def test_what_counts_as_evidence(sales, found, sent):
+    sales.brain["checker"] = {"claims": [found], "other_terms": [], "apology_or_correction": False}
+    sales.meet()
+    assert bool(sales.sent) is sent
+    system, _ = sales.brain.saw("checker")
+    assert "text/limit-2" in system and "this release passed its own checks" not in system

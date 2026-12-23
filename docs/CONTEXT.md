@@ -32,11 +32,11 @@ own estimate). The answers were scripted, but the prompts were the real ones.
 
 | Agent | Budget | Measured | Largest parts |
 | --- | --- | --- | --- |
-| Lead | 6,000 | 590 | Instructions 382, rules 109 |
-| Research | 8,000 | 542 | Instructions 340, rules 109 |
+| Lead | 6,000 | 635 | Instructions 427, rules 109 |
+| Research | 8,000 | 649 | Instructions 417, rules 109 |
 | Outreach | 5,000 | 922 | Instructions 358, template 146, claims 141 |
-| Conversation, first reply | 10,000 | 1,548 | Instructions 794, thread 197, claims 141 |
-| Conversation, second reply | 10,000 | 1,638 | Instructions 794, thread 287, claims 141 |
+| Conversation, first reply | 10,000 | 1,621 | Instructions 867, thread 197, claims 141 |
+| Conversation, second reply | 10,000 | 1,711 | Instructions 867, thread 287, claims 141 |
 | Pilot | 5,000 | 479 | Instructions 268, rules 109 |
 
 "Instructions" includes the schema of the answer. A short thread leaves most of each budget unused. The budgets stay as they are until the practice market shows how long real

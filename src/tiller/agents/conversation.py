@@ -9,14 +9,15 @@ from .program import AgentProgram, Plan, Rejected
 
 
 class Reply(Strict):
-    text: str = Field(max_length=1800, description="The reply. Empty when they accept a slot, decline or ask us to stop")
+    text: str = Field(max_length=1800, description="The reply. Empty when they accept a slot, decline, ask us to stop, "
+                                              "or when the owner must take over")
     claims: list[Id] = Field(description="The ids of the approved claims that the reply uses")
     book_slot: Id | None = Field(description="The id of a free slot, only when they clearly accepted that time")
     declined: bool = Field(description="They are not interested")
     stop_contact: bool = Field(description="They ask that they or their company are not written to again, in any words")
     promises: list[Promise] = Field(max_length=3, description="What this reply promises that we will do")
     notes: list[Annotated[Text, Field(max_length=300)]] = Field(max_length=5, description="New facts they gave about their needs")
-    ask_the_owner: str | None = Field(description="Why a person must take over, when you cannot answer within the offer")
+    ask_the_owner: str | None = Field(description="Why a person must take over. Null when the reply answers them")
 
 
 class Conversation(AgentProgram):
@@ -39,6 +40,9 @@ class Conversation(AgentProgram):
         records = [Note("prospect", who.id, note, source=f"event:{run.event['id']}") for note in answer.notes]
         if answer.stop_contact:
             return Plan(records=[*records, OptOut(who.email, source=f"event:{run.event['id']}")])
+        if answer.ask_the_owner and answer.text.strip():
+            raise Rejected("there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to "
+                           "null. If it does not, leave the text empty.")
         if answer.ask_the_owner:
             return Plan(records=[*records, Move(who.id, "with_owner", answer.ask_the_owner)])
         if answer.book_slot and who.state == "call_booked":

@@ -10,7 +10,8 @@ from .program import AgentProgram, Plan, Rejected
 
 class WorkPlan(Strict):
     write_to: list[Id] = Field(max_length=10, description="Ids from ready_prospects to write to now, the best fit first")
-    digest: Annotated[Text, Field(max_length=800, description="For the owner: where the goal stands, and the risks")]
+    digest: Annotated[Text, Field(max_length=1200, description="For the owner, in at most 100 words: where the goal stands, "
+                                                                 "and the risks")]
     expected_calls: int = Field(ge=0, description="Your forecast of the calls booked by the end date")
 
 

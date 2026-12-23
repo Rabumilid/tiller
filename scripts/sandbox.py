@@ -1,9 +1,9 @@
 """One prospect in the sandbox, from the first message to a booked call and a signed pilot. Nobody real is written to.
 
     uv run python scripts/sandbox.py            # scripted answers, no model calls
-    uv run python scripts/sandbox.py --live     # the free models in config/, with the keys in .env
+    uv run python scripts/sandbox.py --live     # the models in config/, with the key in .env; about a cent
 
-It uses a database of its own, tiller_sandbox, and empties it first.
+It uses a database of its own, tiller_sandbox unless you name another, and empties it first.
 """
 
 import argparse
@@ -29,11 +29,11 @@ LINES = ["What does it cost, and has it worked for a real customer? We also need
          "Fair enough. Monday 28 December at 10:00 works for me."]
 
 
-def database() -> str:
+def database(name: str) -> str:
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
-        if not conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = 'tiller_sandbox'")):
-            conn.execute(text("CREATE DATABASE tiller_sandbox"))
-    url = make_url(SERVER).set(database="tiller_sandbox").render_as_string(hide_password=False)
+        if not conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": name}):
+            conn.execute(text(f'CREATE DATABASE "{name}"'))
+    url = make_url(SERVER).set(database=name).render_as_string(hide_password=False)
     migrate(url)
     return url
 
@@ -41,10 +41,14 @@ def database() -> str:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--live", action="store_true", help="ask the real models")
-    live = parser.parse_args().live
+    parser.add_argument("--database", default="tiller_sandbox", help="its name must start with tiller_sandbox")
+    options = parser.parse_args()
+    if not options.database.startswith("tiller_sandbox"):
+        parser.error("this script empties its database, so the name must start with tiller_sandbox")
+    live = options.live
     if not live:
         os.environ.update(KEYS)
-    engine = connect(database())
+    engine = connect(database(options.database))
     empty(engine)
     sales = Sales(engine, FixedClock(T0))
     if live:
@@ -74,7 +78,10 @@ def main():
                                            "FROM trace_steps WHERE reason = 'think' ORDER BY id"):
         print(f"  {agent:13}{tokens:>6}  {sizes}")
     [(calls, cost)] = sales.rows("SELECT count(*), coalesce(sum(cost_usd), 0) FROM model_calls WHERE outcome = 'ok'")
-    print(f"\nModel calls: {calls}. Cost: ${cost:.4f}.")
+    print(f"\nModel calls: {calls}. Cost: ${cost:.4f}{'' if live else ' (an estimate; nothing was called)'}.")
+    for row in sales.rows("SELECT stage_run_id, model, outcome, round(latency_s::numeric, 1), tokens_in, tokens_out, "
+                          "round(cost_usd::numeric, 5), left(reason, 160) FROM model_calls ORDER BY id"):
+        print("  ", *row)
 
 
 def show_new(sales, shown=[0]):

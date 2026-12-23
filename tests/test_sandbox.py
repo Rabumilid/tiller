@@ -224,3 +224,11 @@ def test_only_tillers_own_events_may_name_their_agent(sales):
                 {"from": "priya@fernlight.example", "subject": "Hi", "text": "Hi", "for_agent": "pilot"})
     sales.work()
     assert (sales.brain.count("pilot"), sales.brain.count("conversation")) == (0, 1)
+
+
+def test_a_reply_is_not_lost_when_the_writer_also_asks_for_the_owner(sales):
+    """Seen in the first live runs: a good answer, and a needless question to the owner next to it."""
+    sales.brain.one_by_one("conversation", reply("It costs $750.", ask_the_owner="Can Meron confirm?"), reply("It costs $750."))
+    sales.meet()
+    sales.hears(ASKED)
+    assert (sales.sent[-1].body, sales.state()) == ("It costs $750.", "in_conversation")

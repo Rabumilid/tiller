@@ -1,4 +1,6 @@
-"""The routes in config/ serve every agent, cost nothing yet, and keep the checker independent of the writers."""
+"""The routes in config/ serve every agent, have a limit on their cost, and keep the checker independent of the writers."""
+
+import json
 
 from model_router import MemoryLedger, ModelCall
 
@@ -17,9 +19,18 @@ def test_the_checker_has_another_maker_than_every_writer(sales):
     assert not makers("checker") & set().union(*(makers(route) for route in routes))
 
 
-def test_only_free_models_are_used_until_there_is_a_budget(sales):
+def test_every_call_run_and_week_has_a_limit(sales):
     router = sales.worker.programs["lead"].office.models.router
-    assert not [model.id for model in router.registry.models.values() if model.paid]
+    assert all(stage.max_cost_per_call <= 0.01 for stage in router.routing.stages.values())
+    assert (router.routing.budget_usd, router.weekly_spendable()) == (0.05, 1.0)
+    assert all(model.price_in is not None and model.price_out is not None for model in router.registry.models.values())
+
+
+def test_nothing_is_written_or_sent_when_the_week_is_used_up(sales):
+    router = sales.worker.programs["lead"].office.models.router
+    router.ledger.put("paid_week", json.dumps({"week_start": router.week_start_ts(), "usd": 1.0}))
+    sales.meet()
+    assert (sales.brain.asked, sales.sent) == ([], [])
 
 
 def test_both_ledgers_count_alike(engine, clock):

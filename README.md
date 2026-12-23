@@ -22,7 +22,7 @@ Each test process makes its own database and drops it afterwards. No test calls 
 
 ```
 uv run python scripts/sandbox.py          # scripted answers
-uv run python scripts/sandbox.py --live   # real models; needs a .env, see .env.example
+uv run python scripts/sandbox.py --live   # real models through OpenRouter, about a third of a cent; see .env.example
 ```
 
 One invented prospect goes from the first message to a booked call, and then signs a pilot that waits for the owner.

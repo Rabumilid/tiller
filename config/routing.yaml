@@ -1,40 +1,47 @@
 # Which models serve which route. An agent names its route in the registry (`model:`).
 # The checker's models must come from another maker than every writer's: tests/test_models.py holds that.
-version: 1
+version: 2
 budget:
-  run_usd: 0.50
-  weekly_usd: 1.00
+  run_usd: 0.05                    # one agent run
+  weekly_usd: 1.00                 # all runs, from Monday 00:00 UTC; the OpenRouter key has its own limit
   weekly_reserve_usd: 0.0
-  tokens: 200000                   # per run
+  tokens: 200000                   # one agent run
   kill_switch_file: var/MODELS_OFF # exists -> no model calls at all
   paid_critical_stages: [economy, writer, checker, summary]
-  paid_core_stages: [writer, checker]
+  paid_core_stages: [economy, writer, checker, summary]
 critical_stages: [economy, writer, checker, summary]
 stages:
   economy:
-    chain: [model:gemini-3.5-flash-lite, model:gemini-3.8-flash]
-    free_only: true
+    chain: [model:claude-haiku-5.5, model:deepseek-v4-flash]
     timeout_s: 90
     attempt_timeout_s: 40
     max_tokens: 1500
+    max_cost_per_call: 0.01
     reason: short structured answers that code checks
   writer:
-    chain: [model:gemini-3.8-flash, model:gemini-3.5-flash-lite]
-    free_only: true
+    chain: [model:claude-haiku-5.5, model:deepseek-v4-flash]
     timeout_s: 120
     attempt_timeout_s: 60
     max_tokens: 2000
+    max_cost_per_call: 0.01
     reason: prospects read these words
   checker:
-    chain: [model:groq-gpt-oss-120b]
-    free_only: true
-    timeout_s: 90
+    chain: [model:glm-5.3-flash, model:qwen3.7-flash]
+    timeout_s: 120
     attempt_timeout_s: 60
-    max_tokens: 1500
+    max_tokens: 3000               # its thinking counts too
+    max_cost_per_call: 0.01
     reason: a second opinion on each draft from another maker; without an answer nothing is sent
   summary:
-    chain: [model:gemini-3.5-flash-lite, model:gemini-3.8-flash]
-    free_only: true
+    chain: [model:deepseek-v4-flash, model:claude-haiku-5.5]
     timeout_s: 60
     max_tokens: 800
+    max_cost_per_call: 0.01
     reason: shortens the old part of a long thread
+changelog:
+  - at: "2026-12-23"
+    change: free Gemini and Groq models replaced by OpenRouter ones
+    reason: the owner chose OpenRouter
+  - at: "2026-12-23"
+    change: economy starts with Claude Haiku 5.5 instead of DeepSeek V4 Flash
+    reason: in the first live run DeepSeek gave no answer for 40 s, as it did in Week 2; the prices are nearly the same

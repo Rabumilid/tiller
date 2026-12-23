@@ -1,41 +1,28 @@
-# The models Tiller may use. Only the names of environment variables are here, never keys. Prices are USD per 1M tokens.
-# Free models only, until the owner sets a budget for paid ones.
+# The models Tiller may use, all through OpenRouter. Only the names of environment variables are here, never keys.
+# Prices are USD per 1M tokens, as OpenRouter listed them on 20 December 2026. They are for the estimate before a call; the
+# ledger records the cost that OpenRouter reports after it.
 version: 1
 models:
-  gemini-3.8-flash:
-    provider: gemini
+  claude-haiku-5.5: &openrouter
+    provider: openrouter
     api: openai
-    base_url_env: GEMINI_BASE_URL
-    key_env: GEMINI_API_KEY
-    model: gemini-3.8-flash
-    maker: google
-    capabilities: {json_mode: true, reasoning_effort: true}
-    price_per_mtok: {input: 0.0, output: 0.0}
-    rpm: 10
-    tpm: 250000
-    rpd: 500
-  gemini-3.5-flash-lite:
-    provider: gemini
-    api: openai
-    base_url_env: GEMINI_BASE_URL
-    key_env: GEMINI_API_KEY
-    model: gemini-3.5-flash-lite
-    maker: google
-    capabilities: {json_mode: true, reasoning_effort: true}
-    price_per_mtok: {input: 0.0, output: 0.0}
-    rpm: 15
-    tpm: 250000
-    rpd: 1000
-  groq-gpt-oss-120b:
-    provider: groq
-    api: openai
-    base_url_env: GROQ_BASE_URL
-    key_env: GROQ_API_KEY
-    model: openai/gpt-oss-120b
-    maker: openai
-    # JSON mode off: Groq refuses this model's own JSON (seen in Week 2). The prompt asks for JSON, and the router reads it.
-    capabilities: {json_mode: false, reasoning_effort: true}
-    price_per_mtok: {input: 0.0, output: 0.0}
+    base_url_env: OPENROUTER_BASE_URL
+    key_env: OPENROUTER_API_KEY
+    model: anthropic/claude-haiku-5.5
+    capabilities: {json_mode: true}
+    price_per_mtok: {input: 0.10, output: 0.50}
     rpm: 30
-    tpm: 8000
-    rpd: 1000
+  deepseek-v4-flash:
+    <<: *openrouter
+    model: deepseek/deepseek-v4-flash
+    price_per_mtok: {input: 0.09, output: 0.18}
+    rpm: 60
+  glm-5.3-flash:
+    <<: *openrouter
+    model: z-ai/glm-5.3-flash
+    capabilities: {json_mode: true, reasoning_required: true}  # this model refuses to answer with thinking off
+    price_per_mtok: {input: 0.042, output: 0.184}
+  qwen3.7-flash:
+    <<: *openrouter
+    model: qwen/qwen3.7-flash
+    price_per_mtok: {input: 0.03, output: 0.13}

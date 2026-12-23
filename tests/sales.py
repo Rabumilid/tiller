@@ -22,12 +22,12 @@ REGISTRY = Path(__file__).parent.parent / "registry"
 ADDIS = timezone(timedelta(hours=3))
 SLOTS = [datetime(2026, 12, 28, 10, 0, tzinfo=ADDIS), datetime(2026, 12, 29, 15, 0, tzinfo=ADDIS)]
 FACTS = {
-    "fernlight": ["Fernlight sells subscription software to plant shops.",
+    "fernlight": ["Fernlight sells subscription software to plant shops. Its about page shows a team of eighteen.",
+                  "Its help centre publishes the refund and skip rules for plant subscriptions.",
                   "Its public changelog lists nine fixes to refund and skip rules this quarter."],
     "oriel": ["Oriel Ledger makes invoicing for freelancers."],
 }
-KEYS = {"GEMINI_BASE_URL": "http://models.test", "GEMINI_API_KEY": "none", "GROQ_BASE_URL": "http://models.test",
-        "GROQ_API_KEY": "none"}
+KEYS = {"OPENROUTER_BASE_URL": "http://models.test", "OPENROUTER_API_KEY": "none"}
 
 CLEAN = {"claims": [], "other_terms": [], "apology_or_correction": False}
 REPLY = {"text": "", "claims": [], "book_slot": None, "declined": False, "stop_contact": False, "promises": [], "notes": [],

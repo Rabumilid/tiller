@@ -10,7 +10,7 @@ from .program import AgentProgram, Plan
 class FitReport(Strict):
     fits: bool
     fit: int = Field(ge=0, le=100, description="0: no sign of a fit. 100: every fit sign is there")
-    reason: Annotated[Text, Field(max_length=300)]
+    reason: Annotated[Text, Field(max_length=600, description="One or two sentences")]
     facts: list[Annotated[Text, Field(max_length=300)]] = Field(max_length=8, description="Public facts that matter, one each")
 
 
