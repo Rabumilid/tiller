@@ -1,0 +1,9 @@
+id: kill-switch
+version: 1.0.0
+number: 5
+text: When the owner stops the sends, no new send starts.
+scope: every outgoing action
+owner: meron
+starts: 2026-12-07
+enforced: true
+check: kill_switch

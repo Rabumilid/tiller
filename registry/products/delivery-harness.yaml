@@ -1,0 +1,39 @@
+# A draft: nothing can be sent for it. The prices are the spec's assumption; the owner sets the real ones, then makes it live.
+id: delivery-harness
+version: 0.1.0
+status: draft
+owner: meron
+fit_signs:
+  - A small software team
+  - A backlog with rule-driven support work, such as refunds, plan changes and address changes
+  - Rules that are written down, or that somebody can explain
+offer:
+  price_usd: 750
+  unit: accepted change
+pilot:
+  price_usd: 1500
+  terms: Fixed price. One new desk and one change. One pilot at a time.
+approved_discounts: []
+claims:
+  - id: built-in-ten-minutes
+    text: It built a support desk for a simulated meal-box company in about 10 minutes, and applied a rule change in about 5.
+    evidence: evidence/harness-run-01a2918e.md
+  - id: each-order-paid-once
+    text: In the last run it received 311 deliveries, handled 275 of them in the end, and paid each order once.
+    evidence: evidence/harness-run-01a2918e.md
+  - id: model-cost
+    text: Building that desk and applying the change cost $0.21 in model fees.
+    evidence: evidence/harness-run-01a2918e.md
+  - id: unclear-goes-to-a-person
+    text: Unclear cases go to a person, and money limits are enforced in code.
+    evidence: evidence/harness-money-limits.md
+  - id: one-client-so-far
+    text: It has served one factory-built client so far, and that client was simulated.
+    evidence: evidence/harness-clients.md
+limits:
+  - It does not build mobile apps or general software; only rule-driven desks.
+  - Its checks have never all passed. Releases so far were fallbacks.
+  - It has no real customers yet.
+  - It is not proven on the customer's own stack.
+delivery_channel: factory_v1
+capacity: 1

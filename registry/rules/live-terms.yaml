@@ -1,0 +1,9 @@
+id: live-terms
+version: 1.0.0
+number: 2
+text: Send nothing written from a price, offer or rule that is no longer the live one.
+scope: every outgoing action
+owner: meron
+starts: 2026-12-07
+enforced: true
+check: versions_are_live

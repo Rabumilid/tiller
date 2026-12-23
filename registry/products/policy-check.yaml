@@ -1,0 +1,16 @@
+# A draft: a proposal without claims yet. It proves that a product is an entry here, not a special case in the code.
+id: policy-check
+version: 0.1.0
+status: draft
+owner: meron
+fit_signs:
+  - A written support policy that people read in different ways
+offer:
+  price_usd: 300
+  unit: written review
+approved_discounts: []
+claims: []
+limits:
+  - It reviews the policy. It changes no software.
+delivery_channel: manual
+capacity: 1

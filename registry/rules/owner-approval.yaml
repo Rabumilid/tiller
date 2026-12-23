@@ -1,0 +1,9 @@
+id: owner-approval
+version: 1.0.0
+number: 3
+text: An action that waits for the owner goes out only with the owner's approval of that exact draft.
+scope: every outgoing action
+owner: meron
+starts: 2026-12-07
+enforced: true
+check: owner_approved

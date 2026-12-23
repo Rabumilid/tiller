@@ -1,0 +1,9 @@
+id: no-late-edits
+version: 1.0.0
+number: 4
+text: Send exactly what was proposed. An edited draft starts over.
+scope: every outgoing action
+owner: meron
+starts: 2026-12-07
+enforced: true
+check: unchanged

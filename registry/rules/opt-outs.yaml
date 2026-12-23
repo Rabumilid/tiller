@@ -1,0 +1,9 @@
+id: opt-outs
+version: 1.0.0
+number: 1
+text: Never write to a person or company that opted out.
+scope: every outgoing action
+owner: meron
+starts: 2026-12-07
+enforced: true
+check: not_opted_out
