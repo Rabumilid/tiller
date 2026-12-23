@@ -45,16 +45,24 @@ class Worker:
         max_cost_usd: Decimal = Decimal("1.00"),
         max_renewals: int = 20,
         at: Callable[[str], None] = lambda point: None,  # tests stop a worker at these points
+        lease_clock: Clock | None = None,
     ):
+        """`clock` is the time of the business. A market can jump a week between two events, so leases and retries need
+        a `lease_clock` of real time there: a jump must not take a run or a send away from a worker that is on it."""
+        self.lease_clock = lease_clock or clock
         self.engine, self.clock, self.programs, self.routes, self.gate = engine, clock, programs, routes, gate
         self.run_lease, self.max_attempts, self.max_renewals = run_lease, max_attempts, max_renewals
         self.max_steps, self.max_cost_usd, self.at = max_steps, max_cost_usd, at
-        self.dispatcher = Dispatcher(engine, clock=clock, ports=ports, lease=send_lease, at=at)
+        self.dispatcher = Dispatcher(engine, clock=clock, ports=ports, lease=send_lease, at=at,
+                                     lease_clock=self.lease_clock)
         self.dispatch_one, self.reconcile_one = self.dispatcher.dispatch_one, self.dispatcher.reconcile_one
 
+    def work_round(self) -> bool:
+        """Every part gets one turn, so a queue of runs cannot hold up the sends. Returns False when nothing was left."""
+        return any([self.reconcile_one(), self.dispatch_one(), self.start_runs(), self.run_one()])
+
     def work_until_idle(self) -> None:
-        # Every part gets its turn in each round, so a queue of runs cannot hold up the sends.
-        while any([self.reconcile_one(), self.dispatch_one(), self.start_runs(), self.run_one()]):
+        while self.work_round():
             pass
 
     # Events to runs
@@ -115,7 +123,7 @@ class Worker:
         return True
 
     def _claim_run(self) -> Row | None:
-        now = self.clock.now()
+        now = self.lease_clock.now()
         with self.engine.begin() as conn:
             row = conn.execute(
                 select(runs)
@@ -142,7 +150,7 @@ class Worker:
     def _hold(self, conn: Connection, row: Row) -> None:
         """Renew the lease and lock the run until the transaction ends. Every write to a run starts here."""
         held = conn.execute(update(runs).where(runs.c.id == row.id, runs.c.lease_token == row.lease_token)
-                            .values(lease_until=self.clock.now() + self.run_lease))
+                            .values(lease_until=self.lease_clock.now() + self.run_lease))
         if held.rowcount == 0:
             raise LostLease
 
@@ -231,7 +239,7 @@ class Worker:
                 return
             conn.execute(update(runs).where(runs.c.id == row.id).values(
                 state="queued", lease_token=None, lease_until=None, error=repr(error),
-                not_before=self.clock.now() + timedelta(seconds=10 * 2**attempts)))
+                not_before=self.lease_clock.now() + timedelta(seconds=10 * 2**attempts)))
             trace(conn, self.clock, "step.failed", run_id=row.id, agent=row.agent, reason=repr(error))
 
     def _finish(self, conn: Connection, row: Row, state: str, error: str | None = None) -> Row:

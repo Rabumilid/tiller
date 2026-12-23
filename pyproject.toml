@@ -1,15 +1,18 @@
 [project]
 name = "tiller"
-version = "0.1.0"
+version = "0.3.0"
 description = "A team of agents that sells the products in its registry. Safety and delivery live in plain code and one Postgres database."
 requires-python = ">=3.12"
 dependencies = [
     "alembic",
+    "httpx>=0.29.0",
     "model-router",
     "psycopg[binary]",
     "pydantic>=2",
+    "python-dotenv>=1.2.4",
     "pyyaml",
     "sqlalchemy>=2",
+    "standardwebhooks>=1.4.2",
 ]
 
 [dependency-groups]

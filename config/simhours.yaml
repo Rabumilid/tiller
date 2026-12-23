@@ -1,0 +1,25 @@
+# Which tool of the market's world does what. Tiller checks this against the world's own tool list when a run opens, and no
+# agent works until everything below is bound. The file is read again every few seconds, so it can be filled while a run waits.
+#
+# Not filled in yet: Sim Hours has not shown us the Week 3 market. When its run opens, `python -m tiller world` prints its
+# tools. The shape, with invented names:
+#
+# actions:
+#   send_message:
+#     tool: mail_send
+#     args: {to: $to, subject: $subject, body: $body, idempotency_key: $key}   # $key is Tiller's intent key
+#     receipt: message_id
+#     repeats_are_safe: true          # only when the world says that a repeated key is the same call
+#   book_call:
+#     tool: calendar_book
+#     args: {slot_id: $slot, email: $to, idempotency_key: $key}
+#     receipt: booking_id
+# reads:
+#   free_slots: {tool: calendar_free, rows: slots, fields: {id: slot_id, starts: starts_at}}
+#   public_facts: {tool: company_facts, args: {company: $company}, rows: facts, fields: {text: text}}
+# events:
+#   mail.received: {kind: message_received, fields: {sender: from, subject: subject, body: text}}
+#   prospect.listed: {kind: prospect_added, fields: {id: id, company: company_id, company_name: company, first_name: name, role: role, email: email}}
+actions: {}
+reads: {}
+events: {}

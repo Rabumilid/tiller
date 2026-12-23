@@ -3,9 +3,9 @@
 A team of agents that sells the products in its registry. Models only propose; plain code and one Postgres database decide
 what goes out, and send it once.
 
-This is phase 2 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
-Phase 2 added the policy gate, the claim checker, the context assembler and five agents. The outside world is still a sandbox
-in memory: there is no real mail, no API and no command line for the owner yet.
+This is phase 3 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
+Phase 2 added the policy gate, the claim checker, the context assembler and five agents. Phase 3 connected them to Sim Hours
+and to the Week 2 harness. The market's own tools are not bound yet, and there is no real mail.
 
 ## Run the tests
 
@@ -26,6 +26,29 @@ uv run python scripts/sandbox.py --live   # real models through OpenRouter, abou
 ```
 
 One invented prospect goes from the first message to a booked call, and then signs a pilot that waits for the owner.
+
+## Serve a market run
+
+```
+uv run python -m tiller serve     # answers Sim Hours over the relay; needs SIMHOURS_RELAY_KEY in .env
+uv run python -m tiller --help    # what waits for the owner, approve, refuse, the kill switch
+```
+
+Tiller connects out to Sim Hours, so it needs no public address. [docs/OPERATOR_CONTRACT.md](docs/OPERATOR_CONTRACT.md) lists the
+five calls. Each market run gets a database of its own, so an opt-out or a stop in one market never reaches another. All runs
+share one model budget.
+
+Every world names its own tools. `config/simhours.yaml` says which tool sends a mail, which books a call, and so on. It is
+checked against the world's tool list when a run opens. Until it fits, no agent works, and what arrives is kept.
+
+Two clocks: the market's time decides what is due, and real time decides who holds a lease and what the models may cost.
+Otherwise a market that jumps a week would take a send away from the worker that is on it.
+
+## The harness
+
+`adapters/factory_v1` orders a pilot over Factory contract v1, signed with Tiller's own key. The harness needs its branch
+`operator-door`. Asking again never orders a second pilot. A release counts as passed only when the harness says that its own
+checks passed. `scripts/check_harness.py` tries this against the real harness, without models and without cost.
 
 ## The agents
 
@@ -92,7 +115,8 @@ commit of a local clone. After the branch is on GitHub, only that URL changes.
 | `src/tiller/agents/` | The five agents and the loop they share |
 | `src/tiller/context/` | What each agent sees |
 | `src/tiller/models/` | One question, one checked answer; the router's ledger in Postgres |
-| `src/tiller/triggers/` | Events and mail that arrive |
-| `src/tiller/ports/`, `src/tiller/adapters/` | What Tiller needs from the outside, and the sandbox that plays it |
-| `config/` | Which models serve which route, and the limits on cost |
+| `src/tiller/triggers/` | Events, mail and news of pilots that arrive |
+| `src/tiller/api/` | The operator contract, one session per market run, and the wiring |
+| `src/tiller/ports/`, `src/tiller/adapters/` | What Tiller needs from the outside; the sandbox, Sim Hours and the harness that give it |
+| `config/` | Which models serve which route, the limits on cost, and the tools of the market |
 | `interim/` | The Sim Hours world and scenarios |

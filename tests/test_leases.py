@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import text
 from support import PAST_THE_LEASE, Outreach, make_worker, numbered
 
-from tiller.clock import SystemClock
+from tiller.clock import FixedClock, SystemClock
 from tiller.executor import StepResult
 from tiller.triggers import receive
 
@@ -119,3 +119,20 @@ def test_a_run_stops_at_its_step_limit(engine, provider, clock):
 
     run = failing_run(engine, provider, clock, Endless(), max_steps=7)
     assert (run.state, run.error) == ("failed", "over budget: 7 steps")
+
+
+def test_a_market_that_jumps_a_week_does_not_take_a_send_from_its_worker(engine, provider, clock, row):
+    with engine.begin() as conn:
+        receive(conn, clock, "timer", "1", "timer", "lucia", {})
+    real, pause = FixedClock(clock.now()), Paused("send.checked")
+    first = threading.Thread(target=make_worker(engine, provider.url, clock, at=pause, lease_clock=real).work_until_idle)
+    first.start()
+    assert pause.reached.wait(10)
+    clock.advance(timedelta(days=7))
+    other = make_worker(engine, provider.url, clock, lease_clock=real)
+    assert not other.reconcile_one() and not other.dispatch_one() and not other.run_one()
+    pause.go.set()
+    first.join()
+    assert (row().state, provider.count(row().intent_key)) == ("sent", 1)
+    real.advance(PAST_THE_LEASE)  # real time still frees what a dead worker held
+    assert not other.reconcile_one()

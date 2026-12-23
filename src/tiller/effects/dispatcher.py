@@ -21,10 +21,11 @@ from .actions import move, why_not
 
 class Dispatcher:
     def __init__(self, engine: Engine, *, clock: Clock, ports: dict[str, EffectPort], lease: timedelta,
-                 at: Callable[[str], None]):
+                 at: Callable[[str], None], lease_clock: Clock | None = None):
         if any(port.timeout * 2 > lease for port in ports.values()):
             raise ValueError("a send must end well inside its lease")
         self.engine, self.clock, self.ports, self.lease, self.at = engine, clock, ports, lease, at
+        self.lease_clock = lease_clock or clock
 
     def _take(self, conn, *conditions) -> Row | None:
         """Lock one row that no other worker holds, among the kinds this worker can send."""
@@ -33,7 +34,7 @@ class Dispatcher:
 
     def _lease_out(self, conn, row: Row) -> Row:
         return conn.execute(update(actions).where(actions.c.id == row.id).values(
-            state="sending", lease_token=uuid.uuid4(), lease_until=self.clock.now() + self.lease,
+            state="sending", lease_token=uuid.uuid4(), lease_until=self.lease_clock.now() + self.lease,
             updated_at=self.clock.now()).returning(actions)).one()
 
     def _still_mine(self, conn, row: Row) -> bool:
@@ -65,7 +66,7 @@ class Dispatcher:
 
         port = self.ports[row.kind]
         # Awake too late? Then another worker may look this up while our call is on its way. Leave it to that worker.
-        if self.clock.now() + port.timeout >= row.lease_until:
+        if self.lease_clock.now() + port.timeout >= row.lease_until:
             return True
         try:
             receipt = port.perform(row.intent_key, parse_action(row.payload))
@@ -89,7 +90,7 @@ class Dispatcher:
     def reconcile_one(self) -> bool:
         """Settle one send whose worker is gone. Returns False when there was none."""
         with self.engine.begin() as conn:
-            row = self._take(conn, actions.c.state == "sending", actions.c.lease_until <= self.clock.now())
+            row = self._take(conn, actions.c.state == "sending", actions.c.lease_until <= self.lease_clock.now())
             if row is None:
                 return False
             row = self._lease_out(conn, row)

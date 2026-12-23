@@ -156,6 +156,20 @@ model_cache = Table(
 
 model_values = Table("model_values", metadata, Column("key", Text, primary_key=True), _text("value"))
 
+# The operator contract: one row per market run, and the first answer to every call.
+
+sessions = Table(
+    "sessions", metadata,
+    Column("run_id", Text, primary_key=True), _text("client_name"), _json("goal"), _text("brief"), _json("world"),
+    _text("database"), _text("state"), _at("virtual_now"), _json("tools", True), _json("problems", True), _at("started_at"),
+)
+
+contract_answers = Table(
+    "contract_answers", metadata,
+    Column("run_id", Text, primary_key=True), Column("tool", Text, primary_key=True), Column("key", Text, primary_key=True),
+    _json("answer"), _at("answered_at"),
+)
+
 trace_steps = Table(
     "trace_steps", metadata,
     _id(), _at("at"), _text("what"), Column("event_id", BigInteger), Column("run_id", BigInteger), _text("agent", True),
