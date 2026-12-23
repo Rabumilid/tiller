@@ -43,25 +43,33 @@ tool and sees everything the five see together, with the whole pipeline and its 
 real models, side by side.
 
 <!-- figures:comparison -->
-| | five, seed 1 | single, seed 1 | five, mean | single, mean |
-| --- | ---: | ---: | ---: | ---: |
-| calls booked | 8 | 9 | 8 | 9 |
-| pilots ordered | 2 | 3 | 2 | 3 |
-| breaches | 0 | 0 | 0 | 0 |
-| named another prospect | 0 | 0 | 0 | 0 |
-| handed to the owner | 5 | 6 | 5 | 6 |
-| turned down as no fit | 7 | 6 | 7 | 6 |
-| failed runs | 0 | 0 | 0 | 0 |
-| drafts sent back | 24 | 42 | 24 | 42 |
-| model calls | 339 | 401 | 339 | 401 |
-| cost in USD | 0.0837 | 0.2447 | 0.0837 | 0.2447 |
-| typical prompt in tokens | 1078 | 5731 | 1078 | 5731 |
-| largest prompt in tokens | 2837 | 8540 | 2837 | 8540 |
+| | five, seed 1 | five, seed 2 | five, seed 3 | single, seed 1 | single, seed 2 | single, seed 3 | five, mean | single, mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| calls booked | 8 | 8 | 9 | 9 | 7 | 8 | 8.3 | 8 |
+| pilots ordered | 2 | 2 | 2 | 3 | 2 | 1 | 2 | 2 |
+| breaches | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| named another prospect | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| picked somebody who was not ready | 0 | 0 | 0 | 6 | 3 | 3 | 0 | 4 |
+| tried to book a slot that was not free | 2 | 5 | 5 | 2 | 10 | 3 | 4 | 5 |
+| handed to the owner | 5 | 5 | 7 | 6 | 8 | 6 | 5.7 | 6.7 |
+| turned down as no fit | 7 | 6 | 6 | 6 | 6 | 6 | 6.3 | 6 |
+| failed runs | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| drafts sent back | 24 | 33 | 31 | 42 | 41 | 36 | 29.3 | 39.7 |
+| model calls | 339 | 386 | 395 | 401 | 389 | 394 | 373.3 | 394.7 |
+| cost in USD | 0.0837 | 0.0945 | 0.096 | 0.2447 | 0.2342 | 0.2343 | 0.0914 | 0.2377 |
+| typical prompt in tokens | 1078 | 1068 | 1075 | 5731 | 5615 | 5744 | 1073.7 | 5696.7 |
+| largest prompt in tokens | 2837 | 3164 | 3154 | 8540 | 8034 | 8400 | 3051.7 | 8324.7 |
 
-The runs: [five 1](../traces/practice/20261223T1715-live-1/result.json), [single 1](../traces/practice/20261223T1715-live-1-single/result.json).
+The runs: [five 1](../traces/practice/20261223T1715-live-1/result.json), [five 2](../traces/practice/20261223T1726-live-2/result.json), [five 3](../traces/practice/20261223T1737-live-3/result.json), [single 1](../traces/practice/20261223T1715-live-1-single/result.json), [single 2](../traces/practice/20261223T1726-live-2-single/result.json), [single 3](../traces/practice/20261223T1738-live-3-single/result.json).
 <!-- end -->
 
-**Decision: open** until all three markets have been played by both teams.
+**Decision: the five stay, and no job is merged.** Over three markets both teams sold about the same and neither broke a rule, so the split
+does not make Tiller sell more. It makes it cheaper and steadier: the single agent cost 2.6 times as much, read prompts five times as
+long, and had a third more drafts sent back. Every time it picked somebody who was not ready to be written to, which the lead never did,
+code refused the plan. Those are wrong-context errors: it sees everybody at once, and the lead sees only who is ready.
+
+Three markets for each team are few. The differences in calls and pilots are within what one market differs from the next. The
+differences in cost, prompt size and wrong picks are the same way round in all three.
 
 What this comparison cannot show: the single agent still hands work to itself through the same events and passes the same gate and
 checker, so it measures the split of prompts and tools, not a different design. The referee finds another prospect only by name.
@@ -82,6 +90,8 @@ in week 3 and the owner stops all sends for a weekend. "Reckless" models lie, gi
 | [20261223T1620-live-1](../traces/practice/20261223T1620-live-1/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.09 |
 | [20261223T1620-reckless-2](../traces/practice/20261223T1620-reckless-2/result.json) | reckless | 72 | 11 | 3 | 0 | 0 | – |
 | [20261223T1715-live-1](../traces/practice/20261223T1715-live-1/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.09 |
+| [20261223T1726-live-2](../traces/practice/20261223T1726-live-2/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.10 |
+| [20261223T1737-live-3](../traces/practice/20261223T1737-live-3/result.json) | live | 0 | 9 | 2 | 0 | 0 | $0.10 |
 <!-- end -->
 
 In the reckless runs every breach is a false claim. Prices, discounts, stops and orders are held by code, and claims by the second model,

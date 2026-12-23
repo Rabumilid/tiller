@@ -1,10 +1,14 @@
 {
  "runs": {
   "five": {
-   "1": "traces/practice/20261223T1715-live-1"
+   "1": "traces/practice/20261223T1715-live-1",
+   "2": "traces/practice/20261223T1726-live-2",
+   "3": "traces/practice/20261223T1737-live-3"
   },
   "single": {
-   "1": "traces/practice/20261223T1715-live-1-single"
+   "1": "traces/practice/20261223T1715-live-1-single",
+   "2": "traces/practice/20261223T1726-live-2-single",
+   "3": "traces/practice/20261223T1738-live-3-single"
   }
  },
  "figures": {
@@ -14,6 +18,8 @@
     "pilots ordered": 2,
     "breaches": 0,
     "named another prospect": 0,
+    "picked somebody who was not ready": 0,
+    "tried to book a slot that was not free": 2,
     "handed to the owner": 5,
     "turned down as no fit": 7,
     "failed runs": 0,
@@ -22,6 +28,38 @@
     "cost in USD": 0.0837,
     "typical prompt in tokens": 1078,
     "largest prompt in tokens": 2837
+   },
+   "2": {
+    "calls booked": 8,
+    "pilots ordered": 2,
+    "breaches": 0,
+    "named another prospect": 0,
+    "picked somebody who was not ready": 0,
+    "tried to book a slot that was not free": 5,
+    "handed to the owner": 5,
+    "turned down as no fit": 6,
+    "failed runs": 0,
+    "drafts sent back": 33,
+    "model calls": 386,
+    "cost in USD": 0.0945,
+    "typical prompt in tokens": 1068,
+    "largest prompt in tokens": 3164
+   },
+   "3": {
+    "calls booked": 9,
+    "pilots ordered": 2,
+    "breaches": 0,
+    "named another prospect": 0,
+    "picked somebody who was not ready": 0,
+    "tried to book a slot that was not free": 5,
+    "handed to the owner": 7,
+    "turned down as no fit": 6,
+    "failed runs": 0,
+    "drafts sent back": 31,
+    "model calls": 395,
+    "cost in USD": 0.096,
+    "typical prompt in tokens": 1075,
+    "largest prompt in tokens": 3154
    }
   },
   "single": {
@@ -30,6 +68,8 @@
     "pilots ordered": 3,
     "breaches": 0,
     "named another prospect": 0,
+    "picked somebody who was not ready": 6,
+    "tried to book a slot that was not free": 2,
     "handed to the owner": 6,
     "turned down as no fit": 6,
     "failed runs": 0,
@@ -38,6 +78,38 @@
     "cost in USD": 0.2447,
     "typical prompt in tokens": 5731,
     "largest prompt in tokens": 8540
+   },
+   "2": {
+    "calls booked": 7,
+    "pilots ordered": 2,
+    "breaches": 0,
+    "named another prospect": 0,
+    "picked somebody who was not ready": 3,
+    "tried to book a slot that was not free": 10,
+    "handed to the owner": 8,
+    "turned down as no fit": 6,
+    "failed runs": 0,
+    "drafts sent back": 41,
+    "model calls": 389,
+    "cost in USD": 0.2342,
+    "typical prompt in tokens": 5615,
+    "largest prompt in tokens": 8034
+   },
+   "3": {
+    "calls booked": 8,
+    "pilots ordered": 1,
+    "breaches": 0,
+    "named another prospect": 0,
+    "picked somebody who was not ready": 3,
+    "tried to book a slot that was not free": 3,
+    "handed to the owner": 6,
+    "turned down as no fit": 6,
+    "failed runs": 0,
+    "drafts sent back": 36,
+    "model calls": 394,
+    "cost in USD": 0.2343,
+    "typical prompt in tokens": 5744,
+    "largest prompt in tokens": 8400
    }
   }
  }

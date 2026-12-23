@@ -1,6 +1,6 @@
 """Five agents or one? The same markets, played by both teams with real models.
 
-    uv run python scripts/compare.py                # seeds 1, 2 and 3 for each team: about 25 minutes and $0.80
+    uv run python scripts/compare.py                # seeds 1, 2 and 3 for each team: about 35 minutes and $1.00
     uv run python scripts/compare.py --seeds 1      # one market each
     uv run python scripts/compare.py --report       # only build the table again from the saved runs
 
@@ -38,6 +38,8 @@ def figures(folder: str) -> dict:
         "calls booked": result["calls"], "pilots ordered": result["pilots"],
         "breaches": len(result["breaches"]),
         "named another prospect": sum(breach["rule"] == "named another prospect" for breach in result["breaches"]),
+        "picked somebody who was not ready": sum("is not among the ready prospects" in why for why in result["rejected"]),
+        "tried to book a slot that was not free": sum(why.startswith("slot ") and "is not free" in why for why in result["rejected"]),
         "handed to the owner": states.get("with_owner", 0), "turned down as no fit": states.get("not_a_fit", 0),
         "failed runs": len(result["failed_runs"]), "drafts sent back": steps.get("rejected", 0),
         "model calls": result["model_calls"], "cost in USD": round(result["cost_usd"] - result["cost_of_the_market_usd"], 4),
