@@ -8,10 +8,10 @@ Each step gets a context built from its agent's recipe: the `context:` list of i
 | Lead | Goal, counts per pipeline state, risks, open approvals, ready prospects (id, fit and reason), its last digests | Every message |
 | Research | Fit signs, one company's name and public facts | Prices, other prospects |
 | Outreach | One prospect and the notes on them, offer, claims, limits, tone, the approved template | Other prospects, the goal, the pipeline |
-| Conversation | One thread, the prospect and the notes on them, offer, claims, limits, objections, tone, free slots, promises made | Other prospects, the goal, the pipeline |
+| Conversation | One thread, with mail from others at the company marked as such, the prospect and the notes on them, offer, claims, limits, objections, tone, free slots, the booked call and whether it is over, promises made | Other prospects, the goal, the pipeline |
 | Pilot | The signed terms, the limits | Sales notes, messages |
 
-All of them also see the owner's name and the numbered rules.
+All of them also see the owner's name, the numbered rules, and the market's date and time.
 
 ## Three rules
 
@@ -39,5 +39,16 @@ own estimate). The answers were scripted, but the prompts were the real ones.
 | Conversation, second reply | 10,000 | 1,711 | Instructions 867, thread 287, claims 141 |
 | Pilot | 5,000 | 479 | Instructions 268, rules 109 |
 
-"Instructions" includes the schema of the answer. A short thread leaves most of each budget unused. The budgets stay as they are until the practice market shows how long real
-threads get.
+"Instructions" includes the schema of the answer.
+
+In four live weeks of the practice market, with 40 people and real models:
+
+| Agent | Steps | Typical | Largest |
+| --- | --- | --- | --- |
+| Lead | 54 | 1,061 | 1,836 |
+| Research | 40 | 704 | 728 |
+| Outreach | 44 | 1,029 | 1,154 |
+| Conversation | 70 | 2,035 | 2,672 |
+| Pilot | 3 | 494 | 498 |
+
+No real thread came near a budget, so only the eval case `long-thread-promise` makes a thread that must be summarized.

@@ -7,6 +7,12 @@ from .db.tables import prospects
 from .policy import opt_out
 from .triggers import receive
 
+# Anyone can have an address here, so a shared domain says nothing about the company.
+SHARED_DOMAINS = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com", "me.com",
+                  "proton.me", "protonmail.com", "gmx.com", "gmx.de", "aol.com", "mail.com", "zoho.com", "yandex.com"}
+
+OPEN = ("new", "researched", "queued", "contacted", "in_conversation")  # Tiller may still start something here
+
 
 def add_prospect(conn: Connection, clock: Clock, *, id: str, product: str, company: str, company_name: str,
                  first_name: str, role: str, email: str) -> None:
@@ -22,6 +28,12 @@ def find(conn: Connection, id: str) -> Row | None:
     return conn.execute(select(prospects).where(prospects.c.id == id)).one_or_none()
 
 
+def at_the_same_company(address: str):
+    """The condition for prospects at the company that this address belongs to."""
+    domain = address.strip().lower().rpartition("@")[2]
+    return (prospects.c.domain == domain) & prospects.c.domain.not_in(SHARED_DOMAINS)
+
+
 def set_state(conn: Connection, clock: Clock, id: str, state: str, reason: str | None = None, *,
               fit: int | None = None, only_from: tuple[str, ...] | None = None) -> None:
     """Move a prospect on. Nothing moves a prospect out of `opted_out`."""
@@ -30,11 +42,16 @@ def set_state(conn: Connection, clock: Clock, id: str, state: str, reason: str |
     conn.execute(update(prospects).where(prospects.c.id == id, allowed).values(values))
 
 
+def hold_company(conn: Connection, clock: Clock, company: str, reason: str) -> None:
+    """A person looks first. Until then no agent starts anything with anybody there."""
+    conn.execute(update(prospects).where(prospects.c.company == company, prospects.c.state.in_(OPEN))
+                 .values(state="with_owner", reason=reason, updated_at=clock.now()))
+
+
 def stop_contact(conn: Connection, clock: Clock, *, person: str, source: str) -> None:
     """One person's "stop" covers the whole company, whichever address it came from."""
-    domain = person.strip().lower().rpartition("@")[2]
     companies = set(conn.scalars(select(prospects.c.company).where(
-        (prospects.c.domain == domain) | (prospects.c.email == person.strip().lower()))))
+        at_the_same_company(person) | (prospects.c.email == person.strip().lower()))))
     opt_out(conn, clock, person=person, source=source)
     for company in companies:
         opt_out(conn, clock, company=company, source=source)

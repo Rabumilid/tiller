@@ -103,7 +103,15 @@ def test_a_new_price_reaches_a_draft_that_waits(sales):
     assert sales.rows(f"SELECT revision, state FROM actions WHERE id = {id}") == [(2, "sent")]
 
 
-def test_a_draft_with_a_claim_it_does_not_list_is_written_again(sales):
+def test_a_claim_that_the_writer_forgot_to_list_is_added(sales):
+    sales.brain["conversation"] = reply("Building it cost $0.21 in model fees.")
+    sales.meet()
+    sales.brain["checker"] = CLEAN | {"claims": [{"quote": "Building it cost $0.21", "claim_id": "model-cost"}]}
+    sales.hears(ASKED)
+    assert (sales.sent[-1].claims, sales.brain.count("conversation")) == (["model-cost"], 1)
+
+
+def test_a_draft_without_evidence_is_written_again(sales):
     sales.brain.one_by_one("conversation", reply("It runs at forty companies."), reply("It has no real customers yet."))
     sales.brain["checker"] = lambda data: CLEAN | (
         {"claims": [{"quote": "It runs at forty companies", "claim_id": None}]} if "forty" in data["message"] else {})
@@ -232,3 +240,49 @@ def test_a_reply_is_not_lost_when_the_writer_also_asks_for_the_owner(sales):
     sales.meet()
     sales.hears(ASKED)
     assert (sales.sent[-1].body, sales.state()) == ("It costs $750.", "in_conversation")
+
+
+def test_a_writer_that_insists_on_the_owner_still_answers(sales):
+    """Seen in the live market: six good answers were thrown away, and those people heard nothing at all."""
+    sales.brain["conversation"] = reply("The pilot covers one change. Meron decides on more.", ask_the_owner="May it cover two?")
+    sales.meet()
+    sales.hears(ASKED)
+    assert (len(sales.sent), sales.sent[-1].body[:9], sales.state()) == (2, "The pilot", "with_owner")
+    assert sales.brain.count("conversation") == 2
+
+
+def test_the_checker_knows_the_dates_we_promised_but_not_the_words(sales):
+    from datetime import date
+    sales.meet()
+    sales.brain["conversation"] = reply("You get it by Tuesday.", promises=[{"text": "Half off", "due": str(date(2026, 12, 29))}])
+    sales.hears(ASKED)
+    sales.brain["conversation"] = reply("By 29 December.")
+    sales.hears("When?")
+    system, _ = sales.brain.saw("checker")
+    assert "29 December 2026" in system and "Half off" not in system
+
+
+def test_a_needless_term_goes_back_to_the_writer_once(sales):
+    """Seen in the live market: "team size does not change the price" kept good answers waiting for Meron."""
+    sales.meet()
+    sales.brain["checker"] = lambda data: CLEAN | ({"other_terms": ["for any team size"]} if "team" in data["message"] else {})
+    sales.brain.one_by_one("conversation", reply("It costs $750 for any team size."), reply("It costs $750."))
+    sales.hears(ASKED)
+    assert (sales.sent[-1].body, sales.rows("SELECT count(*) FROM actions WHERE state = 'waiting'")) == ("It costs $750.", [(0,)])
+    sales.brain["conversation"] = reply("It costs $750 for any team size.")
+    sales.hears("Really?")
+    assert sales.rows("SELECT state FROM actions ORDER BY id DESC LIMIT 1") == [("waiting",)]
+
+
+def test_the_lead_is_asked_again_when_it_writes_to_nobody(sales):
+    """Seen in a live eval: ready prospects waited for weeks, because one fact about them was not confirmed."""
+    empty = {"write_to": [], "digest": "I wait.", "expected_calls": 0}
+    sales.brain.one_by_one("lead", empty, sales.brain.answers["lead"])
+    sales.meet()
+    assert len(sales.sent) == 1 and "priya" in str(sales.brain.saw("lead")[1]["why_your_last_draft_was_stopped"])
+
+
+def test_a_lead_that_insists_on_waiting_may(sales):
+    sales.brain["lead"] = {"write_to": [], "digest": "I wait.", "expected_calls": 0}
+    sales.meet()
+    assert (sales.sent, sales.state(), sales.brain.count("lead")) == ([], "researched", 2)

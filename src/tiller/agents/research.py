@@ -19,6 +19,9 @@ class Research(AgentProgram):
 
     id, answer = "research", FitReport
 
+    def by_code(self, run):
+        return Plan() if self.prospect(run).state != "new" else None  # a stop or a person came first
+
     def plan(self, run, answer, stamps):
         who = run.thread_key
         records = [Note("prospect", who, fact, source="public facts") for fact in answer.facts]

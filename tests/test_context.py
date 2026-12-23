@@ -94,7 +94,7 @@ def test_a_context_that_cannot_fit_stops_the_run(sales):
             conn.execute(text("INSERT INTO memory_entries (scope, scope_key, text, source, trust, created_at) "
                               "VALUES ('prospect', 'priya', repeat('long ', 600), 'x', 'untrusted', now())"))
     with pytest.raises(ContextTooBig, match="prospect_notes"):
-        assemble(sales.engine, sales.outside.sources, "outreach", {"kind": "x", "payload": {"prospect": "priya"}}, Nothing,
+        assemble(sales.engine, sales.outside.sources, "outreach", {"kind": "x", "payload": {"prospect": "priya"}}, Nothing, now=sales.clock.now(),
                  summarize=str)
 
 
@@ -114,3 +114,26 @@ def test_the_checker_sees_the_draft_as_data_and_the_approved_claims(sales):
     system, data = sales.brain.saw("checker")
     assert "one-client-so-far" in system and set(data) == {"message"}
     assert data["message"].startswith("Your changelog lists nine fixes")
+
+
+def test_every_agent_knows_what_day_it_is(sales):
+    """Seen in the live market: on Friday, a call on Wednesday was "still booked"."""
+    sales.brain["conversation"] = reply("It costs $750.")
+    sales.meet()
+    sales.hears("What does it cost?")
+    today = f"{sales.clock.now():%A %d %B %Y}"
+    assert all(today in sales.brain.saw(who)[0] for who in ("research", "lead", "outreach", "conversation"))
+
+
+def test_code_says_whether_the_booked_call_is_over(sales):
+    from datetime import timedelta
+    sales.meet()
+    sales.brain["conversation"] = reply(book_slot=sales.outside.calendar.free_slots()[0].id)  # Monday 28 December, 10:00
+    sales.hears("Monday works.")
+    sales.brain["conversation"] = reply("Noted.")
+    sales.hears("One more thing.")
+    assert '"status": "still to come"' in sales.brain.saw("conversation")[0]
+    sales.clock.advance(timedelta(days=5))
+    sales.hears("And another.")
+    system, _ = sales.brain.saw("conversation")
+    assert "Monday 28 December, 10:00" in system and '"status": "over.' in system

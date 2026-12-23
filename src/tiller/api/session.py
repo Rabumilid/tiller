@@ -22,6 +22,7 @@ from ..trace import trace
 from ..triggers import receive
 from ..triggers.deliveries import watch_deliveries
 from ..triggers.inbox import receive_mail
+from ..triggers.timers import run_timers
 
 log = logging.getLogger("tiller.session")
 WATCH_EVERY = 30.0
@@ -143,6 +144,7 @@ class Session:
             try:
                 worker = worker or self._open()
                 if worker:
+                    run_timers(self.engine, self.clock)
                     while not self._closing.is_set() and not self.stopped and worker.work_round():
                         pass
                     if self.market.delivery and time.monotonic() - watched >= WATCH_EVERY:

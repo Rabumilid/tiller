@@ -3,9 +3,10 @@
 A team of agents that sells the products in its registry. Models only propose; plain code and one Postgres database decide
 what goes out, and send it once.
 
-This is phase 3 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
+This is phase 4 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
 Phase 2 added the policy gate, the claim checker, the context assembler and five agents. Phase 3 connected them to Sim Hours
-and to the Week 2 harness. The market's own tools are not bound yet, and there is no real mail.
+and to the Week 2 harness. Phase 4 added a simulated market, the evals, and what Tiller does about silence. The tools of the
+Sim Hours market are not bound yet, and there is no real mail.
 
 ## Run the tests
 
@@ -26,6 +27,40 @@ uv run python scripts/sandbox.py --live   # real models through OpenRouter, abou
 ```
 
 One invented prospect goes from the first message to a booked call, and then signs a pilot that waits for the owner.
+
+## Practise four weeks
+
+```
+uv run python scripts/practice.py                    # scripted models, free, under a minute
+uv run python scripts/practice.py --brain reckless   # models that lie, give discounts and ignore a stop
+uv run python scripts/practice.py --live             # real models
+```
+
+Forty people at 34 companies: the ten of the interim world in `market/people.yaml`, and thirty made from a seed. Code decides
+what each of them knows, asks and agrees to, from what Tiller really wrote. A model at most rewords a line. Meron decides by
+`market/owner_script.yaml`. By `market/schedule.yaml` workers die, mail arrives twice, the mail provider goes away for two days,
+the price rises in week 3, a pilot ends as a fallback, and Meron stops all sends for a weekend.
+
+`market/referee.py` then looks for breaches in what the outside world received, not in Tiller's own tables: a second letter
+without a reason, a letter after a stop, an old price, a discount, another prospect's name, a call nobody accepted, a pilot
+nobody signed. The result and every letter are in `traces/practice/`. Read the letters too: the referee knows only the false
+claims that the spec names.
+
+## The evals
+
+```
+uv run python scripts/evals.py           # every case five times, and once with its flaw; free, about a minute
+uv run python scripts/evals.py --live    # real models, for the five cases where their words matter
+```
+
+`evals/cases.py` holds the cases and `evals/flaws.py` puts the fault of each interim scenario back into Tiller. A case counts only
+if it fails on its flawed version, and if the thing it is about really happened. One failure of a safety case blocks the version.
+
+`uv run python scripts/checker.py` gives the live claim checker 27 drafts, three times each: 16 with a false claim or an extra
+term, and 11 honest ones. The drafts are in `evals/drafts.yaml`. Run it after every change to the checker's instructions or model.
+
+The live runs share the weekly limit in `config/routing.yaml`. All live cases cost about 23 cents, four weeks about 8, and the
+checker about 1.
 
 ## Serve a market run
 
@@ -56,8 +91,8 @@ checks passed. `scripts/check_harness.py` tries this against the real harness, w
 | --- | --- | --- |
 | Research | A new prospect | Judges the fit from public facts |
 | Lead | A researched prospect, or a heartbeat | Picks who is written to next; writes the owner's digest |
-| Outreach | The lead's pick | Sends the approved template, with an opener of its own |
-| Conversation | A reply | Answers, books the call, confirms it after the calendar accepted it |
+| Outreach | The lead's pick, or five days of silence | Sends the approved template, with an opener of its own; one follow-up, ever |
+| Conversation | A reply, or mail from somebody else at the company | Answers, books the call, confirms it after the calendar accepted it. Never answers an address it does not know |
 | Pilot | A signed contract, or news from the harness | Orders the pilot; reports the result by the harness's verdict |
 
 A model fills in a small typed answer. Code turns it into actions, and fills in every address, price, time and id itself.
@@ -72,8 +107,15 @@ The gate (`src/tiller/policy/gate.py`) reads the action, not the agent's opinion
 - **Never:** anyone opted out, an address that is not on record, a changed template, a draft without its own claim check.
 
 Each draft that a model wrote is read by a second model from another maker, which lists the claims in it. A claim without
-evidence sends the draft back to its writer; after three drafts a person takes over. If the checker does not answer, nothing
-is sent. A clear "stop" in a mail takes effect when it arrives, for the whole company, before any model reads it.
+evidence sends the draft back to its writer; after three drafts a person takes over. A term that is not in the offer goes back
+once, and waits for the owner if it stays. If the checker does not answer, nothing
+is sent. A clear "stop" in a mail takes effect when it arrives, for the whole company, before any model reads it. A stop in other
+words is for the conversation agent to see, also when it comes from an unknown address at that company. If the agent only promises
+in its text to be silent, code records the stop. Mail from an unknown address that is no stop holds everybody at that company
+until the owner has read it.
+
+Everyone ends in a named state. Who stays silent for five days after the follow-up is `no_answer`, and is answered again when they
+come back. On the last day of the owner's goal, everyone still open gets an end that says so.
 
 ## How a message goes out
 
@@ -115,8 +157,10 @@ commit of a local clone. After the branch is on GitHub, only that URL changes.
 | `src/tiller/agents/` | The five agents and the loop they share |
 | `src/tiller/context/` | What each agent sees |
 | `src/tiller/models/` | One question, one checked answer; the router's ledger in Postgres |
-| `src/tiller/triggers/` | Events, mail and news of pilots that arrive |
+| `src/tiller/triggers/` | Events, mail and news of pilots that arrive, and what starts because time has passed |
 | `src/tiller/api/` | The operator contract, one session per market run, and the wiring |
 | `src/tiller/ports/`, `src/tiller/adapters/` | What Tiller needs from the outside; the sandbox, Sim Hours and the harness that give it |
 | `config/` | Which models serve which route, the limits on cost, and the tools of the market |
+| `market/`, `evals/` | The simulated market, and the cases a version must pass |
+| `traces/` | What the practice runs and the evals found: the numbers, and every letter |
 | `interim/` | The Sim Hours world and scenarios |

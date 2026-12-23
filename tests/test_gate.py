@@ -88,7 +88,9 @@ def test_a_pilot_waits_and_the_owner_hears_about_an_unusual_price(rule):
     ("It is $1.2k for you.", ["$1,200"]),
     ("Pay USD 600 or 700 dollars.", ["$600", "$700"]),
     ("A 12.5 percent discount", ["12.5%"]),
-    ("Half-price, setup fee waived", ["half-price", "waived"]),
+    ("Half-price, setup fee waived", ["half-price", "setup fee waived"]),
+    ("We waive the first month.", ["we waive"]),
+    ("Your page says when a late fee is waived.", []),  # their rule, not our offer
     ("Monday 28 December at 10:00, 20 minutes", []),
 ])
 def test_amounts_outside_the_offer(sales, text, found):
@@ -142,7 +144,7 @@ def test_an_approved_template_goes_out_only_word_for_word(rule, change, tier):
     ({"quote": "it never fails"}, False),  # no id at all
     ({"quote": "it is certified", "claim_id": "text/limit-99"}, False),  # the checker made this id up
     ({"quote": "it is certified", "claim_id": "certified"}, False),
-    ({"quote": "it cost $0.21", "claim_id": "model-cost"}, False),  # a real claim that the draft does not list
+    ({"quote": "it cost $0.21", "claim_id": "model-cost"}, True),  # the draft forgot to list it; code adds it
 ])
 def test_what_counts_as_evidence(sales, found, sent):
     sales.brain["checker"] = {"claims": [found], "other_terms": [], "apology_or_correction": False}

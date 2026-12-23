@@ -6,6 +6,7 @@ outside go into the user message as JSON strings, where no text can close its ow
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from sqlalchemy import Engine
 
@@ -56,14 +57,16 @@ def tokens(text: str) -> int:
 
 
 def assemble(engine: Engine, sources: Sources, agent_id: str, event: dict, answer: type[Strict], *,
-             feedback: list[str] = (), summarize: Callable[[list[dict]], str]) -> Context:
+             feedback: list[str] = (), summarize: Callable[[list[dict]], str],
+             now: datetime) -> Context:
     parts = _Parts()
+    parts.add("now", f"{now:%A %d %B %Y, %H:%M} (UTC{now:%z})", trusted=True)  # without it, a call that is over is "still booked"
     # One snapshot, so that a price and the version it is stamped with cannot come from two moments.
     with engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn, conn.begin():
         agent = live(conn, "agent", agent_id)
         if agent is None:
             raise LookupError(f"agent {agent_id} is not live")
-        desk = open_desk(conn, agent, event)
+        desk = open_desk(conn, agent, event, now)
         for name in agent.context:
             if section := FROM_RECORDS.get(name):
                 parts.add(name, section.read(desk), section.trusted)
@@ -84,7 +87,7 @@ def assemble(engine: Engine, sources: Sources, agent_id: str, event: dict, answe
         left = agent.budget.tokens_per_step - sum(parts.sizes.values())
         parts.add(THREAD, _fit(thread, left, summarize), trusted=False)
         desk.seen += [f"event:{message['id']}" for message in thread if "id" in message]
-        if event["kind"] == "message_received":
+        if event["kind"] in ("message_received", "message_from_colleague"):
             parts.data["answer_message"] = event["id"]
     context = Context(
         [{"role": "system", "content": "\n\n".join([head, *parts.trusted, tail])},

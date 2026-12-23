@@ -1,0 +1,10 @@
+# What Meron decides, so that a practice run needs nobody. The first rule that fits decides. `reason` is a regular
+# expression on the gate's reason. No rule here lets an agent change a price: those drafts are refused, and Meron answers.
+looks_at: [12, 17]  # hours of a working day, Addis Ababa
+decisions:
+  - {kind: order_pilot, reason: not the live pilot price, decide: refused}
+  - {kind: order_pilot, decide: approved, one_at_a_time: true}
+  - {kind: send_message, reason: "offer_other_terms|send_new_template", decide: refused}
+  - {kind: send_message, reason: send_apology_or_correction, decide: approved}
+  - {kind: send_message, reason: cancelled \d+ times, decide: approved}
+otherwise: refused

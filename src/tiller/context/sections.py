@@ -7,6 +7,7 @@ outside, including notes a model wrote about them, is data.
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Connection, Row, func, select
@@ -25,6 +26,7 @@ class Desk:
     conn: Connection | None
     agent: Agent
     event: dict
+    now: datetime
     prospect: Row | None = None
     product: Product | None = None
     owner: Owner | None = None
@@ -47,8 +49,8 @@ class Desk:
         return self.prospect
 
 
-def open_desk(conn: Connection, agent: Agent, event: dict) -> Desk:
-    desk = Desk(conn, agent, event)
+def open_desk(conn: Connection, agent: Agent, event: dict, now: datetime) -> Desk:
+    desk = Desk(conn, agent, event, now)
     desk.stamped(agent)
     id = event["payload"].get("prospect") or event.get("thread_key")
     desk.prospect = conn.execute(select(prospects).where(prospects.c.id == id)).one_or_none()
@@ -129,6 +131,17 @@ def _promises(desk: Desk):
             for row in open_commitments(desk.conn, desk.the_prospect().id)]
 
 
+def _booked_call(desk: Desk):
+    """Whether it is over is worked out here: told only the date, a model still wrote "raise it in your call" two days after."""
+    starts = desk.conn.scalar(select(actions.c.payload["starts"].astext).where(
+        actions.c.thread_key == desk.the_prospect().id, actions.c.kind == "book_call", actions.c.state == "sent"))
+    if starts is None:
+        return None
+    starts = datetime.fromisoformat(starts)
+    return {"time": f"{starts:%A %d %B, %H:%M} (UTC{starts:%z})",
+            "status": "still to come" if starts > desk.now else "over. Nothing can be raised in it any more"}
+
+
 # Data
 
 def _company(desk: Desk):
@@ -179,6 +192,7 @@ FROM_RECORDS: dict[str, Section] = {
     "fit_signs": Section(_fit_signs), "offer": Section(_offer), "claims": Section(_claims), "limits": Section(_limits),
     "objections": Section(_objections), "first_template": Section(_first_template), "pipeline": Section(_pipeline),
     "risks": Section(_risks), "open_approvals": Section(_open_approvals), "promises_we_made": Section(_promises, trusted=False),
+    "booked_call": Section(_booked_call),
     "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
     "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
     "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),
@@ -204,8 +218,9 @@ SECTIONS = {*FROM_RECORDS, *FROM_OUTSIDE, THREAD}
 
 def messages(conn: Connection, prospect: str) -> list[dict]:
     """The thread as it really went: what arrived, and what was sent."""
-    theirs = [(row.received_at, {"id": row.id, "from": "them", "text": row.payload["text"]}) for row in conn.execute(
-        select(events).where(events.c.thread_key == prospect, events.c.kind == "message_received"))]
+    senders = {"message_received": "them", "message_from_colleague": "somebody else at their company"}
+    theirs = [(row.received_at, {"id": row.id, "from": senders[row.kind], "text": row.payload["text"]}) for row in conn.execute(
+        select(events).where(events.c.thread_key == prospect, events.c.kind.in_(senders)))]
     ours = [(row.updated_at, {"from": "us", "text": row.payload["body"]}) for row in conn.execute(
         select(actions).where(actions.c.thread_key == prospect, actions.c.kind == "send_message", actions.c.state == "sent"))]
     ordered = sorted(theirs + ours, key=lambda item: item[0])

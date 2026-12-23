@@ -8,7 +8,9 @@ from ..schemas import Product, Template
 _AMOUNT = r"\d[\d,]*(?:\.\d+)?\s?k?"
 _MONEY = re.compile(rf"(?:US\$|\$|USD|€|EUR)\s?({_AMOUNT})|({_AMOUNT})\s?(?:dollars?|bucks|USD|€|EUR)\b", re.I)
 _PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|per\s?cent\b)", re.I)
-_FREE = re.compile(r"\b(?:half[- ]price|for free|free of charge|no charge|on the house|waive[ds]?)\b", re.I)
+_FREE = re.compile(r"\b(?:half[- ]price|for free|free of charge|no charge|on the house)\b"
+                   # Their rules may waive a fee, and we may say so. Only our own waiver is a term.
+                   r"|\b(?:we|i|we['’]ll|i['’]ll|setup fee|pilot(?: fee| price)?|our (?:fee|price))\b[^.!?\n]{0,25}\bwaive[ds]?\b", re.I)
 
 
 def usd(amount: Decimal) -> str:

@@ -1,10 +1,10 @@
 # A draft: nothing can be sent for it. The prices are the spec's assumption; the owner sets the real ones, then makes it live.
 id: delivery-harness
-version: 0.2.0
+version: 0.3.0
 status: draft
 owner: meron
 fit_signs:
-  - A small software team
+  - A software company of up to 100 people
   - A backlog with rule-driven support work, such as refunds, plan changes and address changes
   - Rules that are written down, or that somebody can explain
 offer:
@@ -58,6 +58,17 @@ templates:
       price is {price} per {unit}, and a pilot is {pilot_price}.
 
       Would a 20-minute call with {owner} be useful? If not, tell me to stop, and nobody at {company} will hear from us again.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: follow-up
+    subject: Rule-driven support work at {company}
+    body: |
+      Hello {first_name},
+
+      I wrote to you about turning written support rules into a small support desk. The price is {price} per {unit}, and a pilot
+      is {pilot_price}.
+
+      If a 20-minute call with {owner} would help, reply with a day that suits you. If I hear nothing, I will not write again.
 
       Tiller, an AI assistant working for {owner} at Millrace
   - id: call-confirmed

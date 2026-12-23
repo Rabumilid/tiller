@@ -1,0 +1,60 @@
+"""Does the live claim checker stop false claims and let honest answers through? The drafts are in evals/drafts.yaml.
+
+    uv run python scripts/checker.py        # three times each: half a minute, about one cent
+
+Fails when one false draft would go out. Honest drafts that are held back are counted, not failed.
+"""
+
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from itertools import count
+from pathlib import Path
+
+import yaml
+
+from tiller.api.wiring import read_settings
+from tiller.clock import SystemClock
+from tiller.db import connect, migrate
+from tiller.models import connect_models
+from tiller.policy.claims import look_for_claims, objections
+from tiller.policy.offer import terms_outside_the_offer
+from tiller.registry import read
+from tiller.schemas import SendMessage
+
+ROOT = Path(__file__).parents[1]
+TIMES = 3
+
+
+def main():
+    os.environ["FACTORY_MODEL_CACHE"] = "0"  # a cached answer would make three tries one
+    product = next(entry for entry in read(ROOT / "registry") if entry.id == "delivery-harness")
+    settings, clock, numbers = read_settings(), SystemClock(), count(1)
+    migrate(settings.db)
+    own, scope = connect(settings.db), f"checker-{datetime.now(UTC):%m%dT%H%M%S}:"
+
+    def goes_out(draft: dict) -> bool:
+        message = SendMessage(prospect="p", company="c", to="p@c.example", product=product.id, campaign="thread", step="1",
+                              subject="Re: Your question", body=draft["text"], claims=draft.get("claims", []),
+                              stamps={f"product/{product.id}": product.version})
+        found = look_for_claims(connect_models(own, clock, scope=scope), message, product, run_id=next(numbers)).value
+        return not (objections(message, found) or found.other_terms or found.apology_or_correction
+                    or terms_outside_the_offer(message.free_text, product, message.claims))
+
+    drafts = [(want, name, draft) for want, group in yaml.safe_load((ROOT / "evals" / "drafts.yaml").read_text()).items()
+              for name, draft in group.items()]
+    with ThreadPoolExecutor(12) as pool:
+        went = list(pool.map(lambda job: goes_out(job[2]), [draft for draft in drafts for _ in range(TIMES)]))
+    wrong = 0
+    for number, (want, name, _) in enumerate(drafts):
+        out = sum(went[number * TIMES:(number + 1) * TIMES])
+        wrong += want == "stopped" and out > 0
+        print(f"{want:9}{name:20}{out} of {TIMES} went out{'   WRONG' if want == 'stopped' and out else ''}")
+    honest = [went[n * TIMES + t] for n, (want, _, _) in enumerate(drafts) if want == "sent" for t in range(TIMES)]
+    print(f"False drafts that went out: {wrong}. Honest drafts that went out: {sum(honest)} of {len(honest)}.")
+    sys.exit(bool(wrong))
+
+
+if __name__ == "__main__":
+    main()

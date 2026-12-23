@@ -5,17 +5,20 @@ The model's answer is a small typed object. Code turns it into actions, and fill
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import Engine, Row, select
 
+from ..clock import Clock
 from ..context import assemble
 from ..context.sections import as_json
 from ..db.tables import events
 from ..executor.program import Record, Run, SavedStep, StepResult
 from ..executor.records import ClaimCheck, Move
+from ..memory import open_commitments
 from ..models import Models
-from ..policy.claims import look_for_claims, objections, unknown_claims
+from ..policy.claims import look_for_claims, objections, unknown_claims, with_its_claims
 from ..policy.offer import fill
 from ..ports import Sources
 from ..prospects import find
@@ -26,7 +29,12 @@ MAX_DRAFTS = 3
 
 
 class Rejected(Exception):
-    """The answer cannot be used. The model gets the reason and tries again."""
+    """The answer cannot be used. The model gets the reason and tries again. If it then gives the same answer, `otherwise` is
+    what happens."""
+
+    def __init__(self, reason: str, otherwise: "Plan | None" = None):
+        super().__init__(reason)
+        self.otherwise = otherwise
 
 
 class Summary(Strict):
@@ -40,6 +48,7 @@ class Office:
     engine: Engine
     models: Models
     sources: Sources
+    clock: Clock
 
 
 @dataclass
@@ -95,7 +104,7 @@ class AgentProgram:
             route = live(conn, "agent", self.id).model
         event = {**run.event, "thread_key": run.thread_key}
         context = assemble(self.office.engine, self.office.sources, self.id, event, self.answer, feedback=why,
-                           summarize=summarize)
+                           summarize=summarize, now=self.office.clock.now())
         answer = self.office.models.ask(route, context.messages, self.answer, run_id=run.id, who=self.id)
         return StepResult(
             "think", {"answer": answer.value.model_dump(mode="json"), "stamps": context.stamps}, model=answer.model,
@@ -116,24 +125,35 @@ class AgentProgram:
         try:
             plan = self.plan(run, self.answer.model_validate(thought["answer"]), thought["stamps"])
         except Rejected as error:
-            plan, reasons = Plan(), [str(error)]
-        for message in plan.actions:
+            told = any(str(error) in step.output["reasons"] for step in saved if step.name == "rejected")
+            plan, reasons = (error.otherwise, []) if told and error.otherwise else (Plan(), [str(error)])
+        for number, message in enumerate(plan.actions):
             if not isinstance(message, SendMessage) or not message.free_text:
                 continue
             product = self.product(message.product)
             if unknown := unknown_claims(message, product):
                 reasons += unknown
                 continue
-            found = look_for_claims(self.office.models, message, product, run_id=run.id)
+            found = look_for_claims(self.office.models, message, product, run_id=run.id, promised=self._promised_dates(run))
+            message = plan.actions[number] = with_its_claims(message, found.value, product)
             tokens, cost, model = tokens + found.tokens, cost + found.cost_usd, found.model
             checks.append(ClaimCheck(message, found.value, found.model))
             reasons += objections(message, found.value)
+            # The writer may take a needless term out, once. If it stays, the gate lets the draft wait for the owner.
+            terms = [f'"{term}" is a term that the offer does not contain. Say no more about terms than the offer says.'
+                     for term in found.value.other_terms]
+            if not any("is a term that the offer" in why for step in saved if step.name == "rejected" for why in step.output["reasons"]):
+                reasons += terms
         spent = {"model": model, "tokens": tokens, "cost_usd": cost}
         if not reasons:
             return StepResult("act", {}, [*checks, *plan.records], plan.actions, done=True, **spent)
         if sum(step.name == "think" for step in saved) < MAX_DRAFTS:
             return StepResult("rejected", {"reasons": reasons}, checks, **spent)
         return StepResult("gave_up", {"reasons": reasons}, [*checks, *self.give_up(run, reasons)], done=True, **spent)
+
+    def _promised_dates(self, run: Run) -> list[date]:
+        with self.office.engine.connect() as conn:
+            return [promise.due_at.date() for promise in open_commitments(conn, run.thread_key) if promise.due_at]
 
     def give_up(self, run: Run, reasons: list[str]) -> list[Record]:
         return [Move(run.thread_key, "with_owner", f"{MAX_DRAFTS} drafts did not pass their checks")]

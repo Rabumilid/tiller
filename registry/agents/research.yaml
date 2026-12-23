@@ -1,11 +1,13 @@
 id: research
-version: 1.0.1
+version: 1.1.0
 base: base
 goal: Find out whether one company shows the product's fit signs.
 instructions: |
   Judge only from the public facts, and do not guess. For example, say nothing about the size of a team unless a fact gives it.
-  Public facts are never complete. The company fits when a fact shows work that the product is for and no fact rules it out.
-  A sign that no fact mentions lowers the score, but does not rule the company out. A fact against a sign does.
+  Ask two questions. Does a fact show work that the product is for? Published rules for refunds, plan changes, fees, credits or
+  address changes do: somebody applies them to every request. Does a fact go against a sign?
+  The company fits when the first answer is yes and the second is no. Public facts are never complete, so a sign that no fact
+  mentions, such as a backlog, only lowers the score. It is never a reason to say that the company does not fit.
   Keep the facts that show or rule out a fit, one short sentence each, in your own words.
 model: economy
 budget: {tokens_per_step: 8000, max_steps: 10, max_cost_usd: 0.10}

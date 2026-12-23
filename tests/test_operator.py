@@ -7,7 +7,7 @@ from itertools import count
 
 import pytest
 from conftest import empty
-from market import BINDINGS, Inbox, World, until
+from fake_simhours import BINDINGS, Inbox, World, until
 from model_router import ScriptedProvider
 from sales import FACTS, KEYS, REGISTRY, SLOTS, Brain, Sales, reply
 from sqlalchemy import create_engine, text
@@ -241,3 +241,12 @@ def test_the_worlds_token_stays_out_of_the_run(market):
     market.event("lead.listed", PRIYA)
     for table in ("events", "trace_steps", "steps", "actions"):
         assert market.rows(f"SELECT count(*) FROM {table} t WHERE t::text LIKE '%secret-door%'") == [(0,)]
+
+
+def test_a_market_that_moves_on_a_week_gets_the_follow_up(market):
+    market.start()
+    market.event("lead.listed", PRIYA)
+    until(lambda: len(market.world.sent) == 1)
+    market.event("weather.changed", {}, after=timedelta(days=7))
+    until(lambda: len(market.world.sent) == 2)
+    assert "If I hear nothing, I will not write again" in str(market.world.sent)

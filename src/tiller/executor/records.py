@@ -7,7 +7,7 @@ from sqlalchemy import Connection
 from ..clock import Clock
 from ..memory import remember
 from ..policy.claims import Findings, save_check
-from ..prospects import set_state, stop_contact
+from ..prospects import hold_company, set_state, stop_contact
 from ..registry_reads import live
 from ..schemas import SendMessage
 from ..triggers import receive
@@ -62,6 +62,15 @@ class OptOut:
 
     def save(self, conn: Connection, clock: Clock, run: Run, id: str) -> None:
         stop_contact(conn, clock, person=self.person, source=self.source)
+
+
+@dataclass(frozen=True)
+class Hold:
+    company: str
+    reason: str
+
+    def save(self, conn: Connection, clock: Clock, run: Run, id: str) -> None:
+        hold_company(conn, clock, self.company, self.reason)
 
 
 @dataclass(frozen=True)

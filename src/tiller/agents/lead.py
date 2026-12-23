@@ -1,7 +1,9 @@
 from typing import Annotated
 
 from pydantic import Field
+from sqlalchemy import select
 
+from ..db.tables import prospects
 from ..executor.records import Handover, Move, Note
 from ..prospects import find
 from ..schemas import Id, Strict, Text
@@ -28,8 +30,13 @@ class Lead(AgentProgram):
                 if who is None or who.state != "researched":
                     raise Rejected(f"{id} is not among the ready prospects")
                 records += [Move(id, "queued", who.reason), Handover("outreach", "outreach_due", id, {})]
-        return Plan(records=[*records, Note("own_work", "lead", answer.digest, source=f"run:{run.id}"),
+            ready = conn.scalars(select(prospects.c.id).where(prospects.c.state == "researched").order_by(prospects.c.id)).all()
+        plan = Plan(records=[*records, Note("own_work", "lead", answer.digest, source=f"run:{run.id}"),
                              Note("own_work", "forecast", f"{answer.expected_calls} calls", source=f"run:{run.id}")])
+        if ready and not answer.write_to:
+            raise Rejected(f"write_to is empty, but these are ready: {', '.join(ready[:10])}. Research found that they fit. Write to "
+                           "them, or leave it empty again if the goal is a reason to wait.", otherwise=plan)
+        return plan
 
     def give_up(self, run, reasons):
         return [Note("own_work", "lead", "No plan was made: three plans in a row were unusable.", source=f"run:{run.id}")]

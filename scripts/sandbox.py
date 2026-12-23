@@ -33,6 +33,7 @@ def database(name: str) -> str:
     with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
         if not conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": name}):
             conn.execute(text(f'CREATE DATABASE "{name}"'))
+        conn.execute(text(f'ALTER DATABASE "{name}" SET synchronous_commit = off'))  # nothing here outlives a power cut
     url = make_url(SERVER).set(database=name).render_as_string(hide_password=False)
     migrate(url)
     return url

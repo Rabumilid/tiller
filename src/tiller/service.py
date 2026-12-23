@@ -14,7 +14,7 @@ from .registry_reads import live_all
 def make_worker(engine: Engine, *, clock: Clock, models: Models, sources: Sources, ports: dict[str, EffectPort],
                 **options) -> Worker:
     """A worker for the agents that are live now. A new agent, or a new trigger, needs a restart."""
-    office = Office(engine, models, sources)
+    office = Office(engine, models, sources, clock)
     with engine.connect() as conn:
         live = {agent.id: agent for agent in live_all(conn, "agent")}
     routes: dict[str, str] = {}

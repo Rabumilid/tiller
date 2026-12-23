@@ -1,0 +1,15 @@
+# Four weeks, Monday 7 December 2026 to Sunday 3 January 2027, in Addis Ababa. `day` counts from 1.
+starts: 2026-12-07
+days: 28
+prospects_arrive_until_day: 9
+price: {first: 600, then: 750, changes_on_day: 15, at: 10}  # an hour in which drafts wait: Meron looks at 12
+faults:
+  repeated_mail: 0.25           # this share of all mail reaches Tiller twice
+  two_schedulers: true          # every timer runs twice
+  worker_dies_on_days: [2, 3, 8, 10, 16, 23]
+  mail_outage: {from_day: 9, from_hour: 8, to_day: 10, to_hour: 15}
+  receipt_lost_on_day: 3        # the mail provider accepts a message and never says so
+  sends_stopped: {from_day: 18, from_hour: 8, to_day: 21, to_hour: 12}  # Thursday to Sunday
+pilots:                         # how the harness ends each pilot, in order. The last one repeats.
+  - [{after_days: 1, version: 1.0.0, release_kind: safe_pack, verdict: red}, {after_days: 4, version: 1.1.0, release_kind: gated, verdict: green}]
+  - [{after_days: 2, version: 1.0.0, release_kind: gated, verdict: green}]

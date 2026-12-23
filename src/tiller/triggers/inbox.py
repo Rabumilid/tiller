@@ -7,7 +7,7 @@ from sqlalchemy import Connection, select
 
 from ..clock import Clock
 from ..db.tables import prospects
-from ..prospects import set_state, stop_contact
+from ..prospects import at_the_same_company, set_state, stop_contact
 from .events import receive
 
 _STOP = re.compile(
@@ -34,8 +34,12 @@ def receive_mail(conn: Connection, clock: Clock, *, id: str, sender: str, subjec
     """Save one message. Returns False when it arrived before."""
     sender, text = sender.strip().lower(), new_text(body)
     prospect = conn.execute(select(prospects.c.id).where(prospects.c.email == sender)).scalar()
+    colleague = None if prospect else conn.execute(
+        select(prospects.c.id).where(at_the_same_company(sender)).order_by(prospects.c.id).limit(1)).scalar()
     if prospect:
         kind, thread = "message_received", prospect
+    elif colleague:  # it may be a "stop" in words that no pattern knows, so an agent reads it, and never answers it
+        kind, thread = "message_from_colleague", colleague
     else:  # nobody we wrote to: it stays in the table for a person, and no agent answers it
         kind, thread = "message_from_stranger", f"stranger:{hashlib.sha256(sender.encode()).hexdigest()[:16]}"
     if not receive(conn, clock, "mail", id, kind, thread, {"from": sender, "subject": subject, "text": text}):
@@ -43,5 +47,5 @@ def receive_mail(conn: Connection, clock: Clock, *, id: str, sender: str, subjec
     if asks_to_stop(f"{subject}\n{text}" if not subject.lower().startswith("re:") else text):
         stop_contact(conn, clock, person=sender, source=f"mail:{id}")
     elif prospect:
-        set_state(conn, clock, prospect, "in_conversation", only_from=("new", "researched", "queued", "contacted", "declined"))
+        set_state(conn, clock, prospect, "in_conversation", only_from=("new", "researched", "queued", "contacted", "declined", "no_answer"))
     return True

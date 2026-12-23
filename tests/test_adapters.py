@@ -6,7 +6,7 @@ from datetime import timedelta
 import httpx
 import pytest
 import yaml
-from market import BINDINGS, McpServer, ToolError, World, needs
+from fake_simhours import BINDINGS, McpServer, ToolError, World, needs
 from standardwebhooks.webhooks import Webhook
 from support import T0, message
 

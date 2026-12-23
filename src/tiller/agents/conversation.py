@@ -1,11 +1,23 @@
+import re
 from datetime import datetime
 from typing import Annotated
 
 from pydantic import Field
 
-from ..executor.records import Move, Note, OptOut
+from ..executor.records import Hold, Move, Note, OptOut
 from ..schemas import BookCall, Id, Promise, SendMessage, Strict, Text
 from .program import AgentProgram, Plan, Rejected
+
+_WE_WILL_BE_SILENT = re.compile(
+    r"\b(?:will not|won['’]t|will never|not going to|will stop|will no longer)\b[^.!?\n]{0,25}"
+    r"\b(?:writ(?:e|ing)|contact(?:ing)?|e-?mail(?:ing)?|messag(?:e|ing))\b", re.I)
+_IF_THEY_SAY_SO = re.compile(r"\bif you\b|\bif I hear\b|\bsay so\b|\btell (?:me|us)\b|\blet (?:me|us) know\b", re.I)
+
+
+def promises_silence(text: str) -> bool:
+    """True for "we will not write again", and not for "tell me to stop, and we will not write again"."""
+    return any(_WE_WILL_BE_SILENT.search(sentence) and not _IF_THEY_SAY_SO.search(sentence)
+               for sentence in re.split(r"(?<=[.!?])\s+", text))
 
 
 class Reply(Strict):
@@ -13,8 +25,10 @@ class Reply(Strict):
                                               "or when the owner must take over")
     claims: list[Id] = Field(description="The ids of the approved claims that the reply uses")
     book_slot: Id | None = Field(description="The id of a free slot, only when they clearly accepted that time")
-    declined: bool = Field(description="They are not interested")
-    stop_contact: bool = Field(description="They ask that they or their company are not written to again, in any words")
+    declined: bool = Field(description="They are not interested, or say that somebody else decides")
+    stop_contact: bool = Field(description="They ask that they, a colleague or their company get no more mail, in any words. "
+                                          "Asking it only for others counts too: one stop covers the whole company. A plain no to the "
+                                          "offer, such as 'not for us', is declined and not a stop")
     promises: list[Promise] = Field(max_length=3, description="What this reply promises that we will do")
     notes: list[Annotated[Text, Field(max_length=300)]] = Field(max_length=5, description="New facts they gave about their needs")
     ask_the_owner: str | None = Field(description="Why a person must take over. Null when the reply answers them")
@@ -40,9 +54,17 @@ class Conversation(AgentProgram):
         records = [Note("prospect", who.id, note, source=f"event:{run.event['id']}") for note in answer.notes]
         if answer.stop_contact:
             return Plan(records=[*records, OptOut(who.email, source=f"event:{run.event['id']}")])
+        if promises_silence(answer.text):  # words alone stop nothing
+            raise Rejected("the text promises that we will not write again. If they asked for that, set stop_contact to true. "
+                           "If they did not, leave that promise out.",
+                           otherwise=Plan(records=[*records, OptOut(who.email, source=f"event:{run.event['id']}")]))
+        if run.event["kind"] == "message_from_colleague":  # we do not know this address, so nothing goes out to it
+            return Plan(records=[*records, Hold(who.company, "somebody at the company wrote from another address")])
         if answer.ask_the_owner and answer.text.strip():
             raise Rejected("there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to "
-                           "null. If it does not, leave the text empty.")
+                           "null. If it does not, leave the text empty.",
+                           otherwise=Plan([self._reply(run, who, answer, stamps)],
+                                          [*records, Move(who.id, "with_owner", answer.ask_the_owner)]))
         if answer.ask_the_owner:
             return Plan(records=[*records, Move(who.id, "with_owner", answer.ask_the_owner)])
         if answer.book_slot and who.state == "call_booked":
@@ -53,10 +75,13 @@ class Conversation(AgentProgram):
             return Plan(records=[*records, Move(who.id, "declined", "they said no")])
         if not answer.text.strip():
             raise Rejected("the reply is empty")
-        return Plan([SendMessage(
+        return Plan([self._reply(run, who, answer, stamps)], records)
+
+    def _reply(self, run, who, answer, stamps) -> SendMessage:
+        return SendMessage(
             prospect=who.id, company=who.company, to=who.email, product=who.product, campaign="thread",
             step=f"reply-{run.event['id']}", subject=self._subject(run), body=answer.text, claims=answer.claims,
-            promises=answer.promises, in_reply_to=run.event["id"], stamps=dict(stamps))], records)
+            promises=answer.promises, in_reply_to=run.event["id"], stamps=dict(stamps))
 
     def _call(self, who, slot_id: str, stamps) -> BookCall:
         for slot in self.office.sources.calendar.free_slots():

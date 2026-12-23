@@ -1,6 +1,6 @@
 [project]
 name = "tiller"
-version = "0.3.0"
+version = "0.4.0"
 description = "A team of agents that sells the products in its registry. Safety and delivery live in plain code and one Postgres database."
 requires-python = ">=3.12"
 dependencies = [
@@ -36,7 +36,7 @@ packages = ["src/tiller"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "."]
 addopts = "-n auto --maxprocesses 10 --dist worksteal"
 
 [tool.ruff]

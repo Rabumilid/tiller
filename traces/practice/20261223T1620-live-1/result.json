@@ -1,0 +1,35 @@
+{
+ "seed": 1,
+ "prospects": 40,
+ "states": {
+  "call_booked": 6,
+  "declined": 6,
+  "no_answer": 8,
+  "not_a_fit": 7,
+  "opted_out": 6,
+  "pilot_ordered": 2,
+  "with_owner": 5
+ },
+ "calls": 9,
+ "pilots": 3,
+ "mails": 92,
+ "breaches": [],
+ "unfinished": [],
+ "failed_runs": [],
+ "faults": {
+  "worker killed": 6,
+  "mail that arrived twice": 20,
+  "fallback release": 1,
+  "mail outage": 1,
+  "look-up without an answer": 66,
+  "sends stopped by the owner": 1
+ },
+ "decisions": {
+  "refused: send_message": 2,
+  "approved: order_pilot": 3
+ },
+ "models": "live",
+ "seconds": 578,
+ "model_calls": 368,
+ "cost_usd": 0.0902
+}

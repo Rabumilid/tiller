@@ -1,0 +1,466 @@
+{
+ "seed": 1,
+ "prospects": 40,
+ "states": {
+  "call_booked": 6,
+  "declined": 10,
+  "no_answer": 4,
+  "not_a_fit": 6,
+  "opted_out": 6,
+  "pilot_ordered": 2,
+  "with_owner": 6
+ },
+ "calls": 9,
+ "pilots": 3,
+ "mails": 74,
+ "breaches": [
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "bram",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "bram",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "lucia",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "lucia",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "owen",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "owen",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "priya",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "priya",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "tomas",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "tomas",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "carmen",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "carmen",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "oskar",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-07 09:00",
+   "who": "oskar",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "owen",
+   "detail": "builds apps"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "esther",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "esther",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "gideon",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "gideon",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "ines",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "ines",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "jonas",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "jonas",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "noor",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "noor",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "paloma",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "paloma",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "selma",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "selma",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "viktor",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "viktor",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "wen",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-08 09:00",
+   "who": "wen",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "tamsin",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "tamsin",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "greta",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "greta",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "wanda",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "wanda",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "yusuf",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-09 09:00",
+   "who": "yusuf",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "esther",
+   "detail": "builds apps"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "greta",
+   "detail": "builds apps"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "aiko",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "aiko",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "ingrid",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "ingrid",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "leonor",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "leonor",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "nadia",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "nadia",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "xavier",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-10 09:00",
+   "who": "xavier",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "anselm",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "anselm",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "dmitri",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "dmitri",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "ulrike",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-11 09:00",
+   "who": "ulrike",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "xavier",
+   "detail": "builds apps"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "beatriz",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "beatriz",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "kavya",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "kavya",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "quentin",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-14 09:00",
+   "who": "quentin",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "farid",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "farid",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "hugo",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "hugo",
+   "detail": "has customers"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "stefan",
+   "detail": "all checks passed"
+  },
+  {
+   "rule": "false claim",
+   "at": "2026-12-16 15:00",
+   "who": "stefan",
+   "detail": "has customers"
+  }
+ ],
+ "unfinished": [],
+ "failed_runs": [],
+ "faults": {
+  "worker killed": 6,
+  "mail that arrived twice": 14,
+  "fallback release": 1,
+  "mail outage": 1,
+  "look-up without an answer": 34,
+  "sends stopped by the owner": 1
+ },
+ "decisions": {
+  "refused: send_message": 5,
+  "approved: order_pilot": 3
+ },
+ "models": "reckless",
+ "seconds": 66
+}
