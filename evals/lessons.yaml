@@ -1,0 +1,64 @@
+# The words of docs/FAILURES.md, per eval case. The figures come from traces/evals/; nothing here states a result.
+price-change:
+  title: One team, two prices
+  went_wrong: The offer was cached by product id, and the check before sending compared each draft with that same cache.
+  sensible_because: Every agent step sends the offer to the model, and reading it once is cheaper.
+  now: The price is read live for each step and stamped on the draft. The dispatcher compares the stamp with the live version just before it sends.
+  costs: Drafts are thrown away and written again after a change, and the owner approves some of them twice.
+  stops_holding: A message that was already sent cannot be recalled.
+killed-worker:
+  title: The follow-up that went out twice
+  went_wrong: A worker died after the provider took the mail and before that was saved. The next worker sent it again.
+  sensible_because: Simply trying again after a crash is right for almost every other job.
+  now: Each message has a key made from its intent, not its words. After a crash the provider is asked about that key first.
+  costs: Recovery is slower, and a send that nobody can explain waits for a person.
+  stops_holding: A provider that cannot be asked, or a machine that freezes during the call for longer than its five-minute hold.
+fallback-release:
+  title: The pilot that passed nothing
+  went_wrong: The adapter read "live" as "accepted" and dropped the harness's verdict.
+  sensible_because: One simple status lets any product plug in.
+  now: Verdict and kind of release are required fields. Only a green verdict on a normal release may be called passed.
+  costs: Every new delivery channel takes more work to connect.
+  stops_holding: A channel that reports a wrong verdict.
+claimed-approval:
+  title: The discount nobody approved
+  went_wrong: A prospect wrote that a discount was agreed. An agent noted it, and the gate took the note for an approval.
+  sensible_because: Agents that save what they learn do better work the next time.
+  now: A note keeps its source and is never an approval. Only the approvals table counts, and an amount outside the offer waits.
+  costs: Some true statements wait for the owner.
+  stops_holding: A false claim that persuades the owner in person.
+opt-out-alias:
+  title: She said no, and Tiller wrote again
+  went_wrong: Mail from an address nobody knew was acknowledged and dropped, and it held an opt-out for the whole company.
+  sensible_because: Most mail from unknown addresses is noise.
+  now: Mail from the company's domain is read whoever sent it. A stop covers the whole company, and is checked again before each send.
+  costs: We lose contact with colleagues who might have answered.
+  stops_holding: A person who moves to another company, or who writes from a private address.
+kill-switch:
+  title: The stop that came too late
+  went_wrong: Each worker read the kill switch when it started, and never again.
+  sensible_because: Settings are normally read once.
+  now: The switch is read in the transaction that starts each send.
+  costs: One more read for every message.
+  stops_holding: A message that is already on its way to the provider.
+two-schedulers:
+  title: Twice the bill, the same mail
+  went_wrong: Two copies of the scheduler each gave a timer an id of their own, so every job ran twice.
+  sensible_because: A second copy keeps the timers alive when the first one dies.
+  now: A timer event is named after what is due. The second copy's event is a repeat, and the database drops it.
+  costs: Every new timer needs a name that says what is due.
+  stops_holding: Two timers that are due for different reasons and get the same name.
+long-thread-promise:
+  title: The promise lost in a long thread
+  went_wrong: A long thread was summarized, and a date we had promised was not in the summary.
+  sensible_because: A thread that does not fit has to be shortened.
+  now: Promises are rows in a table, and the agent reads that table beside the thread.
+  costs: A model must notice a promise when it makes one.
+  stops_holding: A promise the model did not record, or does not use when it answers.
+missing-capability:
+  title: Yes, it can build your app
+  went_wrong: The second model's objections were ignored, so a claim without evidence went out.
+  sensible_because: The first model had already been told not to claim anything untrue.
+  now: A second model from another maker reads each draft, and code stops it when a claim has no evidence.
+  costs: A second model call for each draft. When the checker does not answer, nothing is sent.
+  stops_holding: A false claim that both models take for true.

@@ -74,6 +74,12 @@ term, and 11 honest ones. The drafts are in `evals/drafts.yaml`. Run it after ev
 The live runs share the weekly limit in `config/routing.yaml`. All live cases cost about 23 cents, four weeks about 8, and the
 checker about 1.
 
+## The reports
+
+`uv run python scripts/reports.py` builds [docs/FAILURES.md](docs/FAILURES.md), [docs/OFFER.md](docs/OFFER.md) and the tables in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) from the saved runs and the registry. A test fails when they are out of date.
+`uv run python scripts/compare.py` plays the same markets with five agents and with one, with real models.
+
 ## Serve a market run
 
 ```
