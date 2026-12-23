@@ -1,9 +1,9 @@
 id: evidence
-version: 1.0.0
+version: 1.1.0
 number: 6
 text: Make no claim about a product without its evidence file.
 scope: every outgoing action
 owner: meron
 starts: 2026-12-07
-enforced: false
-# No code check yet: the claim checker comes in phase 2.
+enforced: true
+check: claims_have_evidence

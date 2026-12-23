@@ -10,12 +10,13 @@ from ..policy.checks import CHECKS
 from ..schemas import Action, Tier, parse_action
 from ..trace import trace
 from ..triggers import receive
+from .after import after_sending, whose
 
 MAX_FREE_REVISIONS = 5
 
 
 def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
-            run_id: int | None = None, thread_key: str | None = None) -> int:
+            reason: str | None = None, run_id: int | None = None, thread_key: str | None = None) -> int:
     """Record an action, in the caller's transaction. Returns its id.
 
     One intent has one row. A second proposal changes nothing, unless the first was voided: a voided action never went
@@ -24,7 +25,7 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
     now = clock.now()
     draft = {
         "kind": action.kind, "payload": action.model_dump(mode="json"), "content_hash": action.content_hash,
-        "stamps": action.stamps, "tier": tier, "state": "proposed", "reason": None, "run_id": run_id,
+        "stamps": action.stamps, "tier": tier, "state": "proposed", "reason": reason, "run_id": run_id,
         "thread_key": thread_key, "updated_at": now,
     }
     row = conn.execute(
@@ -37,14 +38,14 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
         return conn.scalar(select(actions.c.id).where(actions.c.intent_key == action.intent_key))
 
     if tier in (Tier.ACT, Tier.ACT_AND_TELL) and row.revision > MAX_FREE_REVISIONS:
-        tier = Tier.WAIT  # it keeps being voided, so a person should look
+        tier, reason = Tier.WAIT, f"cancelled {row.revision - 1} times"  # so a person should look
         conn.execute(update(actions).values(tier=tier).where(actions.c.id == row.id))
     if tier is Tier.NEVER:
-        move(conn, clock, row, "refused", "never allowed")
+        move(conn, clock, row, "refused", reason or "never allowed")
     elif tier is Tier.WAIT:
         conn.execute(approvals.insert().values(action_id=row.id, revision=row.revision, content_hash=row.content_hash,
                                                stamps=row.stamps, asked_at=now))
-        move(conn, clock, row, "waiting")
+        move(conn, clock, row, "waiting", reason)
     else:
         move(conn, clock, row, "approved")
     return row.id
@@ -57,7 +58,10 @@ def move(conn: Connection, clock: Clock, row: Row, state: str, reason: str | Non
     trace(conn, clock, f"action.{state}", action_id=row.id, run_id=row.run_id, reason=reason)
     if state in ("voided", "refused"):  # its agent hears about it as an event
         receive(conn, clock, "tiller", f"{state}:{row.id}:{row.revision}", f"action_{state}",
-                row.thread_key or row.intent_key, {"action_id": row.id, "intent_key": row.intent_key, "reason": reason})
+                row.thread_key or row.intent_key,
+                {"action_id": row.id, "intent_key": row.intent_key, "reason": reason, **whose(conn, row)})
+    if state == "sent":
+        after_sending(conn, clock, row)
 
 
 def _locked(conn: Connection, action_id: int, state: str) -> Row:

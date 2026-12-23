@@ -1,0 +1,40 @@
+# Which models serve which route. An agent names its route in the registry (`model:`).
+# The checker's models must come from another maker than every writer's: tests/test_models.py holds that.
+version: 1
+budget:
+  run_usd: 0.50
+  weekly_usd: 1.00
+  weekly_reserve_usd: 0.0
+  tokens: 200000                   # per run
+  kill_switch_file: var/MODELS_OFF # exists -> no model calls at all
+  paid_critical_stages: [economy, writer, checker, summary]
+  paid_core_stages: [writer, checker]
+critical_stages: [economy, writer, checker, summary]
+stages:
+  economy:
+    chain: [model:gemini-3.5-flash-lite, model:gemini-3.8-flash]
+    free_only: true
+    timeout_s: 90
+    attempt_timeout_s: 40
+    max_tokens: 1500
+    reason: short structured answers that code checks
+  writer:
+    chain: [model:gemini-3.8-flash, model:gemini-3.5-flash-lite]
+    free_only: true
+    timeout_s: 120
+    attempt_timeout_s: 60
+    max_tokens: 2000
+    reason: prospects read these words
+  checker:
+    chain: [model:groq-gpt-oss-120b]
+    free_only: true
+    timeout_s: 90
+    attempt_timeout_s: 60
+    max_tokens: 1500
+    reason: a second opinion on each draft from another maker; without an answer nothing is sent
+  summary:
+    chain: [model:gemini-3.5-flash-lite, model:gemini-3.8-flash]
+    free_only: true
+    timeout_s: 60
+    max_tokens: 800
+    reason: shortens the old part of a long thread

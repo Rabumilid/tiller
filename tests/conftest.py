@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from sales import KEYS, Sales
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
@@ -56,10 +57,15 @@ OWNER = Owner.model_validate({
 
 
 def empty(engine):
+    """No rows at all."""
     with engine.begin() as conn:
         names = conn.scalars(text(
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")).all()
         conn.execute(text(f"TRUNCATE {', '.join(names)} RESTART IDENTITY CASCADE"))
+
+
+def seed(engine):
+    with engine.begin() as conn:
         for entry in (OWNER, product("1.0.0")):
             save_version(conn, FixedClock(T0), entry)
             make_live(conn, entry)
@@ -68,6 +74,7 @@ def empty(engine):
 @pytest.fixture
 def engine(session_engine):
     empty(session_engine)
+    seed(session_engine)
     return session_engine
 
 
@@ -102,3 +109,12 @@ def row(engine):
         assert len(rows) == 1
         return rows[0]
     return read
+
+
+@pytest.fixture
+def sales(session_engine, clock, monkeypatch):
+    """The registry of this repository with its product on sale, the five agents, and an outside world in memory."""
+    for name, value in KEYS.items():
+        monkeypatch.setenv(name, value)
+    empty(session_engine)
+    return Sales(session_engine, clock)

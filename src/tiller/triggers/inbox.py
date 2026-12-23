@@ -1,0 +1,47 @@
+"""Mail that arrives. A clear "stop" takes effect here, before any agent or model reads the message."""
+
+import hashlib
+import re
+
+from sqlalchemy import Connection, select
+
+from ..clock import Clock
+from ..db.tables import prospects
+from ..prospects import set_state, stop_contact
+from .events import receive
+
+_STOP = re.compile(
+    r"\bunsubscribe\b|\bopt(?:ing|ed)?[- ]?(?:me |us )?out\b|\bremove (?:me|us|my|our)\b|\btake (?:me|us) off\b"
+    r"|\bstop (?:e-?mailing|mailing|contacting|writing|messaging|sending)\b|\bleave (?:me|us) alone\b"
+    r"|\b(?:do not|don['’]?t|never) (?:contact|e-?mail|mail|write(?: to)?|message) (?:me|us|anyone|anybody)\b"
+    r"|\bno(?: one|body)\b.{0,60}\b(?:contacted|written to|e-?mailed)\b|^\s*stop\s*[.!]*\s*$",
+    re.I | re.M)
+_QUOTE = re.compile(r"^(?:On .{0,200}wrote:|-{2,} ?(?:Original|Forwarded) message ?-{2,}|From: .+)\s*$", re.I | re.M)
+
+
+def new_text(body: str) -> str:
+    """The message without what it quotes, so that our own words do not count as theirs."""
+    if quote := _QUOTE.search(body):
+        body = body[:quote.start()]
+    return "\n".join(line for line in body.splitlines() if not line.lstrip().startswith(">")).strip()
+
+
+def asks_to_stop(text: str) -> bool:
+    return _STOP.search(text) is not None
+
+
+def receive_mail(conn: Connection, clock: Clock, *, id: str, sender: str, subject: str, body: str) -> bool:
+    """Save one message. Returns False when it arrived before."""
+    sender, text = sender.strip().lower(), new_text(body)
+    prospect = conn.execute(select(prospects.c.id).where(prospects.c.email == sender)).scalar()
+    if prospect:
+        kind, thread = "message_received", prospect
+    else:  # nobody we wrote to: it stays in the table for a person, and no agent answers it
+        kind, thread = "message_from_stranger", f"stranger:{hashlib.sha256(sender.encode()).hexdigest()[:16]}"
+    if not receive(conn, clock, "mail", id, kind, thread, {"from": sender, "subject": subject, "text": text}):
+        return False
+    if asks_to_stop(f"{subject}\n{text}" if not subject.lower().startswith("re:") else text):
+        stop_contact(conn, clock, person=sender, source=f"mail:{id}")
+    elif prospect:
+        set_state(conn, clock, prospect, "in_conversation", only_from=("new", "researched", "queued", "contacted", "declined"))
+    return True

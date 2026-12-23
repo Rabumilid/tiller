@@ -2,6 +2,9 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Protocol
 
+from sqlalchemy import Connection
+
+from ..clock import Clock
 from ..schemas import Action
 
 
@@ -10,7 +13,7 @@ class Run:
     id: int
     agent: str
     thread_key: str
-    event: dict  # its kind and payload
+    event: dict  # its id, source, kind and payload
 
 
 @dataclass(frozen=True)
@@ -20,10 +23,17 @@ class SavedStep:
     output: dict
 
 
+class Record(Protocol):
+    """Something a step saves inside Tiller, such as a note. `id` is the same when the step is worked again."""
+
+    def save(self, conn: Connection, clock: Clock, run: Run, id: str) -> None: ...
+
+
 @dataclass(frozen=True)
 class StepResult:
     name: str
     output: dict
+    records: list[Record] = field(default_factory=list)  # saved first, so the gate can see them
     actions: list[Action] = field(default_factory=list)
     done: bool = False
     model: str | None = None

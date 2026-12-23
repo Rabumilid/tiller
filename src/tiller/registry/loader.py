@@ -8,8 +8,10 @@ from sqlalchemy import Connection, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from ..clock import Clock
+from ..context import SECTIONS
 from ..db.tables import registry_versions as versions
 from ..policy.checks import CHECK_NAMES
+from ..registry_reads import live
 from ..schemas import ENTRIES, Agent, Entry, Product, Rule, content_hash
 
 FOLDERS = {"owner": "owner", "products": "product", "rules": "rule", "agents": "agent"}
@@ -55,6 +57,8 @@ def _check_against_the_rest(entry: Entry, folder: Path, found: dict[tuple[str, s
         if any(other.number == entry.number and other.id != entry.id for other in found.values() if isinstance(other, Rule)):
             raise ValueError(f"rule number {entry.number} is used twice")
     if isinstance(entry, Agent):
+        if unknown := set(entry.context) - SECTIONS:
+            raise ValueError(f"no context section is named {', '.join(sorted(unknown))}")
         for rule in entry.rules:
             if ("rule", rule) not in found:
                 raise ValueError(f"rule {rule} does not exist")
@@ -97,8 +101,3 @@ def make_live(conn: Connection, entry: Entry) -> None:
                  .where(versions.c.kind == entry.kind, versions.c.id == entry.id, versions.c.live))
     if conn.execute(update(versions).values(live=True).where(_row(entry))).rowcount != 1:
         raise RegistryError(f"{entry.kind} {entry.id} {entry.version} is not stored")
-
-
-def live(conn: Connection, kind: str, id: str) -> Entry | None:
-    body = conn.scalar(select(versions.c.body).where(versions.c.kind == kind, versions.c.id == id, versions.c.live))
-    return ENTRIES[kind].model_validate(body) if body else None

@@ -7,7 +7,9 @@ from sqlalchemy import Connection, Row, select
 
 from ..db.tables import approvals
 from ..db.tables import registry_versions as versions
-from ..schemas import Action, Tier
+from ..registry_reads import live_product
+from ..schemas import Action, SendMessage, Tier
+from .claims import saved_check, unknown_claims
 from .opt_outs import opted_out
 
 
@@ -47,7 +49,21 @@ def owner_approved(conn: Connection, row: Row, action: Action) -> Stop | None:
         return Stop("voided", "no approval covers this draft")
 
 
+def claims_have_evidence(conn: Connection, row: Row, action: Action) -> Stop | None:
+    """Each listed claim is in the live product, and what a model wrote has passed the claim check, word for word."""
+    if not isinstance(action, SendMessage):
+        return None
+    product = live_product(conn, action.product)
+    if product is None:
+        return Stop("voided", f"product {action.product} is not live")
+    if unknown := unknown_claims(action, product):
+        return Stop("voided", unknown[0])
+    if action.free_text and saved_check(conn, action.content_hash) is None:
+        return Stop("voided", "no claim check covers this draft")
+
+
 CHECKS: dict[str, Callable[[Connection, Row, Action], Stop | None]] = {
-    check.__name__: check for check in (unchanged, not_opted_out, versions_are_live, owner_approved)
+    check.__name__: check for check in (
+        unchanged, not_opted_out, versions_are_live, claims_have_evidence, owner_approved)
 }
 CHECK_NAMES = {*CHECKS, "kill_switch"}  # the kill switch stops everything, so it is not asked per action

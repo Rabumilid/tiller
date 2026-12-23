@@ -19,7 +19,11 @@ from urllib.request import Request, urlopen
 
 from tiller.clock import FixedClock, SystemClock
 from tiller.db import connect
+from tiller.effects import propose
 from tiller.executor import StepResult, Worker
+from tiller.executor.records import ClaimCheck
+from tiller.policy.claims import Findings, save_check
+from tiller.policy.gate import Ruling
 from tiller.ports import CannotLookUp, NotAccepted, Receipt
 from tiller.schemas import SendMessage, Tier
 
@@ -124,12 +128,21 @@ class HttpMail:
 
 def message(prospect="lucia", step="1", version="1.0.0", **changes):
     fields = {
-        "prospect": prospect, "campaign": "week3", "step": step, "to": f"{prospect}@quayline.example",
+        "prospect": prospect, "product": "delivery-harness", "campaign": "week3", "step": step, "to": f"{prospect}@quayline.example",
         "company": "quayline", "subject": "Fare changes",
         "body": f"Hello, written fresh as {uuid.uuid4()}",  # a model never writes the same words twice
         "stamps": {"product/delivery-harness": version},
     }
     return SendMessage(**(fields | changes))
+
+
+NOTHING_FOUND = Findings(claims=[], other_terms=[], apology_or_correction=False)
+
+
+def propose_checked(conn, clock, draft, tier, **options):
+    """Propose a draft that has passed the claim check, as every real one has."""
+    save_check(conn, clock, draft, NOTHING_FOUND, None)
+    return propose(conn, clock, draft, tier, **options)
 
 
 class Outreach:
@@ -140,16 +153,17 @@ class Outreach:
             return StepResult("read", {"seen": run.event["kind"]})
         if len(saved) == 1:
             draft = message(run.thread_key, version=run.event["payload"].get("version", "1.0.0"))
-            return StepResult("draft", {"wrote": True}, actions=[draft])
+            return StepResult("draft", {"wrote": True}, records=[ClaimCheck(draft, NOTHING_FOUND, None)],
+                              actions=[draft])
         return StepResult("note", {}, done=True)
 
 
-def release(action):
-    return Tier.ACT_AND_TELL
+def release(conn, agent, action):
+    return Ruling(Tier.ACT_AND_TELL, "test")
 
 
-def ask_the_owner(action):
-    return Tier.WAIT
+def ask_the_owner(conn, agent, action):
+    return Ruling(Tier.WAIT, "test")
 
 
 def make_worker(engine, provider_url, clock, gate=release, **options):

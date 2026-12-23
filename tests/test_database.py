@@ -23,7 +23,7 @@ def test_the_words_do_not_change_the_intent_key():
     assert first.body != second.body
     assert first.content_hash != second.content_hash
     assert first.intent_key == second.intent_key == "lucia:week3:1"
-    order = OrderPilot(contract_id="c-7", company="fernlight", brief="A desk", stamps={"product/delivery-harness": "1.0.0"})
+    order = OrderPilot(prospect="priya", price_usd=1500, contract_id="c-7", company="fernlight", brief="A desk", stamps={"product/delivery-harness": "1.0.0"})
     assert order.intent_key == "pilot:c-7"
 
 

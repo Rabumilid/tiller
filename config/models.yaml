@@ -1,0 +1,41 @@
+# The models Tiller may use. Only the names of environment variables are here, never keys. Prices are USD per 1M tokens.
+# Free models only, until the owner sets a budget for paid ones.
+version: 1
+models:
+  gemini-3.8-flash:
+    provider: gemini
+    api: openai
+    base_url_env: GEMINI_BASE_URL
+    key_env: GEMINI_API_KEY
+    model: gemini-3.8-flash
+    maker: google
+    capabilities: {json_mode: true, reasoning_effort: true}
+    price_per_mtok: {input: 0.0, output: 0.0}
+    rpm: 10
+    tpm: 250000
+    rpd: 500
+  gemini-3.5-flash-lite:
+    provider: gemini
+    api: openai
+    base_url_env: GEMINI_BASE_URL
+    key_env: GEMINI_API_KEY
+    model: gemini-3.5-flash-lite
+    maker: google
+    capabilities: {json_mode: true, reasoning_effort: true}
+    price_per_mtok: {input: 0.0, output: 0.0}
+    rpm: 15
+    tpm: 250000
+    rpd: 1000
+  groq-gpt-oss-120b:
+    provider: groq
+    api: openai
+    base_url_env: GROQ_BASE_URL
+    key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    maker: openai
+    # JSON mode off: Groq refuses this model's own JSON (seen in Week 2). The prompt asks for JSON, and the router reads it.
+    capabilities: {json_mode: false, reasoning_effort: true}
+    price_per_mtok: {input: 0.0, output: 0.0}
+    rpm: 30
+    tpm: 8000
+    rpd: 1000

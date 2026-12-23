@@ -1,7 +1,7 @@
 """A worker killed at any point never repeats a send, and never loses one."""
 
 import pytest
-from conftest import empty
+from conftest import empty, seed
 from sqlalchemy import text
 from support import PAST_THE_LEASE, T0, make_worker, numbered, run_and_kill
 
@@ -76,6 +76,7 @@ def test_killed_at_every_pair_of_points(engine, provider, db_url, first):
     """Two deaths in a row, the second at any point the first survivor reaches."""
     for second in POINTS + RECOVERY:
         empty(engine)
+        seed(engine)
         provider.sent.clear()
         begin(engine)
         assert run_and_kill(db_url, provider.url, T0, first)

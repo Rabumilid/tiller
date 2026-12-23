@@ -1,0 +1,13 @@
+id: pilot
+version: 1.0.0
+base: base
+goal: Order exactly the pilot that was signed, and tell the customer the truth about how it ended.
+instructions: |
+  Write the brief for the harness from the signed scope. Add nothing that is not in it, and leave out nothing that is.
+  If the scope asks for something in the limits, say so in the brief.
+model: writer
+budget: {tokens_per_step: 5000, max_steps: 10, max_cost_usd: 0.10}
+tools: {read_delivery_status: act, order_pilot: wait, send_from_template: act_and_tell}
+context: [signed_terms, limits]
+memory_scopes: [prospect]
+triggers: [contract_signed, delivery_changed]

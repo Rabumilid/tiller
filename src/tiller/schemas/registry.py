@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from string import Formatter
 from typing import ClassVar, Literal
 
 from pydantic import Field, model_validator
@@ -64,6 +65,25 @@ class Objection(Strict):
     answer: Text
 
 
+PLACEHOLDERS = {"first_name", "company", "owner", "price", "unit", "pilot_price", "pilot_terms",  # read by code
+                "opener", "call_time"}  # carried by the action
+
+
+class Template(Strict):
+    """A message the owner approved by putting it in the registry. A model writes at most the opener."""
+
+    id: Id
+    subject: Text
+    body: Text
+
+    @model_validator(mode="after")
+    def _only_known_placeholders(self):
+        used = {name for _, name, _, _ in Formatter().parse(self.subject + self.body) if name is not None}
+        if unknown := used - PLACEHOLDERS:
+            raise ValueError(f"template {self.id} has unknown placeholders: {sorted(unknown)}")
+        return self
+
+
 class Product(Entry):
     kind = "product"
     status: Literal["draft", "live", "retired"]
@@ -77,7 +97,14 @@ class Product(Entry):
     delivery_channel: Id | None = None
     capacity: int = Field(ge=0)
     objections: list[Objection] = []
+    templates: list[Template] = []
     lineage: list[Text] = []
+
+    def template(self, id: str) -> Template:
+        for template in self.templates:
+            if template.id == id:
+                return template
+        raise LookupError(f"product {self.id} {self.version} has no template {id}")
 
     @model_validator(mode="after")
     def _live_needs_a_channel(self):
@@ -133,7 +160,10 @@ class Agent(Entry):
             if tier.strictness < base.tools[tool].strictness:
                 raise ValueError(f"tool {tool} is {tier}, looser than {base.tools[tool]} in {base.id}")
         tools = {tool: self.tools.get(tool, Tier.NEVER) for tool in base.tools}
-        return self.model_copy(update={"tools": tools, "rules": sorted({*base.rules, *self.rules})})
+        return self.model_copy(update={
+            "tools": tools, "rules": sorted({*base.rules, *self.rules}),
+            "context": list(dict.fromkeys([*base.context, *self.context])),
+            "instructions": f"{base.instructions}\n{self.instructions}"})
 
 
 ENTRIES: dict[str, type[Entry]] = {entry.kind: entry for entry in (Owner, Product, Rule, Agent)}

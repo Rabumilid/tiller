@@ -1,6 +1,6 @@
 # A draft: nothing can be sent for it. The prices are the spec's assumption; the owner sets the real ones, then makes it live.
 id: delivery-harness
-version: 0.1.0
+version: 0.2.0
 status: draft
 owner: meron
 fit_signs:
@@ -37,3 +37,51 @@ limits:
   - It is not proven on the customer's own stack.
 delivery_channel: factory_v1
 capacity: 1
+objections:
+  - says: You have no real customers.
+    answer: True. It has built one desk so far, for a simulated company. That is why the pilot is small and has a fixed price.
+  - says: Can it build our app?
+    answer: No. It builds only rule-driven desks. It does not build mobile apps or general software.
+  - says: Does it pass its own checks?
+    answer: Not all of them so far. Its releases were fallbacks, which hand more cases to a person.
+# The owner approves these words by putting them here. A model fills in only the opener.
+templates:
+  - id: first-message
+    subject: Rule-driven support work at {company}
+    body: |
+      Hello {first_name},
+
+      {opener}
+
+      Millrace has software that turns written support rules, such as refunds, plan changes and address changes, into a small
+      support desk. So far it has built one, for a simulated company, so I would rather show it to you than promise much. The
+      price is {price} per {unit}, and a pilot is {pilot_price}.
+
+      Would a 20-minute call with {owner} be useful? If not, tell me to stop, and nobody at {company} will hear from us again.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: call-confirmed
+    subject: Your call with {owner}
+    body: |
+      Hello {first_name},
+
+      Your call with {owner} is booked for {call_time}. If that time stops working for you, reply here.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: pilot-passed
+    subject: Your pilot is live
+    body: |
+      Hello {first_name},
+
+      The pilot for {company} is live, and this release passed its own checks.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: pilot-fallback
+    subject: Your pilot is live, as a fallback release
+    body: |
+      Hello {first_name},
+
+      The pilot for {company} is live, but as a fallback: this release did not pass all of its own checks. Expect it to hand
+      more cases to a person than planned. {owner} knows, and decides on the next step with you.
+
+      Tiller, an AI assistant working for {owner} at Millrace

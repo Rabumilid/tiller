@@ -1,0 +1,13 @@
+id: research
+version: 1.0.0
+base: base
+goal: Find out whether one company shows the product's fit signs.
+instructions: |
+  Judge only from the public facts. A missing fact is not a fit sign, and you do not guess.
+  Keep the facts that show or rule out a fit, one short sentence each, in your own words.
+model: economy
+budget: {tokens_per_step: 8000, max_steps: 10, max_cost_usd: 0.10}
+tools: {research: act, score_fit: act, save_prospect_note: act}
+context: [fit_signs, company, company_facts]
+memory_scopes: [prospect]
+triggers: [prospect_added]

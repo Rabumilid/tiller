@@ -1,9 +1,11 @@
 """What an agent may propose. The intent key names what is meant, never how it is worded."""
 
+from datetime import date
+from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints, TypeAdapter
+from pydantic import AwareDatetime, Field, StringConstraints, TypeAdapter
 
 from .base import Id, Strict, Text, content_hash
 
@@ -32,23 +34,56 @@ class _Action(Strict):
         return content_hash(self)
 
 
+class Promise(Strict):
+    text: Text
+    due: date | None = None
+
+
 class SendMessage(_Action):
     kind: Literal["send_message"] = "send_message"
     prospect: Id
+    product: Id
     campaign: Id
     step: Id
     to: Email
     subject: Text
     body: Text
+    template: Id | None = None
+    values: dict[Id, str] = {}
+    """What fills the template, apart from the price and the names, which code reads from the registry."""
+    claims: list[Id] = []
+    promises: list[Promise] = []
+    in_reply_to: int | None = None  # the event this answers
+
+    @property
+    def free_text(self) -> str:
+        """The part that a model wrote, which must pass the claim check. Empty when code wrote it all."""
+        return self.values.get("opener", "") if self.template else f"{self.subject}\n\n{self.body}"
 
     @property
     def intent_key(self) -> str:
         return f"{self.prospect}:{self.campaign}:{self.step}"
 
 
+class BookCall(_Action):
+    """A call in a free slot. The confirmation goes out after the calendar has accepted it, never before."""
+
+    kind: Literal["book_call"] = "book_call"
+    prospect: Id
+    to: Email
+    slot: Id
+    starts: AwareDatetime
+
+    @property
+    def intent_key(self) -> str:
+        return f"call:{self.prospect}"
+
+
 class OrderPilot(_Action):
     kind: Literal["order_pilot"] = "order_pilot"
+    prospect: Id
     contract_id: Id
+    price_usd: Decimal
     brief: Text
 
     @property
@@ -56,5 +91,5 @@ class OrderPilot(_Action):
         return f"pilot:{self.contract_id}"
 
 
-Action = Annotated[SendMessage | OrderPilot, Field(discriminator="kind")]
+Action = Annotated[SendMessage | BookCall | OrderPilot, Field(discriminator="kind")]
 parse_action = TypeAdapter(Action).validate_python

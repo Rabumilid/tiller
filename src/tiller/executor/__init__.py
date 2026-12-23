@@ -1,4 +1,4 @@
-from .program import Program, Run, SavedStep, StepResult
+from .program import Program, Record, Run, SavedStep, StepResult
 from .worker import Worker
 
-__all__ = ["Program", "Run", "SavedStep", "StepResult", "Worker"]
+__all__ = ["Program", "Record", "Run", "SavedStep", "StepResult", "Worker"]

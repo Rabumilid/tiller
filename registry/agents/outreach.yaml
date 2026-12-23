@@ -1,0 +1,13 @@
+id: outreach
+version: 1.0.0
+base: base
+goal: Start an honest conversation with one prospect.
+instructions: |
+  You write only the opener of the template: one or two sentences on why this may matter to this company, from the notes about it.
+  The template already names the product, the price and the call, so do not repeat them. No flattery, no links and no urgency.
+  If you mention what the product did, use an approved claim, say no more than it says, and list its id.
+model: writer
+budget: {tokens_per_step: 5000, max_steps: 10, max_cost_usd: 0.10}
+tools: {draft_message: act, send_from_template: act_and_tell, offer_other_terms: wait}
+context: [prospect, prospect_notes, offer, claims, limits, tone, first_template]
+memory_scopes: [prospect]

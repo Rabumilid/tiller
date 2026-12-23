@@ -2,10 +2,10 @@
 
 import pytest
 from sqlalchemy import text
-from support import PAST_THE_LEASE, T0, ask_the_owner, make_worker, message, run_and_kill
+from support import PAST_THE_LEASE, T0, ask_the_owner, make_worker, message, propose_checked, run_and_kill
 
 from tiller.clock import FixedClock
-from tiller.effects import decide, propose, resolve_unknown
+from tiller.effects import decide, resolve_unknown
 from tiller.policy import opt_out
 from tiller.schemas import Tier
 from tiller.triggers import receive
@@ -14,7 +14,7 @@ from tiller.triggers import receive
 @pytest.fixture
 def waiting(engine, clock):
     with engine.begin() as conn:
-        return propose(conn, clock, message(), Tier.WAIT, thread_key="lucia")
+        return propose_checked(conn, clock, message(), Tier.WAIT, thread_key="lucia")
 
 
 def say(engine, clock, action, decision="approved", by="meron", revision=1):
@@ -73,7 +73,7 @@ def test_a_new_draft_needs_its_own_approval(engine, provider, clock, waiting, ne
     new_price()
     say(engine, clock, waiting)
     with engine.begin() as conn:
-        again = propose(conn, clock, message(version="1.1.0"), Tier.WAIT, thread_key="lucia")
+        again = propose_checked(conn, clock, message(version="1.1.0"), Tier.WAIT, thread_key="lucia")
     assert (again, row().state, row().revision) == (waiting, "waiting", 2)
     worker = make_worker(engine, provider.url, clock)
     worker.dispatch_one()
@@ -92,7 +92,7 @@ def test_an_old_approval_does_not_cover_a_new_draft(engine, provider, clock, wai
     worker = make_worker(engine, provider.url, clock)
     worker.dispatch_one()
     with engine.begin() as conn:
-        propose(conn, clock, message(version="1.1.0"), Tier.WAIT, thread_key="lucia")
+        propose_checked(conn, clock, message(version="1.1.0"), Tier.WAIT, thread_key="lucia")
         conn.execute(text("UPDATE actions SET state = 'approved'"))
     worker.dispatch_one()
     assert (row().revision, row().state, provider.sent) == (2, "voided", [])

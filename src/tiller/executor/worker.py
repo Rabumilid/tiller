@@ -14,8 +14,10 @@ from sqlalchemy.exc import DBAPIError
 from ..clock import Clock
 from ..db.tables import events, runs, steps
 from ..effects import Dispatcher, propose
+from ..policy.gate import Ruling
 from ..ports import EffectPort
-from ..schemas import Action, Tier
+from ..registry_reads import live
+from ..schemas import Action
 from ..trace import trace
 from .program import Program, Run, SavedStep, StepResult
 
@@ -34,7 +36,7 @@ class Worker:
         clock: Clock,
         programs: dict[str, Program],
         routes: dict[str, str],  # event kind -> agent
-        gate: Callable[[Action], Tier],
+        gate: Callable[[Connection, str, Action], Ruling],
         ports: dict[str, EffectPort],
         run_lease: timedelta = timedelta(minutes=5),
         send_lease: timedelta = timedelta(minutes=5),
@@ -77,7 +79,9 @@ class Worker:
             ).one_or_none()
             if event is None:
                 return False
-            agent = self.routes.get(event.kind)
+            # Only Tiller's own events may name their agent. One from outside is routed by its kind.
+            agent = event.payload.get("for_agent") if event.source == "tiller" else None
+            agent = agent or self.routes.get(event.kind)
             if agent:
                 # Two workers can pick two events of one thread. The index lets one in; the other event waits.
                 started = conn.scalar(insert(runs).values(
@@ -129,9 +133,10 @@ class Worker:
 
     def _load(self, row: Row) -> tuple[Run, list[SavedStep]]:
         with self.engine.begin() as conn:
-            event = conn.execute(select(events.c.kind, events.c.payload).where(events.c.id == row.event_id)).one()
+            event = conn.execute(select(events).where(events.c.id == row.event_id)).one()
             done = conn.execute(select(steps).where(steps.c.run_id == row.id).order_by(steps.c.seq)).all()
-        run = Run(row.id, row.agent, row.thread_key, {"kind": event.kind, "payload": event.payload})
+        run = Run(row.id, row.agent, row.thread_key, {
+            "id": event.id, "source": event.source, "kind": event.kind, "payload": event.payload})
         return run, [SavedStep(step.seq, step.name, step.output) for step in done]
 
     def _hold(self, conn: Connection, row: Row) -> None:
@@ -190,19 +195,27 @@ class Worker:
         now = self.clock.now()
         conn.execute(steps.insert().values(run_id=run.id, seq=step.seq, name=step.name, output=step.output,
                                            tokens=result.tokens, cost_usd=result.cost_usd, saved_at=now))
-        proposed = [propose(conn, self.clock, action, self.gate(action), run_id=run.id, thread_key=run.thread_key)
-                    for action in result.actions]
+        for number, record in enumerate(result.records):
+            record.save(conn, self.clock, run, f"{run.id}-{step.seq}-{number}")
+        proposed = []
+        for action in result.actions:
+            tier, reason = self.gate(conn, run.agent, action)
+            proposed.append(propose(conn, self.clock, action, tier, reason=reason, run_id=run.id, thread_key=run.thread_key))
         trace(conn, self.clock, "step", event_id=row.event_id, run_id=run.id, agent=run.agent, model=result.model,
               tokens=result.tokens, cost_usd=result.cost_usd, reason=result.name,
-              context={"seen": result.context, "actions": proposed})
+              context={"seen": result.context, "actions": proposed,
+                       "records": [type(record).__name__ for record in result.records]})
         cost = conn.scalar(update(runs).where(runs.c.id == run.id).values(
             attempts=0, tokens=runs.c.tokens + result.tokens, cost_usd=runs.c.cost_usd + result.cost_usd,
         ).returning(runs.c.cost_usd))
+        agent = live(conn, "agent", run.agent)
+        max_cost_usd, max_steps = (agent.budget.max_cost_usd, agent.budget.max_steps) if agent else (
+            self.max_cost_usd, self.max_steps)
         if result.done:
             self._finish(conn, row, "done")
-        elif cost > self.max_cost_usd:
-            self._finish(conn, row, "failed", f"over budget: ${cost} of ${self.max_cost_usd}")
-        elif step.seq >= self.max_steps:
+        elif cost > max_cost_usd:
+            self._finish(conn, row, "failed", f"over budget: ${cost} of ${max_cost_usd}")
+        elif step.seq >= max_steps:
             self._finish(conn, row, "failed", f"over budget: {step.seq} steps")
         else:
             return True

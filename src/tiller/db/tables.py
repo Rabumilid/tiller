@@ -5,6 +5,7 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Double,
     ForeignKey,
     Identity,
     Index,
@@ -112,6 +113,20 @@ commitments = Table(
     _at("created_at"),
 )
 
+prospects = Table(
+    "prospects", metadata,
+    Column("id", Text, primary_key=True), _text("product"), _text("company"), _text("company_name"), _text("first_name"),
+    _text("role"), _text("email"), _text("domain"), _text("state"), _text("reason", True), Column("fit", Integer),
+    _at("created_at"), _at("updated_at"),
+    UniqueConstraint("email", name="one_prospect_per_mailbox"),
+)
+
+claim_checks = Table(
+    "claim_checks", metadata,
+    Column("content_hash", Text, primary_key=True), Column("passed", Boolean, nullable=False), _json("findings"),
+    _text("model", True), _at("checked_at"),
+)
+
 suppressions = Table(
     "suppressions", metadata,
     Column("kind", Text, primary_key=True), Column("key_hash", Text, primary_key=True), _text("source"), _at("created_at"),
@@ -121,6 +136,25 @@ switches = Table(
     "switches", metadata,
     Column("name", Text, primary_key=True), Column("is_on", Boolean, nullable=False), _text("changed_by"), _at("changed_at"),
 )
+
+# The model router's ledger. Its times are seconds, as the router counts them.
+
+model_calls = Table(
+    "model_calls", metadata,
+    _id(), Column("ts", Double, nullable=False), _text("run_id"), _text("product_id"), _text("stage"),
+    _text("stage_run_id", True), _text("gateway"), _text("maker"), _text("model"), _text("outcome"),
+    Column("latency_s", Double, nullable=False), _count("tokens_in"), _count("tokens_out"),
+    Column("cost_usd", Double, nullable=False), Column("cost_estimated", Boolean, nullable=False),
+    Column("cache_hit", Boolean, nullable=False), _text("escalated_from", True), _text("reason"), _json("budget_state", True),
+    Index("model_calls_by_run", "run_id"), Index("model_calls_by_time", "ts"),
+)
+
+model_cache = Table(
+    "model_cache", metadata,
+    Column("key", Text, primary_key=True), _text("stage"), _text("model"), _json("payload"), _at("created_at"),
+)
+
+model_values = Table("model_values", metadata, Column("key", Text, primary_key=True), _text("value"))
 
 trace_steps = Table(
     "trace_steps", metadata,

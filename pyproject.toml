@@ -5,6 +5,7 @@ description = "A team of agents that sells the products in its registry. Safety 
 requires-python = ">=3.12"
 dependencies = [
     "alembic",
+    "model-router",
     "psycopg[binary]",
     "pydantic>=2",
     "pyyaml",
@@ -18,6 +19,11 @@ dev = [
     "ruff",
 ]
 
+# The shared router lives in the harness repository, on the branch shared-model-router. That commit is not on GitHub yet, so
+# this points at the local clone. After it is pushed, replace the file URL with the GitHub one; the commit stays the same.
+[tool.uv.sources]
+model-router = { git = "file:///home/rabuma/Projects/Delivery-harness", rev = "0a227b8fa0868d65b0a00b16cdf035cd0f485c80", subdirectory = "packages/model_router" }
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -28,7 +34,7 @@ packages = ["src/tiller"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]
-addopts = "-n auto --maxprocesses 10"
+addopts = "-n auto --maxprocesses 10 --dist worksteal"
 
 [tool.ruff]
 line-length = 120
