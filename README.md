@@ -3,7 +3,7 @@
 A team of agents that sells the products in its registry. Models only propose; plain code and one Postgres database decide
 what goes out, and send it once.
 
-This is phase 5 of [the spec](docs/SPEC.md). Phase 1 built the registries, the executor, the dispatcher and the kill switch.
+This is phase 5 of 6. Phase 1 built the registries, the executor, the dispatcher and the kill switch.
 Phase 2 added the policy gate, the claim checker, the context assembler and five agents. Phase 3 connected them to Sim Hours
 and to the Week 2 harness. Phase 4 added a simulated market, the evals, and what Tiller does about silence. The tools of the
 Sim Hours market are not bound yet, and there is no real mail.
@@ -181,4 +181,3 @@ commit of a local clone. After the branch is on GitHub, only that URL changes.
 | `config/` | Which models serve which route, the limits on cost, and the tools of the market |
 | `market/`, `evals/` | The simulated market, and the cases a version must pass |
 | `traces/` | What the practice runs and the evals found: the numbers, and every letter |
-| `interim/` | The Sim Hours world and scenarios |
