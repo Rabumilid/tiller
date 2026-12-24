@@ -1,5 +1,6 @@
 """The adapters on their own: what each answer from outside means for a send."""
 
+import base64
 import json
 from datetime import timedelta
 
@@ -22,7 +23,7 @@ from tiller.schemas import OrderPilot, Tier
 from tiller.triggers.deliveries import watch_deliveries
 
 SECOND = timedelta(seconds=1)
-KEY = "whsec_dGhlLW9wZXJhdG9ycy1vd24tc2lnbmluZy1rZXktMzJi"
+KEY = "whsec_" + base64.b64encode(b"the-operators-own-signing-key-32b").decode()  # made up, for these tests only
 
 
 @pytest.mark.parametrize("stream", [False, True])
