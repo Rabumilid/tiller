@@ -1,3 +1,5 @@
+# A fixed name, so the database is the same one whatever the folder is called.
+name: tiller
 services:
   db:
     image: postgres:16

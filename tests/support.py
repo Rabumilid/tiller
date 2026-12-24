@@ -17,6 +17,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote
 from urllib.request import Request, urlopen
 
+from sqlalchemy import text
+
 from tiller.clock import FixedClock, SystemClock
 from tiller.db import connect
 from tiller.effects import propose
@@ -202,7 +204,24 @@ def run_and_kill(db_url, provider_url, now, point):
     child.start()
     child.join(20)
     assert child.exitcode in (0, -signal.SIGKILL), f"worker ended with {child.exitcode}"
-    return child.exitcode == -signal.SIGKILL
+    if killed := child.exitcode == -signal.SIGKILL:
+        _wait_until_let_go(db_url)
+    return killed
+
+
+def _wait_until_let_go(db_url):
+    """On a busy computer Postgres needs a moment to see that a worker is dead, and until then it keeps that worker's rows
+    locked. A real worker skips them and looks again later. These tests look once, so they wait here."""
+    engine, until = connect(db_url), monotonic() + 10
+    try:
+        with engine.connect() as conn:
+            while conn.scalar(text("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
+                                   " AND pid <> pg_backend_pid() AND xact_start IS NOT NULL")):
+                assert monotonic() < until, "a transaction of the killed worker is still open"
+                conn.rollback()  # each look needs a fresh view of the activity
+                sleep(0.01)
+    finally:
+        engine.dispose()
 
 
 def _until_idle(db_url, provider_url, ready):

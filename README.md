@@ -159,8 +159,8 @@ approvals.
 
 ## The shared model router
 
-It lives in the harness repository, in `packages/model_router`, on the branch `shared-model-router`. `pyproject.toml` pins one
-commit of a local clone. After the branch is on GitHub, only that URL changes.
+It is a package of its own in `packages/model_router`, and it imports nothing from Tiller. It was first written for the Week 2
+harness, which keeps the same package on its branch `shared-model-router`. A change to one copy has to be made in the other.
 
 ## Where things are
 
@@ -178,6 +178,7 @@ commit of a local clone. After the branch is on GitHub, only that URL changes.
 | `src/tiller/triggers/` | Events, mail and news of pilots that arrive, and what starts because time has passed |
 | `src/tiller/api/` | The operator contract, one session per market run, and the wiring |
 | `src/tiller/ports/`, `src/tiller/adapters/` | What Tiller needs from the outside; the sandbox, Sim Hours and the harness that give it |
+| `packages/model_router/` | Picks a model, fails over, keeps the money limits and records every cost |
 | `config/` | Which models serve which route, the limits on cost, and the tools of the market |
 | `market/`, `evals/` | The simulated market, and the cases a version must pass |
 | `traces/` | What the practice runs and the evals found: the numbers, and every letter |

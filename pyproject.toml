@@ -18,14 +18,14 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest",
+    "pytest-asyncio>=1.5.0",
     "pytest-xdist>=3.9.0",
     "ruff",
 ]
 
-# The shared router lives in the harness repository, on the branch shared-model-router. That commit is not on GitHub yet, so
-# this points at the local clone. After it is pushed, replace the file URL with the GitHub one; the commit stays the same.
+# The shared router, first written for the Week 2 harness. It is a package of its own and imports nothing from Tiller.
 [tool.uv.sources]
-model-router = { git = "file:///home/rabuma/Projects/Delivery-harness", rev = "0a227b8fa0868d65b0a00b16cdf035cd0f485c80", subdirectory = "packages/model_router" }
+model-router = { path = "packages/model_router", editable = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -35,13 +35,14 @@ build-backend = "hatchling.build"
 packages = ["src/tiller"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/model_router/tests"]
 pythonpath = ["tests", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = "-n auto --maxprocesses 10 --dist worksteal"
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["interim"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]

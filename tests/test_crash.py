@@ -30,7 +30,7 @@ def begin(engine):
 def finish_and_check(engine, provider, now, why):
     make_worker(engine, provider.url, FixedClock(now)).work_until_idle()
     with engine.connect() as conn:
-        assert provider.count(KEY) == 1, why
+        assert provider.count(KEY) == 1, (why, conn.execute(text("SELECT state, reason FROM actions")).all())
         assert len(provider.sent) == 1, why
         assert conn.execute(text("SELECT state FROM actions")).scalars().all() == ["sent"], why
         assert conn.execute(text("SELECT state FROM runs")).scalars().all() == ["done"], why
