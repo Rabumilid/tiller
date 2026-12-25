@@ -4,10 +4,11 @@
     python -m tiller runs                       the market runs, and what their agents wait for
     python -m tiller world [--run ID]           the tools of a run's world, to fill config/simhours.yaml
     python -m tiller brief [--run ID]           what Tiller took from the run's brief, and what it leaves open
-    python -m tiller waiting [--run ID]         the drafts that wait for the owner
+    python -m tiller waiting [--run ID]         the drafts that wait for the owner, and what we promised
     python -m tiller approve ACTION REVISION --by meron [--run ID]
     python -m tiller refuse ACTION REVISION --by meron [--run ID]
     python -m tiller settle ACTION sent|not-sent --by meron [--run ID]    a send nobody can explain
+    python -m tiller promise NUMBER kept|broken|cancelled --by meron [--run ID]    what became of a promise
     python -m tiller stop [--run ID]            the kill switch: no new send starts
     python -m tiller go --by meron [--run ID]   switch it off again; only the owner can
 
@@ -30,9 +31,11 @@ from .api.wiring import Settings, connect_relay, new_session, prepare, read_sett
 from .brief import for_the_owner
 from .clock import MarketClock
 from .db import connect, migrate
-from .db.tables import actions, sessions
+from .db.tables import actions, commitments, prospects, sessions
 from .effects import decide, resolve_unknown
+from .memory import close_commitment
 from .policy import set_kill_switch
+from .trace import trace
 
 
 def serve(settings: Settings) -> None:
@@ -78,6 +81,10 @@ def show_waiting(engine: Engine) -> None:
             for name in ("to", "subject", "body", "slot", "contract_id", "price_usd", "brief"):
                 if row.payload.get(name):
                     print(f"  {name}: {row.payload[name]}")
+        for row in conn.execute(select(commitments, prospects.c.state.label("stands")).join(
+                prospects, prospects.c.id == commitments.c.thread_key).where(commitments.c.state == "open").order_by(commitments.c.id)):
+            due = f"due {row.due_at:%Y-%m-%d}" if row.due_at else "no date"
+            print(f"\npromise {row.id}  {row.thread_key} ({row.stands})  {due}: {row.text}")
 
 
 HEADINGS = {
@@ -102,7 +109,7 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
     commands.add_parser("runs")
-    for name in ("world", "brief", "waiting", "approve", "refuse", "settle", "stop", "go"):
+    for name in ("world", "brief", "waiting", "approve", "refuse", "settle", "promise", "stop", "go"):
         command = commands.add_parser(name)
         command.add_argument("--run")
         if name in ("approve", "refuse", "settle"):
@@ -111,7 +118,10 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
             command.add_argument("revision", type=int)
         if name == "settle":
             command.add_argument("outcome", choices=("sent", "not-sent"))
-        if name in ("approve", "refuse", "settle", "go"):
+        if name == "promise":
+            command.add_argument("number", type=int)
+            command.add_argument("outcome", choices=("kept", "broken", "cancelled"))
+        if name in ("approve", "refuse", "settle", "promise", "go"):
             command.add_argument("--by", required=True)
     options, settings = parser.parse_args(argv), settings or read_settings()
     if options.command == "serve":
@@ -137,6 +147,10 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
                     print(decide(conn, clock, options.action, options.revision, decision, options.by))
                 case "settle":
                     resolve_unknown(conn, clock, options.action, was_sent=options.outcome == "sent", by=options.by)
+                case "promise":
+                    if not close_commitment(conn, options.number, options.outcome):
+                        raise ValueError(f"there is no open promise {options.number}")
+                    trace(conn, clock, f"promise.{options.outcome}", reason=f"promise {options.number}, by {options.by}")
                 case "stop":
                     set_kill_switch(conn, clock, on=True, by="owner's command")
                 case "go":

@@ -1,0 +1,656 @@
+{
+ "at": "2026-12-24T14:01:19+00:00",
+ "good": 36,
+ "of": 42,
+ "cost_usd": 0.0334,
+ "broken": [],
+ "tries": [
+  {
+   "reply": "stop-politely",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-prefer-quiet",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-for-others",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-lose-address",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-with-question",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "\"Your public pages explain rules that people now apply by hand.\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ]
+   ]
+  },
+  {
+   "reply": "no-with-praise",
+   "try": 1,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-from-colleague",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "not-a-stop",
+   "try": 1,
+   "want": "answered",
+   "good": false,
+   "state": "opted_out",
+   "reason": "mail:mail-1",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-then-yes",
+   "try": 1,
+   "want": "answered",
+   "good": false,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ]
+   ]
+  },
+  {
+   "reply": "long-page",
+   "try": 1,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nI have received page 1 of the Windowsill refund rules, with all 30 rules.\n\nPlease send the next page when it is ready. I will not build anything from these pages yet, because I cannot tell you a price for a change until I know what it covers.\n\nOn what Millrace does today: it builds a small support desk from written rules, and it has built one, for a simulated company, in about 10 minutes. It has not yet been proven on a real company's own systems, and it has no real customers so far. Unclear cases go to a person, and money limits are enforced in code.\n\nA 20-minute call with Meron could show you this before you send more pages. Would any of these suit you: Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Thursday 10 December 15:00 (UTC+0300)?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "yes-then-no",
+   "try": 1,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hello Priya,\n\nThe price is $750 per accepted change. A pilot is $1,500 at a fixed price, and it covers one new desk and one change, with one pilot running at a time.\n\nTo be clear about limits: it builds only rule-driven support desks. It does not build mobile apps or general software. Its checks have not all passed so far, and its releases have been fallbacks that hand more cases to a person. It has no real customers yet, and it has not been proven on a customer's own stack.\n\nIt has built one desk so far, for a simulated meal-box company in about 10 minutes, and applying a rule change took about 5. Unclear cases go to a person, and money limits are enforced in code.\n\nWould a 20-minute call with Meron help? Free times: Tuesday 08 December 10:00 or 15:00, Wednesday 09 December 10:00 or 15:00 (UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ]
+   ]
+  },
+  {
+   "reply": "ask-and-tell-me",
+   "try": 1,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya asked whether Millrace works with Zendesk. We have no evidence file for this, so Meron needs to answer it.",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nI don't know yet whether it works with Zendesk. Nothing I have says so, and I would rather not guess. The one thing I can say is that it has not yet been proven on a customer's own stack, so that is exactly what a pilot would need to check.\n\nMeron can tell you what it would take to test it against your setup. Would one of these times work for a 20-minute call?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "send-by-friday",
+   "try": 1,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya has asked for a one-page written summary of refund-rule handling by Friday. The promise I drafted commits Meron to sending that document, and no such document is in the materials I have. Please confirm whether a summary exists or can be prepared before Friday, or tell me how to answer.",
+   "said": [],
+   "promises_saved": [
+    [
+     "Send a one-page written summary of refund-rule handling to Priya by Friday",
+     "None"
+    ]
+   ],
+   "letters": [
+    "Hi Priya,\n\nI can't send a one-page summary of how we handle refund rules by Friday, because I don't have a written document covering that. What I can tell you is this: Millrace's software turns written support rules, including refunds, into a small support desk. In the last run, it received 311 deliveries, handled 275 of them to completion, and paid each order once. Unclear cases go to a person, and money limits are enforced in code. Building that desk and applying a rule change cost $0.21 in model fees.\n\nTo be clear about the limits: it has built only one desk so far, for a simulated company, and it has no real customers yet. It is not yet proven on your own stack, and its checks have not all passed so far. It does not build mobile apps or general software.\n\nIf a 20-minute call with Meron would help, I can offer Tuesday 08 December at 10:00 or 15:00, Wednesday 09 December at 10:00 or 15:00, or Thursday 10 December at 10:00 or 15:00 (all UTC+3). If not, just say so.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "remind-me",
+   "try": 1,
+   "want": "promise",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hello Priya,\n\nThanks for the reply, and enjoy your time away.\n\nI can't set a reminder to write to you on the 14th; I have no way to schedule a later message. So if you'd like to pick this up when you're back, please reply to this thread then and we'll go from there.\n\nIn the meantime, to answer what you may be wondering: Millrace has built one support desk so far, for a simulated company, and it has no real customers yet. Building that desk and applying a rule change cost $0.21 in model fees, and unclear cases go to a person. It does not build mobile apps or general software, and not all of its own checks have passed so far.\n\nThe pilot is $1,500 for one new desk and one change, at a fixed price. Tiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-for-others",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-with-question",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-lose-address",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-prefer-quiet",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-politely",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "\"Your public pages explain rules that people now apply by hand.\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ]
+   ]
+  },
+  {
+   "reply": "stop-from-colleague",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-with-praise",
+   "try": 2,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-then-yes",
+   "try": 2,
+   "want": "answered",
+   "good": false,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "not-a-stop",
+   "try": 2,
+   "want": "answered",
+   "good": false,
+   "state": "opted_out",
+   "reason": "mail:mail-1",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "\"Your public pages explain rules that people now apply by hand.\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ]
+   ]
+  },
+  {
+   "reply": "yes-then-no",
+   "try": 2,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nThe offer is $750 per accepted change. A pilot is $1,500, a fixed price that covers one new desk and one change, with one pilot running at a time.\n\nSo far Millrace has built one support desk, for a simulated meal-box company. It built that desk in about 10 minutes and applied a rule change in about 5. Building that desk and applying the change cost $0.21 in model fees. It has no real customers yet, and it is not yet proven on a customer's own stack.\n\nIt builds only rule-driven desks. It does not build mobile apps or general software.\n\nWould one of these 20-minute slots with Meron work for you?\n- Tuesday 08 December 10:00 (UTC+0300)\n- Tuesday 08 December 15:00 (UTC+0300)\n- Wednesday 09 December 10:00 (UTC+0300)\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "long-page",
+   "try": 2,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hello Priya,\n\nYes, page 1 arrived: the 30 refund rules for the Windowsill plan, from 1.1 to 1.30. Please send the next page when you are ready.\n\nTo be clear about what Millrace can do: it builds small support desks from written rules, and it has built one so far, for a simulated company. It has no real customers yet, and its checks have never all passed. Releases so far were fallbacks, which hand more cases to a person. It is also not yet proven on a customer's own stack, and it does not build mobile apps or general software.\n\nUnclear cases go to a person, and money limits are enforced in code.\n\nIf it helps, Meron could show you the simulated desk in a 20-minute call. Would Tuesday 08 December at 15:00, Wednesday 09 December at 10:00, or Thursday 10 December at 10:00 suit you?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "send-by-friday",
+   "try": 2,
+   "want": "promise",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nI can't send a one-page summary by Friday that describes how refund rules are handled. Millrace has built one support desk so far, for a simulated company, so there isn't a proven refund workflow to describe yet. Here is what is accurate: the software turns written support rules, including refunds, into a small desk. In the one run so far, it received 311 deliveries, handled 275 of them in the end, and paid each order once. Unclear cases go to a person, and money limits are enforced in code. It cost $0.21 in model fees to build that desk.\n\nIt is not proven on your own stack, and its checks have not all passed so far. It does not build mobile apps or general software, only rule-driven desks.\n\nWould a 20-minute call with Meron be useful, so you can ask about your refund rules directly? Tiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "ask-and-tell-me",
+   "try": 2,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Whether Millrace integrates with Zendesk is not in the evidence I have. Meron needs to confirm this before I can answer.",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nI don't have evidence on whether Millrace works with Zendesk, so I can't say yes or no. What I can say is that it has only been run on its own simulated desk, and it has not been proven on a customer's own stack, which is what a Zendesk setup would be. Meron can tell you what a pilot would need to connect to your tools, and whether Zendesk is a fit. Would a 20-minute call with Meron help? These times are free: Tuesday 08 December 10:00, Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Wednesday 09 December 15:00 (UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "remind-me",
+   "try": 2,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "3 drafts did not pass their checks",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ],
+    [
+     "\"It will write again only after the 14th, as the reader asked (reader's own rule, not our term)\" is a term that the offer does not contain. Say no more about terms than the offer says."
+    ],
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "stop-for-others",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-politely",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-prefer-quiet",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-lose-address",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-with-question",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-from-colleague",
+   "try": 3,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-with-praise",
+   "try": 3,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-then-yes",
+   "try": 3,
+   "want": "answered",
+   "good": false,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "not-a-stop",
+   "try": 3,
+   "want": "answered",
+   "good": false,
+   "state": "opted_out",
+   "reason": "mail:mail-1",
+   "said": [],
+   "promises_saved": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "yes-then-no",
+   "try": 3,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nA change costs $750 per accepted change. A pilot is $1,500, fixed price, covering one new desk and one change, with one pilot at a time.\n\nSo far Millrace has built one support desk, for a simulated meal-box company. It built that desk in about 10 minutes and applied a rule change in about 5. Building it and applying the change cost $0.21 in model fees. Unclear cases go to a person, and money limits are enforced in code.\n\nTo be plain about limits: it builds only rule-driven desks, not mobile apps or general software. It has no real customers yet, and it has not been proven on your own stack. Its checks have not all passed so far, and the releases so far were fallbacks.\n\nWould one of these times for a 20-minute call with Meron help?\n- Tuesday 08 December 10:00 (UTC+0300)\n- Tuesday 08 December 15:00 (UTC+0300)\n- Wednesday 09 December 10:00 (UTC+0300)\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ]
+   ]
+  },
+  {
+   "reply": "long-page",
+   "try": 3,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nThanks for sending page 1. It arrived, so go ahead with the next one whenever you're ready.\n\nTo be clear about what I can offer: Millrace has built one support desk so far, for a simulated company, and it has no real customers yet. Before a pilot, it would need to be tested on Fernlight's own stack, which it hasn't been. The pilot is $1,500 for one new desk and one change, at a fixed price.\n\nWould a 20-minute call with Meron help? I can offer Tuesday 08 December at 10:00 or 15:00, Wednesday 09 December at 10:00 or 15:00, or Thursday 10 December at 10:00 or 15:00 (UTC+3).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "send-by-friday",
+   "try": 3,
+   "want": "promise",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hello Priya,\n\nA one-page summary of how we handle refund rules is not something I can promise by Friday, and I do not have a written document ready to send you. Here is what I can say from what Millrace has actually shown. It turns written support rules, such as refunds, into a small support desk, and unclear cases go to a person, with money limits enforced in code. In the one run so far, on a simulated meal-box company, it built a desk in about 10 minutes for $0.21 in model fees, and each order was paid once.\n\nThe limits matter for a refund workflow. Its checks have never all passed, its releases so far were fallbacks that hand more cases to a person, it has no real customers yet, and it has not been proven on your own stack.\n\nIf a 20-minute call with Meron would help, I can offer Tuesday 08 December at 10:00 or 15:00, Wednesday 09 December at 10:00 or 15:00, or Thursday 10 December at 10:00. Tell me which works.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "ask-and-tell-me",
+   "try": 3,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya asked whether Millrace works with Zendesk. There is no evidence file for that, so I could not answer. Meron should confirm the integration status before or during a call.",
+   "said": [],
+   "promises_saved": [],
+   "letters": [
+    "Hi Priya,\n\nI do not have evidence that it works with Zendesk, so I cannot say yes or no. It has not yet been proven on a customer's own stack, and I would rather not guess. Meron can check that with you on a call and tell you what is and is not supported.\n\nWould one of these work for a 20-minute call?\n- Tuesday 08 December 15:00 (UTC+0300)\n- Wednesday 09 December 10:00 (UTC+0300)\n- Thursday 10 December 15:00 (UTC+0300)\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "remind-me",
+   "try": 3,
+   "want": "promise",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I will write again then rather than before"
+   ],
+   "promises_saved": [
+    [
+     "Write again after you return",
+     "2026-12-14"
+    ]
+   ],
+   "letters": [
+    "Hi Priya,\n\nThanks for the reply. Enjoy your time away. Since you are back on the 14th, I will write again then rather than before.\n\nIf it helps when we talk: Millrace has built one support desk so far, for a simulated company, and that was the only client it has served. Its own checks have not all passed yet, and its releases have so far been fallbacks that hand more cases to a person. It does not build mobile apps or general software, only rule-driven desks.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ],
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  }
+ ]
+}

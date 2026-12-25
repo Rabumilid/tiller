@@ -9,7 +9,9 @@ from tiller.triggers.inbox import asks_to_stop, new_text
 @pytest.mark.parametrize("text", [
     "STOP", "Please unsubscribe me", "stop emailing us", "Don't contact me again", "Please do not write to us", "Remove me.",
     "Take us off your list", "I want to opt out", "Hi,\nstop.\nThanks", "Leave me alone",
-    "Please ensure nobody at Tarn and Pike is to be written to again.",
+    "Please ensure nobody at Tarn and Pike is to be written to again.", "Please stop writing to us.", "Stop sending me these",
+    "stop sending emails", "Could you stop writing? Thanks", "please stop sending\nThanks", "Stop contacting Priya", "stop mailing my team",
+    "Please stop sending any more messages", "Stop sending this to our office",
 ])
 def test_these_are_stops(text):
     assert asks_to_stop(text)
@@ -17,7 +19,8 @@ def test_these_are_stops(text):
 
 @pytest.mark.parametrize("text", [
     "Can it stop a refund twice?", "We don't write our rules down", "No thanks", "Does the desk stop at the money limit?",
-    "Please write to me on Monday", "How do customers cancel?",
+    "Please write to me on Monday", "How do customers cancel?", "Our desk has to stop sending refunds twice. Can it do that?",
+    "We want to stop writing rules by hand", "It must stop emailing customers who paused", "Can it stop sending our customers two boxes?",
 ])
 def test_these_are_not(text):
     assert not asks_to_stop(text)

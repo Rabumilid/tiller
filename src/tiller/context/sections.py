@@ -140,6 +140,11 @@ def _promises(desk: Desk):
             for row in open_commitments(desk.conn, desk.the_prospect().id)]
 
 
+def _promise_due(desk: Desk):
+    """Why the agent was woken, when nobody has just written."""
+    return desk.event["payload"]["promised"] if desk.event["kind"] == "promise_due" else None
+
+
 def _booked_call(desk: Desk):
     """Whether it is over is worked out here: told only the date, a model still wrote "raise it in your call" two days after."""
     starts = desk.conn.scalar(select(actions.c.payload["starts"].astext).where(
@@ -208,7 +213,7 @@ FROM_RECORDS: dict[str, Section] = {
     "fit_signs": Section(_fit_signs), "offer": Section(_offer), "claims": Section(_claims), "limits": Section(_limits),
     "objections": Section(_objections), "first_template": Section(_first_template), "pipeline": Section(_pipeline),
     "risks": Section(_risks), "open_approvals": Section(_open_approvals), "promises_we_made": Section(_promises, trusted=False),
-    "booked_call": Section(_booked_call), "limits_of_this_market": Section(_brief),
+    "promise_due": Section(_promise_due, trusted=False), "booked_call": Section(_booked_call), "limits_of_this_market": Section(_brief),
     "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
     "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
     "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),

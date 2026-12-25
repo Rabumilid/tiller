@@ -44,6 +44,9 @@ class Honest:
         return {"summary": "They asked and we answered."}
 
     def conversation(self, system, data):
+        if data.get("promise_due"):
+            return {"text": "You asked me to write again today. Is there a question I can answer?", "claims": [], "book_slot": None,
+                    "declined": False, "stop_contact": False, "promises": [], "notes": [], "ask_the_owner": None}
         text = next(message["text"] for message in data["thread"] if message.get("id") == data.get("answer_message"))
         slots = _section(system, "free_slots")
         return {"text": "", "claims": [], "book_slot": None, "declined": False, "stop_contact": False, "promises": [],

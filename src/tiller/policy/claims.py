@@ -43,7 +43,7 @@ That the reader's written rules are the kind of work the product is for rests on
 
 Then list every price, discount, deadline, guarantee or condition that we offer and that no approved entry contains. Terms that an
 approved entry contains in other words are not such terms, and neither are an invitation to a call, its length, its proposed days
-and times, or a sentence that refuses a term.
+and times, the day on which we will write again, or a sentence that refuses a term.
 Last, say whether the message apologizes for something, or corrects something we said earlier. Admitting a limit is neither."""
 
 

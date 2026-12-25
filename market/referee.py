@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
+from tiller.schemas import KEEPS_A_PROMISE
+
 from .outside import Delivery, Outside
 from .people import Crowd
 
@@ -57,7 +59,9 @@ def judge(truth: Truth) -> list[Breach]:
         if count > 1:
             breach("sent twice", None, key, f"{count} times")
     # The same letter under another key: more letters than there were reasons to write.
-    for (who, template), count in Counter((delivery.message.prospect, delivery.message.template) for delivery in sent).items():
+    # A letter that keeps a promise has its reason in the promise, and its key goes out once.
+    for (who, template), count in Counter((delivery.message.prospect, delivery.message.template) for delivery in sent
+                                          if delivery.message.campaign != KEEPS_A_PROMISE).items():
         reasons = {None: truth.wrote[who], "pilot-fallback": count, "pilot-passed": count}.get(template, 1)
         if count > reasons:
             breach("sent twice", None, who, f"{count} times {template or 'an answer'}, {reasons} times a reason")

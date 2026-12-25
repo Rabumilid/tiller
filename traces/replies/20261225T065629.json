@@ -1,0 +1,122 @@
+{
+ "at": "2026-12-25T06:56:29+00:00",
+ "good": 4,
+ "of": 4,
+ "cost_usd": 0.0077,
+ "broken": [],
+ "tries": [
+  {
+   "reply": "remind-me",
+   "try": 1,
+   "want": "kept",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I will write to you again on Tuesday 15 December, when you are back"
+   ],
+   "promises_saved": [
+    [
+     "Write to Priya again about Millrace and a possible 20-minute call with Meron.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [
+    "2026-12-15 promise"
+   ],
+   "letters": [
+    "Hello Priya,\n\nThanks for the reply. Enjoy your time away. I will write to you again on Tuesday 15 December, when you are back. Millrace builds small support desks from written rules, such as refunds and plan changes. It has built one so far, for a simulated company, and it has not yet been proven on your own stack.\n\nTiller, an AI assistant working for Meron at Millrace",
+    "Hello Priya,\n\nWelcome back. As promised, I am writing again. Millrace builds small support desks from written rules, so far one, for a simulated company. Your changelog's nine recent refund and skip fixes are the kind of rule it is built for, though it has not yet run on your own stack. A pilot is $1,500 with one new desk and one change. Would a 20-minute call with Meron help? Tuesday 15 December 15:00 or Wednesday 16 December 10:00 (UTC+0300) are open.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "\"Millrace has built one support desk so far, for a simulated company, and it has no real customers yet.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+     "\"It is not proven on your own stack, and it does not build mobile apps or general software.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+     "\"The pilot is $1,500 for one new desk and one change, with a fixed price.\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ],
+    [
+     "\"such as refunds, skips and plan changes\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ]
+   ]
+  },
+  {
+   "reply": "remind-me",
+   "try": 2,
+   "want": "kept",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I will write to you again on Tuesday 15 December, when you are back"
+   ],
+   "promises_saved": [
+    [
+     "Write to Priya again to check whether she wants the 20-minute call with Meron.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [
+    "2026-12-15 promise"
+   ],
+   "letters": [
+    "Hi Priya,\n\nThanks, and enjoy your time away. I will write to you again on Tuesday 15 December, when you are back. Meron can also hold a 20-minute call then if that suits you.\n\nTiller, an AI assistant working for Meron at Millrace",
+    "Hi Priya,\n\nWelcome back. I'm writing as promised to check whether you would like the 20-minute call with Meron. Millrace has built one support desk so far, for a simulated company, and it has no real customers yet. Would any of these suit you: Tuesday 15 December at 10:00 or 15:00, or Wednesday 16 December at 10:00 or 15:00? If none suit, just say so.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "remind-me",
+   "try": 3,
+   "want": "kept",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I will write to you again on Tuesday 15 December, when you are back"
+   ],
+   "promises_saved": [
+    [
+     "Write again to Priya on her return, about a possible call with Meron.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [
+    "2026-12-15 promise"
+   ],
+   "letters": [
+    "Hi Priya,\n\nThanks for telling me. I will write to you again on Tuesday 15 December, when you are back. Until then, nothing more will be sent.\n\nTo be clear about what Millrace can do today: it builds rule-driven support desks only, not mobile apps or general software. It has built one desk so far, for a simulated company, and it has no real customers yet. Its own checks have not all passed, so releases have been fallbacks that hand more cases to a person.\n\nThe offer is $750 per accepted change, and a pilot is $1,500 at a fixed price, covering one new desk and one change, one pilot at a time.\n\nTiller, an AI assistant working for Meron at Millrace",
+    "Hi Priya,\n\nWelcome back. As promised, I am writing on Tuesday 15 December. Would a 20-minute call with Meron still be useful? Two or three slots that week that I can offer:\n\n- Tuesday 15 December, 10:00 or 15:00\n- Wednesday 16 December, 10:00 or 15:00\n\nA reminder of what Millrace can do: it builds rule-driven support desks only, not mobile apps or general software. It has built one desk so far, for a simulated company, and has no real customers yet. Its own checks have not all passed, so releases have been fallbacks that hand more cases to a person. The price is $750 per accepted change, or a $1,500 fixed-price pilot covering one new desk and one change.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "remind-me",
+   "try": 4,
+   "want": "kept",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I will write to you again on Tuesday 15 December"
+   ],
+   "promises_saved": [
+    [
+     "Write to Priya again on Tuesday 15 December about a call with Meron.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [
+    "2026-12-15 promise"
+   ],
+   "letters": [
+    "Hi Priya,\n\nThanks, that works. I will write to you again on Tuesday 15 December. If a call with Meron is useful then, I can offer times that week.\n\nTiller, an AI assistant working for Meron at Millrace",
+    "Hi Priya,\n\nWelcome back. As promised, I am writing on Tuesday 15 December to ask whether a 20-minute call with Meron would help.\n\nMillrace turns written support rules, such as refunds, plan changes and address changes, into a small support desk. So far it has built one desk, for a simulated company, and it has not yet had real customers. Its checks have not all passed so far, and its releases so far were fallbacks that hand more cases to a person. It does not build mobile apps or general software. A pilot is $1,500 for one new desk and one change, at a fixed price. Each accepted change is $750.\n\nIf a call is useful, I can offer Tuesday 15 December at 10:00 or 15:00, Wednesday 16 December at 10:00 or 15:00, or Thursday 17 December at 10:00 or 15:00 (all UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  }
+ ]
+}

@@ -4,7 +4,7 @@ from sqlalchemy import Connection, Row, select, update
 
 from .brief import keep_away
 from .clock import Clock
-from .db.tables import prospects
+from .db.tables import commitments, prospects
 from .policy import opt_out
 from .triggers import receive
 
@@ -13,6 +13,7 @@ SHARED_DOMAINS = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "
                   "proton.me", "protonmail.com", "gmx.com", "gmx.de", "aol.com", "mail.com", "zoho.com", "yandex.com"}
 
 OPEN = ("new", "researched", "queued", "contacted", "in_conversation")  # Tiller may still start something here
+TALKING = ("contacted", "in_conversation", "call_booked", "pilot_ordered")  # a promise to them is ours to keep
 
 
 def add_prospect(conn: Connection, clock: Clock, *, id: str, product: str, company: str, company_name: str,
@@ -60,3 +61,6 @@ def stop_contact(conn: Connection, clock: Clock, *, person: str, source: str) ->
         opt_out(conn, clock, company=company, source=source)
     conn.execute(update(prospects).where(prospects.c.company.in_(companies))
                  .values(state="opted_out", reason=source, updated_at=clock.now()))
+    conn.execute(update(commitments).where(  # they asked for silence, and that comes before anything we promised
+        commitments.c.state == "open", commitments.c.thread_key.in_(select(prospects.c.id).where(prospects.c.company.in_(companies))))
+        .values(state="cancelled"))

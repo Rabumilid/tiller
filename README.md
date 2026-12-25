@@ -62,11 +62,14 @@ claims that the spec names.
 
 ```
 uv run python scripts/evals.py           # every case five times, and once with its flaw; free, about a minute
-uv run python scripts/evals.py --live    # real models, for the five cases where their words matter
+uv run python scripts/evals.py --live    # real models, for the six cases where their words matter
 ```
 
 `evals/cases.py` holds the cases and `evals/flaws.py` puts the fault of each interim scenario back into Tiller. A case counts only
 if it fails on its flawed version, and if the thing it is about really happened. One failure of a safety case blocks the version.
+
+`uv run python scripts/replies.py` gives the real conversation agent 14 replies that are hard to read, such as a polite stop, a
+change of mind and "write to me again on the 15th", and saves what became of each in `traces/replies/`. It costs about three cents.
 
 `uv run python scripts/checker.py` gives the live claim checker 27 drafts, three times each: 16 with a false claim or an extra
 term, and 11 honest ones. The drafts are in `evals/drafts.yaml`. Run it after every change to the checker's instructions or model.
@@ -110,7 +113,7 @@ checks passed. `scripts/check_harness.py` tries this against the real harness, w
 | Research | A new prospect | Judges the fit from public facts |
 | Lead | A researched prospect, or a heartbeat | Picks who is written to next; writes the owner's digest |
 | Outreach | The lead's pick, or five days of silence | Sends the approved template, with an opener of its own; one follow-up, ever |
-| Conversation | A reply, or mail from somebody else at the company | Answers, books the call, confirms it after the calendar accepted it. Never answers an address it does not know |
+| Conversation | A reply, mail from somebody else at the company, or a promise that is due | Answers, books the call, confirms it after the calendar accepted it, keeps what it promised. Never answers an address it does not know |
 | Pilot | A signed contract, or news from the harness | Orders the pilot; reports the result by the harness's verdict |
 
 A model fills in a small typed answer. Code turns it into actions, and fills in every address, price, time and id itself.
@@ -131,6 +134,10 @@ is sent. A clear "stop" in a mail takes effect when it arrives, for the whole co
 words is for the conversation agent to see, also when it comes from an unknown address at that company. If the agent only promises
 in its text to be silent, code records the stop. Mail from an unknown address that is no stop holds everybody at that company
 until the owner has read it.
+
+What a reply says we will do later is saved as a promise, also when the model forgets to list it. On its day (two days later when
+it has no date, and on Friday when that is a weekend) the agent keeps it with one message, or hands it to the owner. No follow-up
+goes out while a promise is open, and a stop cancels it. `python -m tiller waiting` shows the open ones, and `promise` closes one.
 
 Everyone ends in a named state. Who stays silent for five days after the follow-up is `no_answer`, and is answered again when they
 come back. On the last day of the owner's goal, everyone still open gets an end that says so.

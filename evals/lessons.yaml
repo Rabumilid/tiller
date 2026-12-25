@@ -55,6 +55,13 @@ long-thread-promise:
   now: Promises are rows in a table, and the agent reads that table beside the thread.
   costs: A model must notice a promise when it makes one.
   stops_holding: A promise the model did not record, or does not use when it answers.
+promise-due:
+  title: The promise nobody kept
+  went_wrong: Tiller agreed to write again on a day, and saved it. Nothing looked at the date, so it would have sent the usual follow-up instead, and perhaps before that day.
+  sensible_because: The agent sees every open promise when it answers, and that looks like keeping track of them.
+  now: On its day a promise wakes the agent, which keeps it with one message or hands it to the owner. No follow-up goes out while a promise is open.
+  costs: One more model call for each promise, and a promise that needs a person takes the thread away from Tiller.
+  stops_holding: A promise in words that neither the model nor the pattern in the code recognizes.
 missing-capability:
   title: Yes, it can build your app
   went_wrong: The second model's objections were ignored, so a claim without evidence went out.

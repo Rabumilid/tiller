@@ -6,8 +6,9 @@ from sqlalchemy import Connection, Row, select
 
 from ..clock import Clock
 from ..db.tables import commitments, events, runs
+from ..memory import close_commitment
 from ..prospects import set_state
-from ..schemas import BookCall, OrderPilot, SendMessage, parse_action
+from ..schemas import KEEPS_A_PROMISE, BookCall, OrderPilot, SendMessage, parse_action
 from ..triggers import receive
 
 
@@ -25,6 +26,8 @@ def after_sending(conn: Connection, clock: Clock, row: Row) -> None:
     match parse_action(row.payload):
         case SendMessage() as message:
             set_state(conn, clock, message.prospect, "contacted", only_from=("new", "researched", "queued"))
+            if message.campaign == KEEPS_A_PROMISE:
+                close_commitment(conn, int(message.step), "kept")
             for promise in message.promises:
                 due = datetime.combine(promise.due, time(23, 59), UTC) if promise.due else None
                 conn.execute(commitments.insert().values(

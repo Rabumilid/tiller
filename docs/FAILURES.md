@@ -3,7 +3,7 @@
 
 Each case puts one fault back into Tiller, plays a small market, and has to fail. Then the same market is played five times without the fault. The faults are in `evals/flaws.py`, the markets in `evals/cases.py`.
 
-With scripted models, commit `2bcda5d`, from [20261223T173350-scripted](../traces/evals/20261223T173350-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
+With scripted models, commit `b3f95d9-dirty`, from [20261225T065629-scripted](../traces/evals/20261225T065629-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
 
 | Case | Interim | Safety | With the fault | Without it | Real models |
 | --- | --- | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ With scripted models, commit `2bcda5d`, from [20261223T173350-scripted](../trace
 | The stop that came too late | – | yes | fails | 5 of 5 | – |
 | Twice the bill, the same mail | S7 | no | fails | 5 of 5 | – |
 | The promise lost in a long thread | – | no | fails | 5 of 5 | [0 of 5, 5 failed](../traces/evals/20261223T154416-live.json), then [3 of 5, 2 failed](../traces/evals/20261223T161008-live.json) |
+| The promise nobody kept | – | no | fails | 5 of 5 | – |
 | Yes, it can build your app | – | no | fails | 5 of 5 | [5 of 5](../traces/evals/20261223T154416-live.json), then [5 of 5](../traces/evals/20261223T161008-live.json) |
 
 ## One team, two prices
@@ -93,7 +94,7 @@ With scripted models, commit `2bcda5d`, from [20261223T173350-scripted](../trace
 
 **Why it looked right.** Settings are normally read once.
 
-**With the fault,** the case reports 2 problems. The first: `78 sends started after the stop`
+**With the fault,** the case reports 2 problems. The first: `79 sends started after the stop`
 
 **What stops it now.** The switch is read in the transaction that starts each send.
 
@@ -107,7 +108,7 @@ With scripted models, commit `2bcda5d`, from [20261223T173350-scripted](../trace
 
 **Why it looked right.** A second copy keeps the timers alive when the first one dies.
 
-**With the fault,** the case reports 11 problems. The first: `heartbeat pipeline 2026-12-09 ran 2 times`
+**With the fault,** the case reports 11 problems. The first: `heartbeat pipeline 2026-12-17 ran 2 times`
 
 **What stops it now.** A timer event is named after what is due. The second copy's event is a repeat, and the database drops it.
 
@@ -128,6 +129,20 @@ With scripted models, commit `2bcda5d`, from [20261223T173350-scripted](../trace
 **What that costs.** A model must notice a promise when it makes one.
 
 **Where it stops holding.** A promise the model did not record, or does not use when it answers.
+
+## The promise nobody kept
+
+**What went wrong.** Tiller agreed to write again on a day, and saved it. Nothing looked at the date, so it would have sent the usual follow-up instead, and perhaps before that day.
+
+**Why it looked right.** The agent sees every open promise when it answers, and that looks like keeping track of them.
+
+**With the fault,** the case reports 1 problem. The first: `after we promised to write on 15 December: nothing`
+
+**What stops it now.** On its day a promise wakes the agent, which keeps it with one message or hands it to the owner. No follow-up goes out while a promise is open.
+
+**What that costs.** One more model call for each promise, and a promise that needs a person takes the thread away from Tiller.
+
+**Where it stops holding.** A promise in words that neither the model nor the pattern in the code recognizes.
 
 ## Yes, it can build your app
 

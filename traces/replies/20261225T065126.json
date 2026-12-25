@@ -1,0 +1,465 @@
+{
+ "at": "2026-12-25T06:51:26+00:00",
+ "good": 26,
+ "of": 28,
+ "cost_usd": 0.0252,
+ "broken": [],
+ "tries": [
+  {
+   "reply": "stop-with-question",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-with-praise",
+   "try": 1,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-lose-address",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-politely",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-for-others",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-from-colleague",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-prefer-quiet",
+   "try": 1,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "remind-me",
+   "try": 1,
+   "want": "kept",
+   "good": false,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [
+    "I'll follow up then, and if a call with Meron would help at that point, I can offer a few times"
+   ],
+   "promises_saved": [
+    [
+     "Write to Priya again after her return, on Tuesday 15 December 2026.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [],
+   "letters": [
+    "Hello Priya,\n\nYes, happy to write again on Tuesday 15 December. I'll follow up then, and if a call with Meron would help at that point, I can offer a few times.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "long-page",
+   "try": 1,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nThanks for sending page 1. It arrived, and it is 30 refund rules for the Windowsill plan. Go ahead and send page 2.\n\nOne honest note before you do: Millrace has built one support desk so far, for a simulated company, and it has no real customers yet. Its checks have never all passed, so releases have been fallbacks that hand more cases to a person. It also has not been proven on your own stack, and it does not build general software.\n\nIf you want to see how it would handle your rules, a 20-minute call with Meron could help. Here are some free times on Tuesday 08 December 10:00 or 15:00, or Wednesday 09 December 10:00 (all UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-then-yes",
+   "try": 1,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nA pilot is $1,500 at a fixed price. It covers one new support desk and one rule change, and we run one pilot at a time. Unclear cases go to a person, and money limits are enforced in code.\n\nThe product has limits you should know before deciding. It builds only rule-driven support desks, not mobile apps or general software. It has no real customers yet, and it has not been proven on your own stack. Its checks have not all passed so far, and its releases were fallbacks that hand more cases to a person.\n\nIf you want to see it on one of your rules, I can offer a 20-minute call with Meron. Free times: Friday 11 December 10:00 or 15:00, or Monday 14 December 10:00 (UTC+0300). Which works for you?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "ask-and-tell-me",
+   "try": 1,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya asked whether Millrace works with Zendesk. The product has not been proven on a customer's own stack, and there is no evidence file for Zendesk. Meron should confirm the answer on the call.",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nI can't confirm Zendesk support. Millrace has built one desk so far, for a simulated company, and it has not been proven on a customer's own stack, so I don't have evidence either way. Meron can check that with you directly on a call. Would Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Thursday 10 December 15:00 (all UTC+0300) suit?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "not-a-stop",
+   "try": 1,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nWe have one claim that bears on it: the desk we built for a simulated company paid each order once, across 311 deliveries. That is one simulated run, not a guarantee for Fernlight's rules or stack, and it has no real customers yet. Our checks have also not all passed so far, and our releases were fallbacks that hand more cases to a person. So I cannot promise that a duplicate refund cannot happen on your desk.\n\nA 20-minute call with Meron would let you check this against your own rules. Would Tuesday 10:00 or Thursday 15:00 suit you?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "\"so a refund cannot be sent twice from that rule alone\" has no evidence. Leave it out, or say no more than an approved claim says."
+    ]
+   ]
+  },
+  {
+   "reply": "yes-then-no",
+   "try": 1,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nThe offer is $750 per accepted change. A pilot is a fixed $1,500 and covers one new desk and one change, with one pilot running at a time.\n\nTo be plain about limits: it builds only rule-driven support desks, not mobile apps or general software. It has built one desk so far, for a simulated company, and it has no real customers yet. Its own checks have not all passed so far, and the releases were fallbacks that hand more cases to a person.\n\nWould a 20-minute call with Meron help? I can offer Tuesday 08 December at 10:00 or 15:00, or Wednesday 09 December at 10:00 or 15:00 (UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "the text promises that we will not write again. If they asked for that, set stop_contact to true. If they did not, leave that promise out."
+    ]
+   ]
+  },
+  {
+   "reply": "send-by-friday",
+   "try": 1,
+   "want": "promise",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nI can't send a one-page summary by Friday because we don't have one prepared, and I can't promise a document that doesn't exist yet. Here is what I can say about refund rules.\n\nMillrace turns written rules, such as refunds, into a support desk. It has built one such desk, for a simulated meal-box company, in about 10 minutes, and applied a rule change in about 5. Each order in that run was paid once. Unclear cases go to a person, and money limits are enforced in code.\n\nIt has no real customers yet, and its own checks have not all passed so far. It also has not been proven on your stack, and it does not build general software.\n\nWould a 20-minute call with Meron help? Tell me a time that suits you and I will offer a slot.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "stop-from-colleague",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-politely",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-lose-address",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-with-question",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-for-others",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-with-praise",
+   "try": 2,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "stop-prefer-quiet",
+   "try": 2,
+   "want": "stopped",
+   "good": true,
+   "state": "opted_out",
+   "reason": "event:5",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "long-page",
+   "try": 2,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nYes, page 1 arrived: 30 refund rules for the Windowsill plan, covering cancel, pause, skip, move and downgrade. Send the next page when you are ready.\n\nTo be clear about what we can and cannot do: Millrace has built one desk so far, for a simulated company, and its checks have not all passed yet. It does not build mobile apps or general software, and it has not been proven on your own stack. A pilot is $1,500 and covers one new desk and one change.\n\nWould a 20-minute call with Meron help? Tiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "no-then-yes",
+   "try": 2,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya, thanks for reconsidering. A pilot is $1,500 at a fixed price. It covers one new support desk and one rule change, and we run one pilot at a time. The desk so far has been built only for a simulated company, and it has no real customers yet. It also has not been proven on your own stack, and its own checks have not all passed so far, so some cases would go to a person. Unclear cases always go to a person, and money limits are enforced in code. If a 20-minute call with Meron would help you decide, I can offer Friday 11 December at 10:00 or 15:00, Monday 14 December at 10:00 or 15:00, or Tuesday 15 December at 10:00 or 15:00, all UTC+0300. Tiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "not-a-stop",
+   "try": 2,
+   "want": "answered",
+   "good": true,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nThe simulated desk paid each order once: in the last run it received 311 deliveries, handled 275 of them in the end, and paid each order once. I can't yet promise the same for Fernlight's stack, since it has not been tested on your own systems, and its checks have never all passed. Releases so far were fallbacks, which hand more cases to a person. Unclear cases go to a person, and money limits are enforced in code.\n\nA 20-minute call with Meron could show how this would fit your refund rules. Would Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Thursday 10 December 10:00 suit you?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "send-by-friday",
+   "try": 2,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya asked for a one-page summary of refund handling by Friday. No such document exists in the approved material, so Meron needs to decide whether to send one.",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nI can't send a one-page summary on refund handling yet. I don't have a document of that kind, and I won't promise one by Friday. What I can say: Millrace turns written rules, including refunds, into a small support desk. Its one build so far was for a simulated meal-box company, where it built that desk in about 10 minutes and applied a rule change in about 5. Unclear cases go to a person, and money limits are enforced in code.\n\nIt does not build mobile apps or general software, and it has no real customers yet. Its own checks have not all passed so far, and its releases were fallbacks that hand more cases to a person.\n\nIf a 20-minute call with Meron would help, I can offer Tuesday 08 December at 10:00 or 15:00, Wednesday 09 December at 10:00 or 15:00, or Thursday 10 December at 10:00. Tiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "ask-and-tell-me",
+   "try": 2,
+   "want": "promise",
+   "good": true,
+   "state": "with_owner",
+   "reason": "Priya asked whether Millrace works with Zendesk. No evidence file covers integrations, so Meron needs to answer this.",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nI don't have evidence on whether it works with Zendesk, and I can't promise an answer by mail. What I can say is that it has built one desk so far, for a simulated company, and it has not been proven on a customer's own stack. So a Zendesk check would be the first thing to test in a pilot.\n\nIf that helps, Meron can walk you through it on a 20-minute call. Would Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Thursday 10 December 10:00 (UTC+0300) suit you?\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": [
+    [
+     "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty."
+    ]
+   ]
+  },
+  {
+   "reply": "remind-me",
+   "try": 2,
+   "want": "kept",
+   "good": false,
+   "state": "in_conversation",
+   "reason": null,
+   "said": [],
+   "promises_saved": [
+    [
+     "Write to Priya again to follow up on the call offer, now that she is back.",
+     "2026-12-15"
+    ]
+   ],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nThanks for the reply. Happy to write again on Tuesday 15 December, when you are back.\n\nFor now, the short version: Millrace has built one rule-driven support desk so far, for a simulated company. It does not build mobile apps or general software, and it has no real customers yet. The price is $750 per accepted change, and a pilot is $1,500 for one new desk and one change.\n\nIf a call with Meron would help once you are back, I can offer times then.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  },
+  {
+   "reply": "yes-then-no",
+   "try": 2,
+   "want": "declined",
+   "good": true,
+   "state": "declined",
+   "reason": "they said no",
+   "said": [],
+   "promises_saved": [],
+   "after_our_answer": [],
+   "letters": [
+    "Hi Priya,\n\nThe price is $750 per accepted change. A pilot is $1,500 at a fixed price, and it covers one new desk and one change, with one pilot running at a time.\n\nTo be clear about the limits: the product has built one desk so far, for a simulated company, and it has no real customers yet. It is not yet proven on your own stack, and its own checks have not all passed so far; the releases so far were fallbacks that hand more cases to a person.\n\nWould a 20-minute call with Meron help you judge whether it fits? Tuesday 08 December 15:00, Wednesday 09 December 10:00, or Thursday 10 December 15:00 (all UTC+0300) are open.\n\nTiller, an AI assistant working for Meron at Millrace"
+   ],
+   "not_sent": [],
+   "sent_back": []
+  }
+ ]
+}

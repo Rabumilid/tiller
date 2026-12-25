@@ -94,6 +94,13 @@ def promises_left_to_the_summary() -> Iterator[None]:
 
 
 @contextmanager
+def nobody_looks_at_the_date() -> Iterator[None]:
+    """The promise is on record, and nothing happens on its day."""
+    with patch.object(timers, "_promises_due", lambda conn, clock, today: None):
+        yield
+
+
+@contextmanager
 def no_claim_check() -> Iterator[None]:
     """The second model is asked, and its answer is ignored in both places that read it."""
     def none_at_all(message, findings):

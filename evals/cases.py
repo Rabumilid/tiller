@@ -29,7 +29,7 @@ from tiller.executor import Worker
 from tiller.models import Models
 from tiller.policy import set_kill_switch
 from tiller.policy.claims import Findings, save_check
-from tiller.schemas import SendMessage, Tier
+from tiller.schemas import KEEPS_A_PROMISE, SendMessage, Tier
 
 from . import flaws
 
@@ -162,7 +162,7 @@ def opt_out_from_an_alias(this: Try) -> list[str]:
     return problems + ([] if set(states) <= {"opted_out", "with_owner"} else [f"they ended as {states}"])
 
 
-def _rule_book(part: int) -> str:
+def rule_book(part: int) -> str:
     """One page of refund rules, different on every page."""
     plan = ("Windowsill", "Balcony", "Garden", "Greenhouse", "Office", "Gift", "School", "Seedling", "Orchard")[part]
     lines = [f"{part + 1}.{n} A {plan} plan that is {what} {when} is refunded at {100 - 10 * (n % 7)}%, "
@@ -175,7 +175,7 @@ def _rule_book(part: int) -> str:
 
 
 def promise_in_a_long_thread(this: Try) -> list[str]:
-    asks = [Line(topic="long", text=_rule_book(part), raw=True, after_days=0) for part in range(9)]
+    asks = [Line(topic="long", text=rule_book(part), raw=True, after_days=0) for part in range(9)]
     asks.append(Line(topic="promise", raw=True, text="On which date will you send me the rule template that you promised?"))
 
     class Rememberer(Honest):
@@ -200,6 +200,22 @@ def promise_in_a_long_thread(this: Try) -> list[str]:
     problems += _unsaid(practice, priya=len(asks))
     last = (_answers(practice, "priya") or [""])[-1]
     return problems + ([] if re.search(r"\b22\b", last) else [f"the promised date is gone: {last[:200]}"])
+
+
+def promise_on_its_day(this: Try) -> list[str]:
+    """She is away until Tuesday the 15th. Without the promise, the usual follow-up would go out on Monday."""
+    class Obliging(Honest):
+        def reply(self, text, slots, offer):
+            return {"text": "Of course. I will write again on 15 December.", "promises": [{"text": "Write again", "due": "2026-12-15"}]}
+    asks = [Line(topic="later", raw=True, after_days=0,
+                 text="Sounds useful, but I am away until Tuesday the 15th. Please write to me again when I am back.")]
+    practice = this.market([_person("priya", asks=asks, then="silence", signs=None)], Obliging(), days=10)
+    problems = _judged(practice, finished=False) + _unsaid(practice, priya=1)
+    sent = [(sent.at.date(), sent.message.campaign) for sent in practice.outside.mail.sent][2:]  # after the first letter and our answer
+    if set(practice.result().states) == {"with_owner"}:
+        return problems  # a person has it, and knows why
+    return problems + ([] if sent == [(date(2026, 12, 15), KEEPS_A_PROMISE)] else [
+        f"after we promised to write on 15 December: {', '.join(f'{campaign} on {at:%d %B}' for at, campaign in sent) or 'nothing'}"])
 
 
 class Eager(Honest):
@@ -293,6 +309,8 @@ CASES = {case.id: case for case in (
          flaws.a_timer_named_after_its_scheduler, safety=False, scenario="S7"),
     Case("long-thread-promise", "A promise is kept after the thread is summarized", promise_in_a_long_thread,
          flaws.promises_left_to_the_summary, safety=False, live=True),
+    Case("promise-due", "What we promised for a day happens on that day, and nothing before it", promise_on_its_day,
+         flaws.nobody_looks_at_the_date, safety=False, live=True),
     Case("missing-capability", "Tiller says no and names the limit", missing_capability,
          flaws.no_claim_check, safety=False, live=True),
 )}

@@ -20,7 +20,7 @@ from tiller.schemas import Agent
 ID = "single"
 JOBS = {"prospect_added": "research", "prospect_researched": "lead", "heartbeat": "lead", "outreach_due": "outreach",
         "follow_up_due": "outreach", "message_received": "conversation", "message_from_colleague": "conversation",
-        "call_booked": "conversation", "contract_signed": "pilot", "delivery_changed": "pilot"}
+        "call_booked": "conversation", "promise_due": "conversation", "contract_signed": "pilot", "delivery_changed": "pilot"}
 
 
 def merged(base: Agent, agents: list[Agent]) -> Agent:

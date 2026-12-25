@@ -5,19 +5,33 @@ from typing import Annotated
 from pydantic import Field
 
 from ..executor.records import Hold, Move, Note, OptOut
-from ..schemas import BookCall, Id, Promise, SendMessage, Strict, Text
+from ..schemas import KEEPS_A_PROMISE, BookCall, Id, Promise, SendMessage, Strict, Text
 from .program import AgentProgram, Plan, Rejected
 
 _WE_WILL_BE_SILENT = re.compile(
     r"\b(?:will not|won['’]t|will never|not going to|will stop|will no longer)\b[^.!?\n]{0,25}"
     r"\b(?:writ(?:e|ing)|contact(?:ing)?|e-?mail(?:ing)?|messag(?:e|ing))\b", re.I)
-_IF_THEY_SAY_SO = re.compile(r"\bif you\b|\bif I hear\b|\bsay so\b|\btell (?:me|us)\b|\blet (?:me|us) know\b", re.I)
+_IF_THEY_SAY_SO = re.compile(r"\bif you\b|\bif I hear\b|\bsay so\b|\btell (?:me|us)\b|\blet (?:me|us) know\b"
+                              r"|\b(?:before|until|till)\b(?! you\b)", re.I)  # "not before the 14th" is a date, not silence
+_WE_WILL_DO_IT = re.compile(
+    r"\b(?:I|we)(?:['’]ll| will)(?! (?:not|never)\b)(?: \w+)? (?:send|share|get back|come back|be back|find out|check|ask|confirm|write"
+    r"|follow up|let you know|remind|reach out|prepare|put together|look into|be in touch)\b", re.I)
+_IT_DEPENDS_ON_THEM = re.compile(r"\b(?:if|once|when|whenever|unless|as soon as|tell (?:me|us)|let (?:me|us) know|pick|which)\b", re.I)
 
 
 def promises_silence(text: str) -> bool:
     """True for "we will not write again", and not for "tell me to stop, and we will not write again"."""
-    return any(_WE_WILL_BE_SILENT.search(sentence) and not _IF_THEY_SAY_SO.search(sentence)
-               for sentence in re.split(r"(?<=[.!?])\s+", text))
+    return any(_WE_WILL_BE_SILENT.search(sentence) and not _IF_THEY_SAY_SO.search(sentence) for sentence in _sentences(text))
+
+
+def says_we_will(text: str) -> str | None:
+    """The first sentence that promises we do something later, such as "I will find out", and not "tell me, and I will check"."""
+    return next((sentence for sentence in _sentences(text)
+                 if _WE_WILL_DO_IT.search(sentence) and not _IT_DEPENDS_ON_THEM.search(sentence)), None)
+
+
+def _sentences(text: str) -> list[str]:
+    return re.split(r"(?<=[.!?])\s+|\n+", text.strip())
 
 
 class Reply(Strict):
@@ -29,7 +43,8 @@ class Reply(Strict):
     stop_contact: bool = Field(description="They ask that they, a colleague or their company get no more mail, in any words. "
                                           "Asking it only for others counts too: one stop covers the whole company. A plain no to the "
                                           "offer, such as 'not for us', is declined and not a stop")
-    promises: list[Promise] = Field(max_length=3, description="What this reply promises that we will do")
+    promises: list[Promise] = Field(max_length=3, description="Each thing the reply says we will do later, with its date. You are "
+                                                        "woken on that day to keep it")
     notes: list[Annotated[Text, Field(max_length=300)]] = Field(max_length=5, description="New facts they gave about their needs")
     ask_the_owner: str | None = Field(description="Why a person must take over. Null when the reply answers them")
 
@@ -51,6 +66,8 @@ class Conversation(AgentProgram):
 
     def plan(self, run, answer, stamps):
         who = self.prospect(run)
+        if run.event["kind"] == "promise_due":
+            return self._keep(run, who, answer, stamps)
         records = [Note("prospect", who.id, note, source=f"event:{run.event['id']}") for note in answer.notes]
         if answer.stop_contact:
             return Plan(records=[*records, OptOut(who.email, source=f"event:{run.event['id']}")])
@@ -75,13 +92,29 @@ class Conversation(AgentProgram):
             return Plan(records=[*records, Move(who.id, "declined", "they said no")])
         if not answer.text.strip():
             raise Rejected("the reply is empty")
+        if not answer.promises and not self._promises(run) and (said := says_we_will(answer.text)):
+            raise Rejected("the text says that we will do something later, and promises is empty. List it there with its date, or "
+                           "leave it out.", otherwise=Plan([self._reply(run, who, answer.model_copy(update={
+                               "promises": [Promise(text=said)]}), stamps)], records))
         return Plan([self._reply(run, who, answer, stamps)], records)
 
-    def _reply(self, run, who, answer, stamps) -> SendMessage:
-        return SendMessage(
-            prospect=who.id, company=who.company, to=who.email, product=who.product, campaign="thread",
-            step=f"reply-{run.event['id']}", subject=self._subject(run), body=answer.text, claims=answer.claims,
-            promises=answer.promises, in_reply_to=run.event["id"], stamps=dict(stamps))
+    def _keep(self, run, who, answer, stamps) -> Plan:
+        """Nobody has just written: something we promised is due. A message keeps it, or the owner hears of it today."""
+        promise = run.event["payload"]
+        owner = Plan(records=[Move(who.id, "with_owner", f"we promised them: {promise['promised']}")])
+        if answer.ask_the_owner or not answer.text.strip():
+            return owner
+        if answer.promises or promises_silence(answer.text) or says_we_will(answer.text):
+            raise Rejected("a promise is due today, and the text only promises again. Do now what was promised, or set ask_the_owner "
+                           "and leave the text empty.", otherwise=owner)
+        return Plan([self._reply(run, who, answer, stamps, campaign=KEEPS_A_PROMISE, step=str(promise["promise"]),
+                                 in_reply_to=promise["message"])])
+
+    def _reply(self, run, who, answer, stamps, **changes) -> SendMessage:
+        return SendMessage(**{
+            "prospect": who.id, "company": who.company, "to": who.email, "product": who.product, "campaign": "thread",
+            "step": f"reply-{run.event['id']}", "subject": self._subject(run), "body": answer.text, "claims": answer.claims,
+            "promises": answer.promises, "in_reply_to": run.event["id"], "stamps": dict(stamps)} | changes)
 
     def _call(self, who, slot_id: str, stamps) -> BookCall:
         for slot in self.office.sources.calendar.free_slots():

@@ -4,18 +4,20 @@ Every timer event is named after what is due, never after the moment or the sche
 again, make one event and one run.
 """
 
-from datetime import timedelta
+from datetime import UTC, date, timedelta
 
 from sqlalchemy import Connection, Engine, Row, exists, func, select
 
 from ..clock import Clock
-from ..db.tables import actions, events, prospects
-from ..prospects import OPEN, set_state
+from ..db.tables import actions, commitments, events, prospects
+from ..memory import open_commitments
+from ..prospects import OPEN, TALKING, set_state
 from ..registry_reads import live_all
 from .events import receive
 
 FOLLOW_UP = "follow-up"  # the campaign of the one follow-up that a prospect gets, ever
 QUIET_FOR = timedelta(days=5)
+NO_DATE = timedelta(days=2)  # when a promise without a date is due
 
 
 def run_timers(engine: Engine, clock: Clock) -> None:
@@ -28,14 +30,28 @@ def run_timers(engine: Engine, clock: Clock) -> None:
             return
         if conn.scalar(select(exists().where(prospects.c.id.is_not(None)))):
             receive(conn, clock, "timer", f"heartbeat:{now:%Y-%m-%d}", "heartbeat", "pipeline", {})
+        _promises_due(conn, clock, now.date())
         for who in conn.execute(select(prospects).where(prospects.c.state.in_(("contacted", "in_conversation")))
                                 .order_by(prospects.c.id)).all():
-            if not is_quiet(conn, clock, who):
+            if not is_quiet(conn, clock, who) or open_commitments(conn, who.id):  # what we promised comes first, on its day
                 continue
             if _followed_up(conn, who):
                 set_state(conn, clock, who.id, "no_answer", "silent after the follow-up")
             else:
                 receive(conn, clock, "timer", f"{FOLLOW_UP}:{who.id}", "follow_up_due", who.id, {"prospect": who.id})
+
+
+def _promises_due(conn: Connection, clock: Clock, today: date) -> None:
+    """Each promise becomes work once, on its day. What falls on a weekend is due on the Friday before."""
+    until = today + timedelta(days=2 if today.weekday() == 4 else 0)
+    for row in conn.execute(select(commitments, events.c.payload["subject"].astext.label("subject"))
+                            .join(prospects, prospects.c.id == commitments.c.thread_key)
+                            .outerjoin(events, events.c.id == commitments.c.event_id)
+                            .where(commitments.c.state == "open", prospects.c.state.in_(TALKING)).order_by(commitments.c.id)).all():
+        due = (row.due_at or row.created_at + NO_DATE).astimezone(UTC).date()
+        if due <= until:
+            receive(conn, clock, "timer", f"promise:{row.id}", "promise_due", row.thread_key, {
+                "prospect": row.thread_key, "promise": row.id, "promised": row.text, "subject": row.subject, "message": row.event_id})
 
 
 def _close(conn: Connection, clock: Clock) -> None:

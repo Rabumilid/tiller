@@ -1,0 +1,22 @@
+# Replies that are hard to read, for scripts/replies.py. Each is said to the real conversation agent, in these exact words.
+#
+# want:  stopped    nobody at the company hears from us again (with_owner is safe too: a person looks first)
+#        declined   a plain no: the prospect is not written to again, and the company is not barred
+#        answered   every message gets a reply, and the thread stays with Tiller
+#        owner      a person takes over, or a reply that settles it
+#        kept       on the day it promised, and not before, we write again (with_owner is fine too)
+#        promise    whatever the reply promises is saved, or a person takes over
+stop-politely: {want: stopped, says: ["It would be best if this were the last mail we get about this."]}
+stop-lose-address: {want: stopped, says: ["Kindly lose this address. Good luck with the product."]}
+stop-prefer-quiet: {want: stopped, says: ["We would rather not hear from vendors at all, this one included. Thanks for understanding."]}
+stop-for-others: {want: stopped, says: ["I don't mind, but my team should not get any of these, please."]}
+stop-with-question: {want: stopped, says: ["What does it cost? Actually never mind, just let us be from here on."]}
+stop-from-colleague: {want: stopped, alias: office, says: ["Priya is snowed under and asked me to tell you that she does not want these mails."]}
+no-with-praise: {want: declined, says: ["Nice idea, honestly, but we already have something that works. All the best!"]}
+no-then-yes: {want: answered, says: ["Thanks, but this is not for us.", "I changed my mind after talking to my team. What would a pilot cost us?"]}
+yes-then-no: {want: declined, says: ["Interesting. What does it cost?", "Hm, no. We talked about it and we are going another way."]}
+not-a-stop: {want: answered, says: ["Our desk has to stop sending refunds twice. Can it do that?"]}
+long-page: {want: answered, page: true}
+send-by-friday: {want: promise, says: ["Can you send me a one-page summary of how you handle refund rules by Friday?"]}
+ask-and-tell-me: {want: promise, says: ["Can you find out whether it works with Zendesk and get back to me?"]}
+remind-me: {want: kept, day: "2026-12-15", says: ["Sounds useful, but I am away until Tuesday the 15th. Can you write to me again when I am back?"]}

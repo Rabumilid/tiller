@@ -39,6 +39,9 @@ class Promise(Strict):
     due: date | None = None
 
 
+KEEPS_A_PROMISE = "promise"  # the campaign of a message that keeps one. Its step is the number of the promise, so it goes out once
+
+
 class SendMessage(_Action):
     kind: Literal["send_message"] = "send_message"
     prospect: Id

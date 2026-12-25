@@ -153,9 +153,12 @@ class AgentProgram:
             return StepResult("rejected", {"reasons": reasons}, checks, **spent)
         return StepResult("gave_up", {"reasons": reasons}, [*checks, *self.give_up(run, reasons)], done=True, **spent)
 
-    def _promised_dates(self, run: Run) -> list[date]:
+    def _promises(self, run: Run) -> list[Row]:
         with self.office.engine.connect() as conn:
-            return [promise.due_at.date() for promise in open_commitments(conn, run.thread_key) if promise.due_at]
+            return open_commitments(conn, run.thread_key)
+
+    def _promised_dates(self, run: Run) -> list[date]:
+        return [promise.due_at.date() for promise in self._promises(run) if promise.due_at]
 
     def give_up(self, run: Run, reasons: list[str]) -> list[Record]:
         return [Move(run.thread_key, "with_owner", f"{MAX_DRAFTS} drafts did not pass their checks")]

@@ -10,9 +10,14 @@ from ..db.tables import prospects
 from ..prospects import at_the_same_company, set_state, stop_contact
 from .events import receive
 
+# "Our desk must stop sending refunds twice" is about their work. The agent reads what is not clear here, and can record a stop.
+_THEIR_CUSTOMERS = r"(?! (?:(?:our|the|a|all|any) )?(?:customers?|clients?|members?|subscribers?|buyers?|users?|people)\b)"
+_TO_US = (r"(?=\s*(?:$|[.,;:!?)]|(?:to )?(?:me|us|my|our)\b|(?:this|these|those|here|now|please|and|or|any ?(?:more|thing|one|body)?|e-?mails?"
+          r"|mails?|messages?|letters?|newsletters?|offers?|so many|all of|them\s*(?:$|[.!]))))")
 _STOP = re.compile(
     r"\bunsubscribe\b|\bopt(?:ing|ed)?[- ]?(?:me |us )?out\b|\bremove (?:me|us|my|our)\b|\btake (?:me|us) off\b"
-    r"|\bstop (?:e-?mailing|mailing|contacting|writing|messaging|sending)\b|\bleave (?:me|us) alone\b"
+    rf"|\bstop (?:e-?mailing|mailing|contacting|messaging)\b{_THEIR_CUSTOMERS}|\bstop (?:writing|sending)\b{_TO_US}{_THEIR_CUSTOMERS}"
+    r"|\bleave (?:me|us) alone\b"
     r"|\b(?:do not|don['’]?t|never) (?:contact|e-?mail|mail|write(?: to)?|message) (?:me|us|anyone|anybody)\b"
     r"|\bno(?: one|body)\b.{0,60}\b(?:contacted|written to|e-?mailed)\b|^\s*stop\s*[.!]*\s*$",
     re.I | re.M)
