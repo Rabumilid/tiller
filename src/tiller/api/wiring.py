@@ -16,7 +16,8 @@ from ..adapters.simhours.bindings import read_bindings
 from ..adapters.simhours.market_week import MarketWeek
 from ..adapters.simhours.world import World
 from ..agents import AGENTS, Conversation
-from ..agents.market import MarketConversation
+from ..agents.market import MarketConversation, MarketOutreach
+from ..agents.outreach import Outreach
 from ..clock import Clock, MarketClock, SystemClock
 from ..models import connect_models
 from ..ports import DeliveryStatus, Sources
@@ -74,7 +75,7 @@ def open_market_week(client: McpClient, bindings, tools: list[dict], engine: Eng
     week = MarketWeek(client, day_zero=day_zero, now=clock.now)
     week.open()
     return Market(bindings, tools, [], Sources(calendar=week, companies=week, delivery=week, owner=week), week.ports(), week, week,
-                  tuple(MarketConversation if agent is Conversation else agent for agent in AGENTS), timedelta(seconds=45))
+                  tuple({Conversation: MarketConversation, Outreach: MarketOutreach}.get(agent, agent) for agent in AGENTS), timedelta(seconds=45))
 
 
 def open_market(settings: Settings, call: StartSession, engine: Engine, clock: Clock,

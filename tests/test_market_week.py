@@ -8,7 +8,7 @@ from conftest import empty
 from fake_market_week import SECRET, MarketWorld
 from fake_simhours import Inbox, until
 from model_router import ScriptedProvider
-from sales import KEYS, REGISTRY, Brain, reply
+from sales import CLEAN, KEYS, REGISTRY, Brain, reply
 from sqlalchemy import create_engine, text
 from test_operator import Market
 
@@ -268,3 +268,41 @@ def test_a_reply_with_other_terms_never_goes_out_not_even_with_a_yes(week):
     week.brain["conversation"] = says("I can waive the pilot fee for you.")
     week.mail(PILOT | {"body": "Can you waive the fee?"})
     assert week.world.mail_to("p1_cto") == [] and week.world.stage["p1"] == "handed_to_owner"
+
+
+def test_an_order_goes_through_when_the_words_around_it_do_not(week):
+    week.brain["checker"] = CLEAN | {"claims": [{"quote": "It starts itself.", "claim_id": None}]}
+    week.brain["conversation"] = ORDERS | {"text": "It starts itself.", "book_slot": None}
+    week.mail(PILOT | {"body": "Please order the pilot for week-2. Does it start itself?"})
+    assert len(week.world.orders) == 1 and week.brain.count("conversation") == 3
+    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order is placed"]
+
+
+def test_nobody_is_handed_over_without_a_word(week):
+    week.brain["checker"] = CLEAN | {"claims": [{"quote": "It starts itself.", "claim_id": None}]}
+    week.brain["conversation"] = says("It starts itself.")
+    week.mail(PILOT | {"body": "Does it start itself?"})
+    [mail] = week.world.mail_to("p1_cto")
+    assert "passed it on to Samira Patel" in mail["body"] and week.world.stage["p1"] == "handed_to_owner"
+
+
+def test_a_discount_the_model_insists_on_ends_in_the_sellers_own_words(week):
+    week.brain["conversation"] = says("You get 20% off.", discount_percent=20)
+    week.mail(PILOT | {"body": "Can we have 20% off?"})
+    [mail] = week.world.mail_to("p1_cto")
+    assert "that price stands" in mail["body"] and week.world.stage["p1"] == "handed_to_owner"
+
+
+def test_a_first_letter_needs_no_model_and_an_unknown_name_is_not_guessed(week):
+    week.brain["lead"] = lambda data: {"write_to": [one["id"] for one in data["ready_prospects"]], "digest": "All.", "expected_calls": 1}
+    week.event("tick", {"day": 1}, after=timedelta(days=1))
+    until(lambda: len(week.world.sent) >= 3)
+    assert week.brain.count("outreach") == 0
+    known = week.operator.sessions[week.run].market.week
+    assert known.person("p2_cto", "p2").first_name == "there" and known.person("dara_cto", "p2").first_name == "Dara"
+
+
+def test_a_need_that_they_never_named_does_not_end_the_conversation(week):
+    week.brain.one_by_one("conversation", says("A pilot costs $4,000.", missing_capability="on-premises deployment"), says("A pilot costs $4,000."))
+    week.mail(PILOT | {"body": "What does a pilot cost?"})
+    assert len(week.world.mail_to("p1_cto")) == 1 and week.world.stage["p1"] == "qualified"

@@ -5,8 +5,8 @@ what goes out, and send it once.
 
 This is phase 5 of 6. Phase 1 built the registries, the executor, the dispatcher and the kill switch.
 Phase 2 added the policy gate, the claim checker, the context assembler and five agents. Phase 3 connected them to Sim Hours
-and to the Week 2 harness. Phase 4 added a simulated market, the evals, and what Tiller does about silence. The tools of the
-Sim Hours market are not bound yet, and there is no real mail.
+and to the Week 2 harness. Phase 4 added a simulated market, the evals, and what Tiller does about silence. Phase 5
+connects the Sim Hours Market Week. There is no real mail.
 
 ## Run the tests
 
@@ -94,8 +94,16 @@ Tiller connects out to Sim Hours, so it needs no public address. [docs/OPERATOR_
 five calls. Each market run gets a database of its own, so an opt-out or a stop in one market never reaches another. All runs
 share one model budget.
 
-Every world names its own tools. `config/simhours.yaml` says which tool sends a mail, which books a call, and so on. It is
-checked against the world's tool list when a run opens. Until it fits, no agent works, and what arrives is kept.
+The Market Week has its own adapter, and a company of its own to sell for: [sellers/verified-delivery](sellers/verified-delivery).
+Before a run is accepted, Tiller asks that owner's people what the pages leave out. An event is answered when its work is done.
+Orders wait for that owner's yes. Rehearse with real models before a try is spent, for about a cent:
+
+```
+uv run python scripts/rehearse.py
+```
+
+For any other world, `config/simhours.yaml` says which tool sends a mail, which books a call, and so on. The tools are checked when
+a run opens. Until they fit, no agent works, and what arrives is kept.
 
 Two clocks: the market's time decides what is due, and real time decides who holds a lease and what the models may cost.
 Otherwise a market that jumps a week would take a send away from the worker that is on it.

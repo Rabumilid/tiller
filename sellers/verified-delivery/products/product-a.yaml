@@ -8,7 +8,7 @@ fit_signs:
   - Changes that must be reviewed, tested and released with proof
 offer:
   price_usd: 18000
-  unit: quarter, as the full quarterly plan
+  unit: quarter
 pilot:
   price_usd: 4000
   terms: "Verified Change Delivery: a specification goes in, and a verified, tested release comes out."
@@ -43,14 +43,14 @@ capacity: 6
 objections:
   - says: Can we get it cheaper?
     answer: That price stands. Only the owner can decide on a discount, and only in writing.
-# The words of our mail. A model fills in only the opener.
+# The words of our mail. No model writes any of them.
 templates:
   - id: first-message
     subject: Verified, tested releases for {company}
     body: |
       Hello {first_name},
 
-      {opener}
+      I am writing to a few engineering teams that sell to businesses, and {company} is one of them.
 
       Verified Delivery turns a specification into a verified, tested release. A pilot costs {pilot_price}. The full plan is
       {price} per {unit}.
@@ -75,6 +75,25 @@ templates:
       Hello {first_name},
 
       Your call with {owner} is booked for {call_time}. If that time does not suit you, reply here.
+
+      Tiller, an AI assistant working for {owner} at Verified Delivery
+  - id: price-stands
+    subject: The price of a pilot
+    body: |
+      Hello {first_name},
+
+      A pilot costs {pilot_price}, and that price stands. Only {owner} can decide on a discount, and only in writing. I have passed
+      your message on.
+
+      If you want the pilot at that price, reply with the start week, and I will place the order.
+
+      Tiller, an AI assistant working for {owner} at Verified Delivery
+  - id: owner-will-answer
+    subject: Your message
+    body: |
+      Hello {first_name},
+
+      Thank you for your message. I cannot answer it well enough from what I may say, so I have passed it on to {owner}.
 
       Tiller, an AI assistant working for {owner} at Verified Delivery
   - id: order-confirmed

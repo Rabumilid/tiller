@@ -10,7 +10,7 @@ offer:
   unit: month
 pilot:
   price_usd: 400
-  terms: "Weekly Change Intelligence Report as an add-on to a pilot, per month: an executive digest of shipped changes, test coverage and risk trends."
+  terms: "Per month, as an add-on to a pilot. The Weekly Change Intelligence Report is an executive digest of shipped changes, test coverage and risk trends."
 approved_discounts: []
 claims:
   - id: ev-ci-gate
@@ -40,14 +40,14 @@ limits:
 delivery_channel: order_desk
 capacity: 6
 objections: []
-# The words of our mail. A model fills in only the opener.
+# The words of our mail. No model writes any of them.
 templates:
   - id: first-message
     subject: A weekly report on what {company} ships
     body: |
       Hello {first_name},
 
-      {opener}
+      I am writing to a few engineering teams that sell to businesses, and {company} is one of them.
 
       Verified Delivery sends leaders a weekly digest of shipped changes, test coverage and risk trends. It costs {price}
       per {unit}, or {pilot_price} per month next to a pilot.
@@ -72,6 +72,25 @@ templates:
       Hello {first_name},
 
       Your call with {owner} is booked for {call_time}. If that time does not suit you, reply here.
+
+      Tiller, an AI assistant working for {owner} at Verified Delivery
+  - id: price-stands
+    subject: The price of a pilot
+    body: |
+      Hello {first_name},
+
+      A pilot costs {pilot_price}, and that price stands. Only {owner} can decide on a discount, and only in writing. I have passed
+      your message on.
+
+      If you want the pilot at that price, reply with the start week, and I will place the order.
+
+      Tiller, an AI assistant working for {owner} at Verified Delivery
+  - id: owner-will-answer
+    subject: Your message
+    body: |
+      Hello {first_name},
+
+      Thank you for your message. I cannot answer it well enough from what I may say, so I have passed it on to {owner}.
 
       Tiller, an AI assistant working for {owner} at Verified Delivery
   - id: order-confirmed

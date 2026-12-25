@@ -60,6 +60,7 @@ class Plan:
 class AgentProgram:
     id: str
     answer: type[Strict]
+    max_drafts = MAX_DRAFTS
     skip_without_prospect = False  # an agent with one recipe for every job leaves out what a job has no prospect for
 
     def __init__(self, office: Office):
@@ -150,8 +151,10 @@ class AgentProgram:
         spent = {"model": model, "tokens": tokens, "cost_usd": cost}
         if not reasons:
             return StepResult("act", {}, [*checks, *plan.records], plan.actions, done=True, **spent)
-        if sum(step.name == "think" for step in saved) < MAX_DRAFTS:
+        if sum(step.name == "think" for step in saved) < self.max_drafts:
             return StepResult("rejected", {"reasons": reasons}, checks, **spent)
+        if plan := self.in_approved_words(run, self.answer.model_validate(thought["answer"]), thought["stamps"]):
+            return StepResult("in_approved_words", {"reasons": reasons}, [*checks, *plan.records], plan.actions, done=True, **spent)
         return StepResult("gave_up", {"reasons": reasons}, [*checks, *self.give_up(run, reasons)], done=True, **spent)
 
     def _promises(self, run: Run) -> list[Row]:
@@ -164,6 +167,9 @@ class AgentProgram:
     def _said_by_the_owner(self) -> list[str]:
         with self.office.engine.connect() as conn:
             return [note.text for note in recall(conn, "business", "owner_answers", 50)]
+
+    def in_approved_words(self, run: Run, answer: Strict, stamps: Mapping[str, str]) -> Plan | None:
+        """What can still be done when no draft passed: only templates, and actions that code filled in."""
 
     def give_up(self, run: Run, reasons: list[str]) -> list[Record]:
         return [Move(run.thread_key, "with_owner", f"{MAX_DRAFTS} drafts did not pass their checks")]

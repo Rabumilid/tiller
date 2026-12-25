@@ -68,6 +68,17 @@ def main() -> None:
                 if one["to"] == person:
                     print(f"\n--- to {person}: {one.get('subject', 'chat')}\n{one.get('body') or one.get('text')}")
         print(f"\nstages: {world.stage}\norders: {world.orders}\nbooked: {world.booked}\nopted out: {world.out}")
+        with operator.sessions[run].engine.connect() as conn:
+            print("\nwhy:")
+            for row in conn.execute(text("SELECT id, state, reason FROM prospects ORDER BY id")):
+                print(" ", *row)
+            for row in conn.execute(text("SELECT r.thread_key, r.agent, s.name, s.output->'reasons' FROM steps s JOIN runs r ON r.id = s.run_id "
+                                         "WHERE s.name IN ('rejected', 'gave_up', 'refused') ORDER BY s.run_id, s.seq")):
+                print("  sent back:", *row)
+            print("\nanswers:")
+            for thread, answer in conn.execute(text("SELECT r.thread_key, s.output->'answer' FROM steps s JOIN runs r ON r.id = s.run_id "
+                                                    "WHERE s.name = 'think' AND r.agent = 'conversation' ORDER BY s.run_id, s.seq")):
+                print(" ", thread, {name: value for name, value in answer.items() if value and name != "claims"})
         with operator.engine.connect() as conn:
             costs = conn.scalars(select(model_calls.c.cost_usd).where(model_calls.c.run_id.like(f"{run}:%"))).all()
         print(f"{len(costs)} model calls, ${sum(costs):.4f}")

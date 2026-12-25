@@ -21,13 +21,18 @@ check sent on 23 December 2026, and which answers it accepted. A field that the 
 What Tiller means by each delivery status: `handled`, the agents finished the work it started. `deferred`, it is saved and they
 are still on it. `ignored`, it is saved, and no agent will act on it.
 
+## What the Market Week does (practice run of 25 December)
+
+- A phase ends when its last event is answered, and a `deferred` event does not come again. So Tiller finishes the work first and
+  answers within 48 seconds.
+- Events: `mail.received`, `owner.changed` (a new price, which the customer list then enforces) and `tick`.
+- Items of kind `webhook` bring news of an order: `accepted`, `building`, `live`. They want an answer within ten seconds.
+- A repeated key gets the first answer, also when that was a refusal. So a changed draft gets a new key.
+- An order moves a lead to `pilot_ordered` by itself. A written stage of that name is refused.
+
 ## Still unknown
 
-- **The market's own tools and event kinds.** No Week 3 market was assigned to the account on 23 December, so
-  `config/simhours.yaml` is empty. When a run opens, `python -m tiller world` prints the tools.
-- **The name of the token** for the world's door. The check sends none. Tiller takes `operator_token`, `app_token` or `token`,
-  else any field that ends in `token`.
-- **Fields of the goal** beyond its text and measure. Tiller reads a whole-number `target` if there is one. It knows no field for the
-  last day, so a run's goal lasts as long as the one in `registry/owner/` (27 days) from the market's first day.
-- **How to ask the owner's people.** `python -m tiller brief` lists what the brief leaves open. If the market has a tool or a
-  mailbox for such questions, it is still to be connected.
+- **How an approval is decided.** Two requests stayed `pending` while the market's clock stood still. Tiller waits ten seconds for a
+  yes, then answers the event, and places the order when the yes comes.
+- **How a hand-over is graded** when a lead asks for something the company does not offer. The written rules ask for one.
+- **The events of the 28-day market** that the practice did not show. Tiller keeps an unknown event and does nothing about it.

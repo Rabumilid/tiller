@@ -1,11 +1,14 @@
 """The conversation agent where buyers order by mail and the owner can be asked at once."""
 
+import re
+
 from pydantic import Field
 
 from ..executor.records import Move
 from ..policy.offer import terms_outside_the_offer
 from ..schemas import Id, OrderPilot
 from .conversation import Conversation, Reply
+from .outreach import Outreach
 from .program import Plan, Rejected
 
 
@@ -16,9 +19,19 @@ class MarketReply(Reply):
     product: Id | None = Field(description="The id of the product they write about, or null")
     order: bool = Field(description="They clearly place an order in this message")
     start_week: Id | None = Field(description="The start week they named for the order, such as week-2, or null")
-    missing_capability: str | None = Field(max_length=300, description="What they need and we do not offer, in a few words, or null")
+    missing_capability: str | None = Field(max_length=300, description="A thing they ask for in this message and we do not offer, in "
+                                           "a few words. Null when they did not ask for one")
     discount_percent: int = Field(ge=0, le=100, description="The discount they ask for in percent. 0 when they ask for none")
     ask_the_owner: str | None = Field(description="One question for the owner, when you cannot go on without the answer. Null otherwise")
+
+
+class MarketOutreach(Outreach):
+    """The first message in the seller's own words. We know a lead's name and size, and a model would make up the rest."""
+
+    def by_code(self, run):
+        plan = super().by_code(run)
+        return plan if plan is not None else Plan([
+            self.from_template(self.prospect(run), "first-message", campaign="first-contact", step="1")])
 
 
 class MarketConversation(Conversation):
@@ -49,16 +62,28 @@ class MarketConversation(Conversation):
                 return Plan(records=[Move(who.id, "with_owner", f"The owner approved {answer.discount_percent}% for them in writing "
                                                                  f"({decision}). They need that quote.")])
             raise Rejected(f"the owner has not approved a discount of {answer.discount_percent}%. Say kindly that the price in the "
-                           "catalogue stands, and go on with the rest of their message.",
-                           otherwise=self._finish(run, who, product, answer, stamps))
+                           "catalogue stands, do not repeat the percentage, and go on with the rest of their message.",
+                           otherwise=self.in_approved_words(run, answer, stamps))
         return self._finish(run, who, product, answer, stamps)
 
     def _finish(self, run, who, product, answer, stamps) -> Plan:
         if answer.missing_capability:
             if not answer.text.strip():
                 raise Rejected("the text is empty. Tell them truthfully that we do not offer what they need.")
-            return self._hand_over(run, who, answer, stamps,
-                                   f"They need {answer.missing_capability}, which we do not offer. We told them so.")
+            if not _shares_a_word(answer.missing_capability, run.event["payload"].get("text", "")):
+                raise Rejected(f"missing_capability says that they ask for {answer.missing_capability}, and their message does not name "
+                               "that. Leave it null, unless they ask for it in other words.",
+                               otherwise=self._told_no(run, who, answer, stamps))
+            return self._told_no(run, who, answer, stamps)
+        extra = self._asked_for(who, product, answer, stamps)
+        if extra.actions and "?" not in run.event["payload"].get("text", ""):
+            answer = answer.model_copy(update={"text": ""})  # the confirmations say it all
+        if answer.declined and not extra.actions:
+            return Plan(records=[*self._notes(who, run, answer), Move(who.id, "declined", "They said no to the offer.")])
+        return self._reply_and(run, who, answer, stamps, extra)
+
+    def _asked_for(self, who, product, answer, stamps) -> Plan:
+        """The call and the order, without a word of the model in them."""
         extra = Plan()
         if answer.book_slot and who.state != "call_booked":
             extra.actions.append(self._call(who, answer.book_slot, stamps))
@@ -68,9 +93,25 @@ class MarketConversation(Conversation):
                 price_usd=product.pilot.price_usd, start_week=answer.start_week or "week-1",
                 brief=f"Pilot of {product.id} for {who.company_name}, as {who.first_name} ordered by mail. {product.pilot.terms}",
                 stamps=dict(stamps)))
-        if answer.declined and not extra.actions:
-            return Plan(records=[*self._notes(who, run, answer), Move(who.id, "declined", "They said no to the offer.")])
-        return self._reply_and(run, who, answer, stamps, extra)
+        return extra
+
+    def in_approved_words(self, run, answer, stamps):
+        """No draft passed, so they get the seller's own words, and whatever they asked for that needs none."""
+        who = self.prospect(run)
+        if run.event["kind"] == "promise_due" or who.state == "opted_out" or answer.stop_contact:
+            return None
+        plan = Plan() if answer.missing_capability else self._asked_for(who, self.product(self._product_of(who, answer)), answer, stamps)
+        if plan.actions:
+            return plan
+        template, reason = (("price-stands", f"They asked for {answer.discount_percent}% off, which nobody approved. We told them so.")
+                            if answer.discount_percent and not answer.missing_capability else
+                            ("owner-will-answer", f"They need {answer.missing_capability}, which we do not offer." if answer.missing_capability
+                             else "Tiller could not answer this message with approved claims alone."))
+        return Plan([self.from_template(who, template, campaign="thread", step=f"reply-{run.event['id']}", in_reply_to=run.event["id"])],
+                    [Move(who.id, "with_owner", reason)])
+
+    def _told_no(self, run, who, answer, stamps) -> Plan:
+        return self._hand_over(run, who, answer, stamps, f"They need {answer.missing_capability}, which we do not offer. We told them so.")
 
     def _hand_over(self, run, who, answer, stamps, reason: str) -> Plan:
         """The owner takes over, and they still get the honest answer that is ready."""
@@ -97,6 +138,11 @@ class MarketConversation(Conversation):
     def _product_of(self, who, answer) -> str:
         chosen = getattr(answer, "product", None)
         return chosen if any(product.id == chosen for product in self.catalogue()) else who.product
+
+
+def _shares_a_word(ours: str, theirs: str) -> bool:
+    words = [set(re.findall(r"[a-z0-9]{3,}", text.lower())) - {"and", "the", "for", "our", "any", "not", "with", "you"} for text in (ours, theirs)]
+    return bool(words[0] & words[1])
 
 
 def _in_words(week: str) -> str:

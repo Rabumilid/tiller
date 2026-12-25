@@ -34,6 +34,8 @@ TOOLS = {"view", "ask_person", "policy_read", "world_channel_list", "world_chann
 PATIENCE = 18.0  # seconds for one call with all its repeats
 ONE_TRY = 8.0
 PAUSES = (0.5, 1.5, 3.0)
+JOBS = {"cto", "ceo", "cfo", "coo", "ciso", "ops", "sec", "eng", "dev", "lead", "founder", "owner", "buyer", "manager", "head", "sales",
+        "legal", "finance", "security", "colleague", "contractor", "person"}
 QUESTIONS = (
     "What must we know that the written pages leave out, before we write to a lead or take an order?",
     "Are there leads, dates, start weeks, prices or terms that need special care in these weeks?",
@@ -132,7 +134,8 @@ class MarketWeek:
         if known and not known.ours:
             return known
         listed = self.leads.get(lead)
-        name = re.sub(r"[_.-]+", " ", id).strip().title() or id
+        words = [word for word in re.split(r"[_.-]+", id) if word.isalpha() and len(word) > 2 and word.lower() not in JOBS]
+        name = " ".join(words).title() or "there"  # so that a letter starts "Hello there", and never "Hello P2"
         return Person(id, name, "", listed.company if listed else lead, f"{id}@{lead}.example".lower(), False)
 
     def lead_of(self, person: Person) -> str | None:
