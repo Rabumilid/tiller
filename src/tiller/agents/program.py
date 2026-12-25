@@ -214,7 +214,9 @@ class AgentProgram:
             if product is None:
                 raise LookupError(f"product {id} is not live")
             owner = live(conn, "owner", product.owner)
-        subject, body = fill(product.template(template), product=product, owner_name=owner.name, first_name=who.first_name,
+        words = product.template(template)
+        fields.setdefault("claims", list(words.claims))
+        subject, body = fill(words, product=product, owner_name=owner.name, first_name=who.first_name,
                              company=who.company_name, values=values or {})
         # Stamped with the versions this text was filled from. If one changes before the send, the draft is voided.
         stamps = dict(stamps or {}) | {f"product/{product.id}": product.version, f"owner/{owner.id}": owner.version}

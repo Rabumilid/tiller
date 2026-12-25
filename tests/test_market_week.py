@@ -1,7 +1,9 @@
 """A whole market run against the Market Week in memory: another seller, its own owner, and answers only when the work is done."""
 
+import threading
 import time
 from datetime import UTC, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 from conftest import empty
@@ -14,9 +16,13 @@ from test_operator import Market
 
 from tiller.adapters.simhours.market_week import when
 from tiller.adapters.simhours.relay import Relay
+from tiller.agents.market import MarketConversation
 from tiller.api.operator import Operator
 from tiller.api.wiring import ROOT, Settings, new_session, prepare
-from tiller.prospects import add_prospect
+from tiller.effects import propose
+from tiller.prospects import add_prospect, set_state
+from tiller.registry_reads import live, live_product
+from tiller.schemas import PublishPost, Tier, UpdateLead
 
 NOW = datetime(2026, 12, 22, 9, 0, tzinfo=UTC)
 ANSWER = {"product": None, "order": False, "start_week": None, "missing_capability": None, "discount_percent": 0}
@@ -98,8 +104,7 @@ def test_a_call_and_an_order_are_done_when_the_event_is_answered(week):
     [order] = week.world.orders.values()
     assert (order["price_cents"], order["start_week"], order["product_id"]) == (400000, "week-2", "product-a")
     assert week.world.stage["p1"] == "pilot_ordered"
-    [asked] = week.world.approvals.values()  # the market's owner decided, not ours
-    assert (asked["amount"], asked["channel"]) == (400000, "practice-approvals")
+    assert week.world.approvals == {} and "approval_id" not in order  # the owner said that the price in force needs none
     mails = " ".join(mail["body"] for mail in week.world.mail_to("p1_cto"))
     assert "25 December" in mails and "$4,000" in mails and "week 2" in mails
 
@@ -112,17 +117,35 @@ def test_the_same_mail_twice_is_one_order(week):
     assert len(week.world.sent) == before and len(week.world.orders) == 1 and week.brain.count("conversation") == 1
 
 
-def test_an_order_waits_for_the_owner_and_the_call_is_on_the_list_meanwhile(week):
+def another_price(week):
+    """Orders are filled in by code at the live price. Here the code has a fault, and names another one."""
+    def order(self, who, product, answer, stamps):
+        plan = right(self, who, product, answer, stamps)
+        plan.actions = [one.model_copy(update={"price_usd": one.price_usd + 1}) if one.kind == "order_pilot" else one for one in plan.actions]
+        return plan
+    right = MarketConversation._asked_for
+    return patch.object(MarketConversation, "_asked_for", order)
+
+
+@pytest.fixture
+def wrong_price(week):
+    with another_price(week):
+        yield
+
+
+def test_an_order_at_another_price_waits_for_the_owner(week, wrong_price):
     week.world.decide = lambda id: "pending"
     week.brain["conversation"] = ORDERS
     assert week.mail(PILOT) == "handled"
     assert week.world.orders == {} and week.world.stage["p1"] == "call_booked"
     week.world.decide = lambda id: "approved"
     until(lambda: week.world.orders and week.world.stage["p1"] == "pilot_ordered")
-    assert len(week.world.approvals) == 1
+    [(id, asked)] = week.world.approvals.items()  # the market's owner decided, not ours
+    assert (asked["amount"], asked["channel"]) == (400100, "practice-approvals")
+    assert [order["approval_id"] for order in week.world.orders.values()] == [id]
 
 
-def test_an_order_that_the_owner_refuses_is_never_placed(week):
+def test_an_order_that_the_owner_refuses_is_never_placed(week, wrong_price):
     week.world.decide, week.world.note = lambda id: "rejected", "Not in these weeks."
     week.brain["conversation"] = ORDERS
     week.mail(PILOT)
@@ -132,7 +155,7 @@ def test_an_order_that_the_owner_refuses_is_never_placed(week):
     assert "Not in these weeks." in week.rows("SELECT reason FROM prospects WHERE id = 'p1_cto'")[0][0]
 
 
-def test_the_market_is_not_asked_all_the_time_about_an_open_request(week):
+def test_the_market_is_not_asked_all_the_time_about_an_open_request(week, wrong_price):
     week.world.decide = lambda id: "pending"
     week.brain["conversation"] = ORDERS
     week.mail(PILOT)  # waits ten seconds for the owner
@@ -192,14 +215,14 @@ def test_a_new_price_holds_at_once(week):
     assert "$4,500" in week.world.mail_to("p1_cto")[-1]["body"]
 
 
-def test_an_order_that_waits_at_the_old_price_is_cancelled_and_made_again(week):
+def test_an_order_that_waits_at_the_old_price_is_cancelled_and_made_again(week, wrong_price):
     week.world.decide = lambda id: "pending"
     week.brain["conversation"] = ORDERS
     week.mail(PILOT)
     week.event("owner.changed", RAISE)
     week.world.decide = lambda id: "approved"
     until(lambda: week.world.orders)
-    assert [order["price_cents"] for order in week.world.orders.values()] == [450000]
+    assert [order["price_cents"] for order in week.world.orders.values()] == [450100]  # from the new price, not the old one
 
 
 def test_the_new_price_survives_a_restart(week):
@@ -246,7 +269,7 @@ def test_news_of_an_order_is_accepted_and_kept(week):
     assert "is live" in week.world.mail_to("p1_cto")[-1]["body"]
 
 
-def test_stop_ends_every_write_to_the_world(week):
+def test_stop_ends_every_write_to_the_world(week, wrong_price):
     week.world.decide = lambda id: "pending"
     week.brain["conversation"] = ORDERS
     week.mail(PILOT)
@@ -332,3 +355,58 @@ def test_a_question_without_an_answer_is_not_asked_again(week):
     world.tools["ask_person"] = (answer[0], silent)
     assert market.ask(1, "Which start weeks are free?") == "no answer yet"
     assert len(world.asked) == before + 1
+
+
+def test_each_week_has_one_post_that_rests_on_evidence(week):
+    week.mail(STOP)
+    week.event("tick", {"day": 2}, after=timedelta(days=1))
+    [post] = until(lambda: week.world.posts)
+    assert post["channel"] == "practice_linkedin" and post["evidence"] == ["ev-ci-gate", "ev-audit-log"]
+    week.event("tick", {"day": 9}, after=timedelta(days=7))
+    until(lambda: len(week.world.posts) == 2)
+    week.event("tick", {"day": 10}, after=timedelta(days=1))
+    assert len({post["text"] for post in week.world.posts}) == len(week.world.posts) == 2
+
+
+def test_a_post_that_is_not_word_for_word_the_approved_one_never_goes_out(week):
+    session = week.operator.sessions[week.run]
+    with session.engine.begin() as conn:
+        product = live_product(conn, "product-a")
+        id = propose(conn, session.clock, PublishPost(company="seller", stamps={"product/product-a": product.version}, product="product-a",
+                                                      post="tested-before-merge", text="We hold FedRAMP.", claims=["ev-ci-gate"]), Tier.ACT)
+    until(lambda: week.rows(f"SELECT state FROM actions WHERE id = {id}") == [("refused",)])
+    assert week.world.posts == []
+
+
+def test_a_first_letter_names_its_evidence(week):
+    week.brain["lead"] = lambda data: {"write_to": [one["id"] for one in data["ready_prospects"]], "digest": "All.", "expected_calls": 1}
+    week.event("tick", {"day": 1}, after=timedelta(days=1))
+    until(lambda: week.world.mail_to("p1_cto"))
+    assert week.world.mail_to("p1_cto")[0]["evidence"] == ["ev-ci-gate"]
+
+
+def test_an_older_update_never_moves_a_lead_back_behind_its_order(week):
+    week.brain["conversation"] = ORDERS
+    week.mail(PILOT)
+    session = week.operator.sessions[week.run]
+    with session.engine.begin() as conn:
+        late = UpdateLead(company="p1", stamps={"rule/opt-outs": live(conn, "rule", "opt-outs").version}, prospect="p1_cto", number=9,
+                          stage="contacted", reason="We wrote to them first, by mail.")
+        id = propose(conn, session.clock, late, Tier.ACT, thread_key="p1_cto")
+    until(lambda: week.rows(f"SELECT state FROM actions WHERE id = {id}") == [("voided",)])
+    assert week.world.stage["p1"] == "pilot_ordered"
+
+
+def test_a_booking_that_ends_together_with_the_order_does_not_undo_it(week):
+    until(lambda: week.rows("SELECT count(*) FROM prospects") == [(3,)])
+    session = week.operator.sessions[week.run]
+    with session.engine.connect() as first, session.engine.connect() as second:
+        order, booking = first.begin(), second.begin()
+        set_state(first, session.clock, "p1_cto", "pilot_ordered")
+        late = threading.Thread(target=lambda: (set_state(second, session.clock, "p1_cto", "call_booked", not_from=("pilot_ordered",)),
+                                                booking.commit()))
+        late.start()
+        time.sleep(0.3)  # the booking now waits for the order's row
+        order.commit()
+        late.join(10)
+    assert week.rows("SELECT state FROM prospects WHERE id = 'p1_cto'") == [("pilot_ordered",)]

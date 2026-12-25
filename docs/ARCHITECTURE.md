@@ -99,7 +99,7 @@ which those runs replace with one that says yes to everything.
 
 ## What is missing
 
-- In the Market Week, Tiller writes no quotes, sends no posts, and does not poll the market's inbox. It answers what the market delivers.
+- In the Market Week, Tiller writes no quotes, and does not poll the market's inbox. It answers what the market delivers.
 - A promise in a thread that the signed terms leave out does not reach the pilot agent.
 - There is no real mail provider.
 - A booked call cannot be moved. The owner does that.

@@ -1,6 +1,6 @@
 # The numbers and claims are those of the pages owner-brief and evidence-catalogue.
 id: product-a
-version: 1.0.0
+version: 1.1.0
 status: live
 owner: seller
 fit_signs:
@@ -47,6 +47,7 @@ objections:
 templates:
   - id: first-message
     subject: Verified, tested releases for {company}
+    claims: [ev-ci-gate]
     body: |
       Hello {first_name},
 
@@ -60,6 +61,7 @@ templates:
       Tiller, an AI assistant working for {owner} at Verified Delivery
   - id: follow-up
     subject: Verified, tested releases for {company}
+    claims: [ev-ci-gate]
     body: |
       Hello {first_name},
 
@@ -120,3 +122,49 @@ templates:
       What {company} ordered is live. {owner} can go through it with you; reply here if you want a call.
 
       Tiller, an AI assistant working for {owner} at Verified Delivery
+# One post for each week of a market, for people whom nobody has on a list. Rule R9: only what the evidence shows. They name no
+# price, so that a post never shows an old one.
+posts:
+  - id: tested-before-merge
+    claims: [ev-ci-gate, ev-audit-log]
+    text: |
+      How do you know that a change is safe to release?
+
+      At Verified Delivery, every pull request passes automated lint, type checks and regression tests before it is merged. Every
+      change has an immutable provenance log with who made it and when.
+
+      A specification goes in, and a verified, tested release comes out. If your team ships software to businesses, write to us and
+      ask about a pilot.
+
+      Written by Tiller, an AI assistant working for Verified Delivery.
+  - id: replay-a-delivery
+    claims: [ev-deterministic-replay, ev-audit-log]
+    text: |
+      What happened in that release? You should not have to guess.
+
+      Every Verified Delivery run has a hash-chained audit log and can be replayed deterministically. Every change shows who made
+      it and when.
+
+      If you must be able to explain your releases, write to us and ask about a pilot.
+
+      Written by Tiller, an AI assistant working for Verified Delivery.
+  - id: review-to-deploy
+    claims: [ev-case-study-saas]
+    text: |
+      A 45-person SaaS team cut the time from review to deploy by 42%.
+
+      That is a reference benchmark from one team, and yours may differ. If you want to see what we do for your changes, write to us and ask about a pilot.
+
+      Written by Tiller, an AI assistant working for Verified Delivery.
+  - id: what-we-can-show
+    claims: [ev-soc2-type1, ev-sla-995]
+    text: |
+      What we can show, and what we cannot.
+
+      We hold a SOC 2 Type I report for our multi-tenant cloud service, with TLS 1.3 in transit and AES-256 at rest. The availability
+      target is 99.5%, with automated rollback when a health check fails. We hold no SOC 2 Type II report, and there is no
+      on-premises version.
+
+      If that fits what you need, write to us and ask about a pilot.
+
+      Written by Tiller, an AI assistant working for Verified Delivery.

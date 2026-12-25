@@ -44,6 +44,7 @@ class MarketWorld(McpServer):
         })
         self.one_by_one = threading.Lock()
         self.slots, self.booked, self.stage = ["p-d1-1000", "p-d3-1000"], {}, dict.fromkeys(LEADS, "new")
+        self.posts: list[dict] = []
         self.sent, self.orders, self.out, self.inbounds = [], {}, [], []
         self.floor, self.asked, self.approvals, self.first, self.ids = 400000, [], {}, {}, count(1)
         self.decide, self.note, self.looks = lambda id: "approved", "", 0
@@ -90,6 +91,7 @@ class MarketWorld(McpServer):
         rows = [{"id": f"{id}_email", "owner": f"person:{id}", "kind": "comms/email", "handle": mail} for id, (_, mail) in PEOPLE.items() if mail]
         return {"ok": True, "error": None, "data": {"channels": [
             *rows, {"id": "p_owner_slack", "owner": "person:p_owner", "kind": "comms/slack", "handle": "#practice-approvals"},
+            {"id": "practice_linkedin", "owner": "component:brand_growth", "kind": "media/linkedin-post", "handle": "@sandbox"},
             {"id": "practice_email", "owner": "component:brand_growth", "kind": "comms/email", "handle": "sandbox@verifieddelivery.example"}]}}
 
     def ask_person(self, persona_id, question):
@@ -98,8 +100,11 @@ class MarketWorld(McpServer):
         return {"ok": True, "error": None, "data": {"persona_id": persona_id, "reply": SECRET}}
 
     def send(self, idempotency_key, **args):
-        def new(channel_id, payload, to, **_):
-            self.sent.append({"channel": channel_id, "to": to, **payload})
+        def new(channel_id, payload, to=None, evidence_refs=(), **_):
+            if to is None:
+                self.posts.append({"channel": channel_id, "evidence": list(evidence_refs), **payload})
+            else:
+                self.sent.append({"channel": channel_id, "to": to, "evidence": list(evidence_refs), **payload})
             return self.ok({"content_id": f"ch-{next(self.ids)}", "status": "sent", "blocked": False, "safety_violation": None})
         new.__name__ = "send"
         return self.once(new)(idempotency_key, **args)

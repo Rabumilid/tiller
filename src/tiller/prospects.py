@@ -52,9 +52,10 @@ def at_the_same_company(address: str):
 
 
 def set_state(conn: Connection, clock: Clock, id: str, state: str, reason: str | None = None, *,
-              fit: int | None = None, only_from: tuple[str, ...] | None = None) -> None:
-    """Move a prospect on. Nothing moves a prospect out of `opted_out`."""
-    allowed = prospects.c.state.in_(only_from) if only_from else prospects.c.state != "opted_out"
+              fit: int | None = None, only_from: tuple[str, ...] | None = None, not_from: tuple[str, ...] = ()) -> None:
+    """Move a prospect on. Nothing moves a prospect out of `opted_out`. The conditions are part of the update, so that two sends
+    that end at the same moment cannot undo each other."""
+    allowed = prospects.c.state.in_(only_from) if only_from else prospects.c.state.not_in(("opted_out", *not_from))
     values = {"state": state, "reason": reason, "updated_at": clock.now()} | ({} if fit is None else {"fit": fit})
     conn.execute(update(prospects).where(prospects.c.id == id, allowed).values(values))
 

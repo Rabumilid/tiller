@@ -42,6 +42,8 @@ def _tools(conn: Connection, action: Action) -> Iterator[tuple[str, str]]:
             usual = product and product.pilot and action.price_usd == product.pilot.price_usd
             yield "order_pilot", f"pilot {action.contract_id} at {usd(action.price_usd)}" + (
                 "" if usual else ", which is not the live pilot price")
+            if not usual:
+                yield "order_at_another_price", f"{usd(action.price_usd)} is not the live pilot price"
         case SendMessage():
             yield from _message_tools(conn, action, who)
 

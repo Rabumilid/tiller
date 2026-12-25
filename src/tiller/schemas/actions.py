@@ -156,8 +156,23 @@ class TellOwner(_Action):
         return f"tell-owner:{self.about}"
 
 
-BY_CODE = ("update_lead", "record_opt_out", "record_contact", "apply_policy", "tell_owner")
+class PublishPost(_Action):
+    """One of the product's approved posts, word for word."""
 
-Action = Annotated[SendMessage | BookCall | OrderPilot | UpdateLead | RecordOptOut | RecordContact | ApplyPolicy | TellOwner,
+    kind: Literal["publish_post"] = "publish_post"
+    product: Id
+    post: Id
+    text: Text
+    claims: list[Id] = Field(min_length=1)
+
+    @property
+    def intent_key(self) -> str:
+        return f"post:{self.product}:{self.post}"
+
+
+BY_CODE = ("update_lead", "record_opt_out", "record_contact", "apply_policy", "tell_owner", "publish_post")
+
+Action = Annotated[SendMessage | BookCall | OrderPilot | UpdateLead | RecordOptOut | RecordContact | ApplyPolicy | TellOwner
+                   | PublishPost,
                    Field(discriminator="kind")]
 parse_action = TypeAdapter(Action).validate_python

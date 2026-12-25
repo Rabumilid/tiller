@@ -12,7 +12,7 @@ from sqlalchemy.dialects.postgresql import insert
 from ..clock import Clock
 from ..db.tables import claim_checks
 from ..models import Answer, Models
-from ..schemas import Product, SendMessage, Strict, Text
+from ..schemas import Product, PublishPost, SendMessage, Strict, Text
 from .offer import usd
 
 
@@ -47,7 +47,7 @@ and times, the day on which we will write again, or a sentence that refuses a te
 Last, say whether the message apologizes for something, or corrects something we said earlier. Admitting a limit is neither."""
 
 
-def unknown_claims(message: SendMessage, product: Product) -> list[str]:
+def unknown_claims(message: SendMessage | PublishPost, product: Product) -> list[str]:
     known = {claim.id for claim in product.claims}
     return [f"there is no claim named {id}" for id in message.claims if id not in known]
 

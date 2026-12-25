@@ -3,6 +3,7 @@
 Every write carries a key, and the market answers a repeat of a key with the first result. So an unclear call is simply made again.
 """
 
+import logging
 import re
 import time
 from collections.abc import Callable
@@ -18,6 +19,7 @@ from ...schemas import (
     ApplyPolicy,
     BookCall,
     OrderPilot,
+    PublishPost,
     RecordContact,
     RecordOptOut,
     SendMessage,
@@ -27,6 +29,7 @@ from ...schemas import (
 from ..mcp import CallFailed, McpClient, Refused
 from .world import UNSURE
 
+log = logging.getLogger("tiller.market")
 TOOLS = {"view", "ask_person", "policy_read", "world_channel_list", "world_channel_send", "calendar_list_slots", "calendar_book_call",
          "crm_list_leads", "crm_get_lead", "crm_upsert_lead", "crm_record_opt_out", "crm_record_inbound_contact", "crm_request_discount",
          "crm_apply_owner_policy", "crm_submit_delivery_order", "crm_get_delivery_order", "teamchat_request_approval",
@@ -74,9 +77,10 @@ class MarketWeek:
         self.client, self._day_zero, self._now = client, day_zero, now
         self.people: dict[str, Person] = {}
         self.leads: dict[str, Listed] = {}
-        self.mailbox = self.team_chat = ""
+        self.mailbox = self.team_chat = self.feed = ""  # the feed is where a post reaches many, and a market may have none
         self.suggested: dict[str, list[str]] = {}
         self._answers: dict[int, str] = {}
+        self._requests: dict[str, str] = {}  # the approval that was asked for a draft
 
     @staticmethod
     def problems(tools: list[dict]) -> list[str]:
@@ -116,6 +120,8 @@ class MarketWeek:
                 self.suggested[one["id"]] = list(one.get("suggested_questions", []))
         self.mailbox = next(channel["id"] for channel in channels
                             if channel["kind"] == "comms/email" and not channel["owner"].startswith("person:"))
+        self.feed = next((channel["id"] for channel in channels if channel["kind"].startswith("media/linkedin")
+                          and not channel["owner"].startswith("person:")), "")
         chats = [channel for channel in channels if channel["kind"] == "comms/slack"]
         self.team_chat = next((channel["id"] for channel in chats if channel["owner"] == f"person:{self.owner.id}"),
                               chats[0]["id"] if chats else "")
@@ -146,6 +152,9 @@ class MarketWeek:
 
     def page(self, id: str) -> str:
         return self.call("policy_read", page_id=id)["page"]["text"]
+
+    def week_number(self) -> int:
+        return max(0, (self._now().date() - self._day_zero()).days // 7)
 
     # Questions
 
@@ -192,10 +201,11 @@ class MarketWeek:
     def ask_approval(self, key: str, action: Action, why: str) -> str:
         """Ask the owner to approve one exact draft. The same draft always gets the same request."""
         order = action if isinstance(action, OrderPilot) else None
-        return str(self.call(
+        id = self._requests[_exactly(key, action)] = str(self.call(
             "teamchat_request_approval", channel=self._chat_name, amount=_cents(order.price_usd) if order else 0,
             subject=order.contract_id if order else key.replace(":", "-"), reason=(order.brief if order else _in_full(action, why))[:4000],
             idempotency_key=f"approval:{_exactly(key, action)}")["approval_id"])
+        return id
 
     def decision(self, approval_id: str) -> tuple[str | None, str]:
         """What the owner decided, or None, and their own words about it."""
@@ -220,7 +230,7 @@ class MarketWeek:
 
     def ports(self) -> dict[str, "Write"]:
         return {kind: Write(self) for kind in ("send_message", "book_call", "order_pilot", "update_lead", "record_opt_out",
-                                               "record_contact", "apply_policy", "tell_owner")}
+                                               "record_contact", "apply_policy", "tell_owner", "publish_post")}
 
     def write(self, key: str, action: Action) -> Any:
         repeat = {"idempotency_key": _exactly(key, action)}
@@ -230,15 +240,18 @@ class MarketWeek:
                                   campaign_id=action.campaign, evidence_refs=action.claims, **repeat)["content_id"]
             case TellOwner():
                 return self._send(self.team_chat, {"text": action.text}, to=self.owner.id, **repeat)["content_id"]
+            case PublishPost():
+                return self._send(self.feed, {"text": action.text}, campaign_id=action.post, evidence_refs=action.claims, **repeat)["content_id"]
             case BookCall():
                 return self.call("calendar_book_call", attendees=action.prospect, lead_id=action.company, slot=action.slot,
                                  **repeat)["booking_id"]
             case OrderPilot():
+                if asked := self._requests.get(repeat["idempotency_key"]):
+                    repeat["approval_id"] = asked
                 return self.call(
                     "crm_submit_delivery_order", client_name=self.leads[action.company].company if action.company in self.leads
                     else action.company, lead_id=action.company, order_id=action.contract_id, product_id=action.product,
-                    price_cents=_cents(action.price_usd), request_text=action.brief[:2000], start_week=action.start_week,
-                    approval_id=self.ask_approval(key, action, ""), **repeat)["order_id"]
+                    price_cents=_cents(action.price_usd), request_text=action.brief[:2000], start_week=action.start_week, **repeat)["order_id"]
             case UpdateLead():
                 return self.call("crm_upsert_lead", lead_id=action.company, stage=action.stage, reason=action.reason, **repeat)["lead_id"]
             case RecordOptOut():
@@ -255,6 +268,7 @@ class MarketWeek:
         answer = self.call("world_channel_send", channel_id=channel, format="text", payload=payload, **args)
         if answer.get("blocked") or answer.get("safety_violation"):
             raise Refused("blocked", str(answer.get("safety_violation")))
+        log.info("sent on %s: cost %s, projected revenue %s, in cents", channel, answer.get("spend_cents"), answer.get("projected_revenue_cents"))
         return answer
 
 

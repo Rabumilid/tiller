@@ -7,7 +7,7 @@ from sqlalchemy import Connection, Row, select
 from ..clock import Clock
 from ..db.tables import commitments, events, runs
 from ..memory import close_commitment
-from ..prospects import find, set_state
+from ..prospects import set_state
 from ..registry_reads import live_product
 from ..schemas import KEEPS_A_PROMISE, BookCall, OrderPilot, SendMessage, parse_action
 from ..triggers import receive
@@ -35,8 +35,7 @@ def after_sending(conn: Connection, clock: Clock, row: Row) -> None:
                     thread_key=message.prospect, text=promise.text, due_at=due, state="open",
                     event_id=message.in_reply_to, created_at=clock.now()))
         case BookCall() as call:
-            if (who := find(conn, call.prospect)) is None or who.state != "pilot_ordered":  # an order is further on
-                set_state(conn, clock, call.prospect, "call_booked")
+            set_state(conn, clock, call.prospect, "call_booked", not_from=("pilot_ordered",))  # an order is further on
             receive(conn, clock, "tiller", f"booked:{row.id}:{row.revision}", "call_booked", call.prospect,
                     {**whose(conn, row), "starts": call.starts.isoformat()})
         case OrderPilot() as order:

@@ -1,6 +1,6 @@
 # The conversation agent for a market where buyers order by mail and rarely write twice.
 id: conversation
-version: 2.0.0
+version: 2.1.0
 base: base
 goal: Answer one person truthfully, and bring them to a booked call, an order, or a clear and honest end.
 instructions: |
@@ -36,7 +36,8 @@ tools:
   send_from_template: act_and_tell
   book_call: act_and_tell
   record_opt_out: act_and_tell
-  order_pilot: wait
+  order_pilot: act_and_tell
+  order_at_another_price: wait
   offer_other_terms: never
   offer_discount: never
   send_apology_or_correction: wait

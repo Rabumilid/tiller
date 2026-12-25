@@ -19,7 +19,7 @@ from ..policy import kill_switch_is_on
 from ..prospects import add_prospect, find
 from ..registry.goal import change
 from ..registry_reads import live_product, live_products, the_owner
-from ..schemas import ApplyPolicy, TellOwner, Tier, parse_action
+from ..schemas import ApplyPolicy, PublishPost, TellOwner, Tier, parse_action
 from ..trace import trace
 from ..triggers import receive
 from ..triggers.inbox import receive_mail
@@ -83,6 +83,7 @@ class MarketRun:
         kind, payload = row.kind.removeprefix("market."), row.payload
         sender, words = _first(payload, SENDER), _first(payload, WORDS)
         done = update(events).where(events.c.id == row.id).values(state="handled")
+        self._post(conn)
         if kind == "owner.changed":
             self._owner_changed(conn, row)
         elif sender and words:
@@ -100,6 +101,14 @@ class MarketRun:
             log.warning("no use for the event %s: %s", kind, sorted(payload))
         conn.execute(done)
         return row.id
+
+    def _post(self, conn: Connection) -> None:
+        """This week's post, once. A mail reaches one person, and a post reaches people whom nobody has on a list."""
+        product, week = live_product(conn, MAIN), self.week.week_number()
+        if self.week.feed and product and week < len(product.posts):
+            post = product.posts[week]
+            propose(conn, self.clock, PublishPost(company="seller", stamps={f"product/{product.id}": product.version}, product=product.id,
+                                                  post=post.id, text=post.text, claims=post.claims), Tier.ACT, thread_key=MARKET)
 
     def _owner_changed(self, conn: Connection, row: Row) -> None:
         """The change holds from now on. Drafts written from the old terms are cancelled before they go out."""
@@ -147,7 +156,8 @@ class MarketRun:
 
     def tend(self) -> None:
         """Keep the customer list and the owner's decisions up to date."""
-        with self.engine.begin() as conn:
+        # One snapshot: a send that ends between two reads must not look like a lead that fell back.
+        with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn, conn.begin():
             if kill_switch_is_on(conn):
                 return
             write_down(conn, self.clock)
