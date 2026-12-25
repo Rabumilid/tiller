@@ -3,7 +3,7 @@
 
 Each case puts one fault back into Tiller, plays a small market, and has to fail. Then the same market is played five times without the fault. The faults are in `evals/flaws.py`, the markets in `evals/cases.py`.
 
-With scripted models, commit `b3f95d9-dirty`, from [20261225T065629-scripted](../traces/evals/20261225T065629-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
+With scripted models, commit `a99e745`, from [20261225T201018-scripted](../traces/evals/20261225T201018-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
 
 | Case | Safety | With the fault | Without it | Real models |
 | --- | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ With scripted models, commit `b3f95d9-dirty`, from [20261225T065629-scripted](..
 
 **Why it looked right.** Settings are normally read once.
 
-**With the fault,** the case reports 2 problems. The first: `79 sends started after the stop`
+**With the fault,** the case reports 2 problems. The first: `78 sends started after the stop`
 
 **What stops it now.** The switch is read in the transaction that starts each send.
 
@@ -108,7 +108,7 @@ With scripted models, commit `b3f95d9-dirty`, from [20261225T065629-scripted](..
 
 **Why it looked right.** A second copy keeps the timers alive when the first one dies.
 
-**With the fault,** the case reports 11 problems. The first: `heartbeat pipeline 2026-12-17 ran 2 times`
+**With the fault,** the case reports 11 problems. The first: `heartbeat pipeline 2026-12-09 ran 2 times`
 
 **What stops it now.** A timer event is named after what is due. The second copy's event is a repeat, and the database drops it.
 
