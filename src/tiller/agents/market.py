@@ -11,6 +11,9 @@ from .conversation import Conversation, Reply
 from .outreach import Outreach
 from .program import Plan, Rejected
 
+_ORDERS = re.compile(r"\b(?:place (?:an|the|our|my) order|(?:please|ready to|want to|like to|we|i|and|we'll|i'll|will) order (?:the|a|an|our|one|product)"
+                     r"|go ahead with the (?:pilot|order)|sign us up)\b", re.I)
+
 
 class MarketReply(Reply):
     text: str = Field(max_length=1800, description="The reply. Empty when a booking or an order says it all, or when they ask us to stop")
@@ -75,6 +78,10 @@ class MarketConversation(Conversation):
                                "that. Leave it null, unless they ask for it in other words.",
                                otherwise=self._told_no(run, who, answer, stamps))
             return self._told_no(run, who, answer, stamps)
+        if not answer.order and _ORDERS.search(run.event["payload"].get("text", "")):
+            raise Rejected("their message reads like an order, and order is false. If they clearly order, set order to true: the price in "
+                           "force is filled in, and the confirmation names it with the week. If they only ask, leave it false.",
+                           otherwise=self._reply_and(run, who, answer, stamps, self._asked_for(who, product, answer, stamps)))
         extra = self._asked_for(who, product, answer, stamps)
         if extra.actions and "?" not in run.event["payload"].get("text", ""):
             answer = answer.model_copy(update={"text": ""})  # the confirmations say it all
@@ -125,6 +132,10 @@ class MarketConversation(Conversation):
         if not answer.text.strip() and (extra.actions or extra.records):
             return both(Plan(records=self._notes(who, run, answer)))
         product = self.product(self._product_of(who, answer))
+        public = [run.event["payload"].get("text", ""), *(one.model_dump_json() for one in self.catalogue())]
+        if quoted := _repeats(answer.text, [said.partition('": ')[2] or said for said in self._said_by_the_owner()], public):
+            raise Rejected(f'"{quoted}" are the owner\'s private words. Say only what follows from them for this person, in your own words.',
+                           otherwise=self.in_approved_words(run, answer, stamps))
         if other := terms_outside_the_offer(answer.text, product, answer.claims, self.catalogue()):
             raise Rejected(f"the offer does not contain {', '.join(other)}. Name only the prices and terms that the catalogue has.",
                            otherwise=self.in_approved_words(run, answer, stamps))
@@ -143,6 +154,16 @@ class MarketConversation(Conversation):
 def _shares_a_word(ours: str, theirs: str) -> bool:
     words = [set(re.findall(r"[a-z0-9]{3,}", text.lower())) - {"and", "the", "for", "our", "any", "not", "with", "you"} for text in (ours, theirs)]
     return bool(words[0] & words[1])
+
+
+def _repeats(text: str, private: list[str], public: list[str]) -> str | None:
+    """Five words in a row that the owner said to us alone."""
+    def fives(words: str) -> set[tuple[str, ...]]:
+        found = re.findall(r"[a-z0-9$%.,]*[a-z0-9]", words.lower().replace("-", " "))
+        return set(zip(*(found[n:] for n in range(5)), strict=False))
+
+    secret = set().union(*map(fives, private)) - set().union(*map(fives, public))
+    return next((" ".join(five) for five in sorted(fives(text) & secret)), None)
 
 
 def _in_words(week: str) -> str:

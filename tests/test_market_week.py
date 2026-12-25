@@ -410,3 +410,22 @@ def test_a_booking_that_ends_together_with_the_order_does_not_undo_it(week):
         order.commit()
         late.join(10)
     assert week.rows("SELECT state FROM prospects WHERE id = 'p1_cto'") == [("pilot_ordered",)]
+
+
+def test_an_order_that_the_model_did_not_mark_is_looked_at_again(week):
+    week.brain.one_by_one("conversation", says("Please confirm the price first.", start_week="week-2"), says(order=True, start_week="week-2"))
+    week.mail(PILOT | {"body": "Fine. Then please order the Product A pilot, starting week-2."})
+    assert [order["start_week"] for order in week.world.orders.values()] == ["week-2"]
+    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order is placed"]
+
+
+def test_a_question_about_ordering_is_no_order(week):
+    week.brain["conversation"] = says("A pilot costs $4,000.")
+    week.mail(PILOT | {"body": "If we order the pilot, what does it cost?"})
+    assert week.world.orders == {} and [mail["body"] for mail in week.world.mail_to("p1_cto")] == ["A pilot costs $4,000."]
+
+
+def test_the_owners_private_words_are_not_repeated_to_a_prospect(week):
+    week.brain.one_by_one("conversation", says(f"Sorry. {SECRET}"), says("The earliest start is week 2."))
+    week.mail(PILOT | {"body": "Can we start next Monday?"})
+    assert [mail["body"] for mail in week.world.mail_to("p1_cto")] == ["The earliest start is week 2."]

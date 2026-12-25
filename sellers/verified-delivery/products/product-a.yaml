@@ -103,7 +103,8 @@ templates:
     body: |
       Hello {first_name},
 
-      Your order for {company} is placed at {pilot_price}, to start in {start_week}. We will write to you when it is live.
+      Your order for {company} is placed at {pilot_price}, to start in {start_week}. If the price or the week is
+      not what you expected, reply here. We will write to you when it is live.
 
       Tiller, an AI assistant working for {owner} at Verified Delivery
   - id: pilot-passed
