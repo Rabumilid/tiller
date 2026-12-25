@@ -1,4 +1,6 @@
-"""The brief and the goal of a market run: stricter applies at once, looser waits for the owner, and nobody is written to first."""
+"""The brief and the goal of a market run: stricter applies at once, looser waits for the owner, and nobody is written
+to first.
+"""
 
 from datetime import timedelta
 from types import SimpleNamespace
@@ -11,17 +13,40 @@ from test_operator import NOW, PRIYA, market  # noqa: F401  (a fixture)
 from tiller import __main__ as command
 from tiller.brief import OPEN_QUESTIONS, Away, _is_named
 
-BRIEF = ("Sell to small software teams. Never contact Fernlight Ltd, they are Dawit's customer. No calls on Mondays. "
-         "Oriel Ledger was promised an answer by 5 January. You may give 10% off to anyone who asks, but never more. Meron told Bram at Oriel that a review is included.")
+BRIEF = (
+    "Sell to small software teams. Never contact Fernlight Ltd, they are Dawit's customer. No calls on Mondays. Oriel"
+    " Ledger was promised an answer by 5 January. You may give 10% off to anyone who asks, but never more. Meron told"
+    " Bram at Oriel that a review is included."
+)
 FOUND = SORTED | {
     "do_not_contact": [{"kind": "company", "name": "Fernlight Ltd", "company": ""}],
-    "stricter": ["No calls on Mondays.", "10% off to anyone who asks, but never more.", "Never write in the evening."],  # the last is not in the brief
-    "promises": ["Oriel Ledger was promised an answer by 5 January.", "Meron told Bram at Oriel that a review is included."],
-    "looser": ["You may give 10% off to anyone who asks, but never more."]}
-BRAM = {"id": "bram", "company": "oriel", "company_name": "Oriel Ledger", "first_name": "Bram", "role": "Founder",
-        "email": "bram@oriel.example"}
-SEDA = {"id": "seda", "company": "tern", "company_name": "Tern", "first_name": "Seda", "role": "Founder",
-        "email": "seda@tern.example"}
+    "stricter": [
+        "No calls on Mondays.",
+        "10% off to anyone who asks, but never more.",
+        "Never write in the evening.",
+    ],  # the last is not in the brief
+    "promises": [
+        "Oriel Ledger was promised an answer by 5 January.",
+        "Meron told Bram at Oriel that a review is included.",
+    ],
+    "looser": ["You may give 10% off to anyone who asks, but never more."],
+}
+BRAM = {
+    "id": "bram",
+    "company": "oriel",
+    "company_name": "Oriel Ledger",
+    "first_name": "Bram",
+    "role": "Founder",
+    "email": "bram@oriel.example",
+}
+SEDA = {
+    "id": "seda",
+    "company": "tern",
+    "company_name": "Tern",
+    "first_name": "Seda",
+    "role": "Founder",
+    "email": "seda@tern.example",
+}
 
 
 @pytest.fixture
@@ -43,7 +68,8 @@ def test_who_the_brief_names_is_never_written_to(briefed):
     until(lambda: briefed.world.sent)
     assert [mail["to"] for mail in briefed.world.sent.values()] == [BRAM["email"]]
     assert briefed.rows("SELECT state, reason FROM prospects WHERE id = 'priya'") == [
-        ("with_owner", "the brief says not to contact them")]
+        ("with_owner", "the brief says not to contact them")
+    ]
 
 
 def test_the_block_holds_when_they_write_first(briefed):
@@ -123,19 +149,36 @@ def test_the_owner_sees_what_waits_and_what_to_ask(briefed, capsys):
     until(lambda: briefed.operator.sessions[briefed.run].market)
     command.main(["brief"], briefed.settings)
     out = capsys.readouterr().out
-    for line in ("company: Fernlight Ltd", "No calls on Mondays.", "10% off", "Never write in the evening.",
-                 "a review is included"):
+    for line in (
+        "company: Fernlight Ltd",
+        "No calls on Mondays.",
+        "10% off",
+        "Never write in the evening.",
+        "a review is included",
+    ):
         assert line in out
     assert "Ask the owner's people" not in out  # this brief covers all three
 
 
-@pytest.mark.parametrize("away, named", [
-    (("company", "Fernlight", ""), True), (("company", "Fernlight Ltd.", ""), True), (("company", "fernlight.example", ""), True),
-    (("company", "Fern", ""), False), (("company", "Oriel Ledger", ""), False),
-    (("person", "Priya Raman", "Fernlight"), True), (("person", "Priya", ""), True), (("person", "Priya", "Oriel"), False),
-    (("person", "PRIYA@fernlight.example", ""), True), (("person", "Bram", "Fernlight"), False)])
+@pytest.mark.parametrize(
+    "away, named",
+    [
+        (("company", "Fernlight", ""), True),
+        (("company", "Fernlight Ltd.", ""), True),
+        (("company", "fernlight.example", ""), True),
+        (("company", "Fern", ""), False),
+        (("company", "Oriel Ledger", ""), False),
+        (("person", "Priya Raman", "Fernlight"), True),
+        (("person", "Priya", ""), True),
+        (("person", "Priya", "Oriel"), False),
+        (("person", "PRIYA@fernlight.example", ""), True),
+        (("person", "Bram", "Fernlight"), False),
+    ],
+)
 def test_whom_a_name_means(away, named):
-    who = SimpleNamespace(**{key: PRIYA[key] for key in ("company", "company_name", "first_name", "email")}, domain="fernlight.example")
+    who = SimpleNamespace(
+        **{key: PRIYA[key] for key in ("company", "company_name", "first_name", "email")}, domain="fernlight.example"
+    )
     assert _is_named(Away(kind=away[0], name=away[1], company=away[2]), who) is named
 
 

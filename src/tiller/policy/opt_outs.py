@@ -23,14 +23,19 @@ def _company(company: str) -> str:
     return _hash(company.strip().lower())
 
 
-def opt_out(conn: Connection, clock: Clock, *, person: str | None = None, company: str | None = None, source: str) -> None:
+def opt_out(
+    conn: Connection, clock: Clock, *, person: str | None = None, company: str | None = None, source: str
+) -> None:
     if not (person or company):
         raise ValueError("an opt-out names a person or a company")
     rows = [("person", _person(person))] if person else []
     rows += [("company", _company(company))] if company else []
     for kind, key in rows:
-        conn.execute(insert(suppressions).values(kind=kind, key_hash=key, source=source, created_at=clock.now())
-                     .on_conflict_do_nothing())
+        conn.execute(
+            insert(suppressions)
+            .values(kind=kind, key_hash=key, source=source, created_at=clock.now())
+            .on_conflict_do_nothing()
+        )
 
 
 def opted_out(conn: Connection, *, person: str | None, company: str) -> bool:

@@ -56,7 +56,11 @@ def test_price_changes_between_the_approval_and_the_send(engine, provider, clock
     say(engine, clock, waiting)
     new_price()
     make_worker(engine, provider.url, clock).dispatch_one()
-    assert (row().state, row().reason, provider.sent) == ("voided", "stale: product/delivery-harness 1.0.0 is not live", [])
+    assert (row().state, row().reason, provider.sent) == (
+        "voided",
+        "stale: product/delivery-harness 1.0.0 is not live",
+        [],
+    )
 
 
 def test_price_changes_while_a_dead_workers_send_is_open(engine, provider, db_url, new_price, row):

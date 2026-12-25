@@ -55,7 +55,14 @@ def test_the_trace_tells_the_story_without_the_message(engine, provider, clock):
     with engine.connect() as conn:
         lines = conn.execute(text("SELECT * FROM trace_steps ORDER BY id")).all()
     assert [line.what for line in lines] == [
-        "step", "action.approved", "step", "step", "run.done", "send.unclear", "action.sent"]
+        "step",
+        "action.approved",
+        "step",
+        "step",
+        "run.done",
+        "send.unclear",
+        "action.sent",
+    ]
     assert "written fresh" not in str(lines)
 
 

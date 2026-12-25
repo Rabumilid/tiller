@@ -30,13 +30,16 @@ def test_an_order_waits_for_the_owner(ordered):
     assert ordered.state() == "pilot_ordered"
 
 
-@pytest.mark.parametrize("status, template", [
-    (DeliveryStatus("live", "1.0.0", "gated", "green"), "pilot-passed"),
-    (DeliveryStatus("live", "1.0.0", "safe_pack", "red"), "pilot-fallback"),
-    (DeliveryStatus("live", "1.0.0", "best_generated", "green"), "pilot-fallback"),
-    (DeliveryStatus("live", "1.0.0"), "pilot-fallback"),  # the harness said nothing about its checks
-    (DeliveryStatus("building"), None),
-])
+@pytest.mark.parametrize(
+    "status, template",
+    [
+        (DeliveryStatus("live", "1.0.0", "gated", "green"), "pilot-passed"),
+        (DeliveryStatus("live", "1.0.0", "safe_pack", "red"), "pilot-fallback"),
+        (DeliveryStatus("live", "1.0.0", "best_generated", "green"), "pilot-fallback"),
+        (DeliveryStatus("live", "1.0.0"), "pilot-fallback"),  # the harness said nothing about its checks
+        (DeliveryStatus("building"), None),
+    ],
+)
 def test_only_a_green_gated_release_is_called_passed(ordered, status, template):
     approve(ordered)
     ordered.outside.factory.statuses["c-7"] = status

@@ -32,8 +32,11 @@ def versions_are_live(conn: Connection, row: Row, action: Action) -> Stop | None
     """The price, terms and rules the draft was written from are still the live ones."""
     for stamp, version in action.stamps.items():
         kind, id = stamp.split("/")
-        body = conn.scalar(select(versions.c.body).where(
-            versions.c.kind == kind, versions.c.id == id, versions.c.version == version, versions.c.live))
+        body = conn.scalar(
+            select(versions.c.body).where(
+                versions.c.kind == kind, versions.c.id == id, versions.c.version == version, versions.c.live
+            )
+        )
         if body is None or body.get("status", "live") != "live":
             return Stop("voided", f"stale: {stamp} {version} is not live")
 
@@ -42,9 +45,14 @@ def owner_approved(conn: Connection, row: Row, action: Action) -> Stop | None:
     """An approval covers one revision with one content. Nothing but the approvals table counts."""
     if row.tier in (Tier.ACT, Tier.ACT_AND_TELL):
         return None
-    approved = conn.scalar(select(approvals.c.id).where(
-        approvals.c.action_id == row.id, approvals.c.revision == row.revision,
-        approvals.c.content_hash == action.content_hash, approvals.c.decision == "approved"))
+    approved = conn.scalar(
+        select(approvals.c.id).where(
+            approvals.c.action_id == row.id,
+            approvals.c.revision == row.revision,
+            approvals.c.content_hash == action.content_hash,
+            approvals.c.decision == "approved",
+        )
+    )
     if approved is None:
         return Stop("voided", "no approval covers this draft")
 
@@ -67,14 +75,27 @@ def claims_have_evidence(conn: Connection, row: Row, action: Action) -> Stop | N
 
 def no_order_is_further(conn: Connection, row: Row, action: Action) -> Stop | None:
     """An order moves the lead by itself. An older update that goes out after it would move the lead back."""
-    if isinstance(action, UpdateLead) and conn.scalar(select(actions.c.id).where(
-            actions.c.kind == "order_pilot", actions.c.payload["company"].astext == action.company,
-            actions.c.state.in_(("approved", "sending", "sent"))).limit(1)):
+    if isinstance(action, UpdateLead) and conn.scalar(
+        select(actions.c.id)
+        .where(
+            actions.c.kind == "order_pilot",
+            actions.c.payload["company"].astext == action.company,
+            actions.c.state.in_(("approved", "sending", "sent")),
+        )
+        .limit(1)
+    ):
         return Stop("voided", "an order of this lead is further on")
 
 
 CHECKS: dict[str, Callable[[Connection, Row, Action], Stop | None]] = {
-    check.__name__: check for check in (
-        unchanged, not_opted_out, versions_are_live, claims_have_evidence, no_order_is_further, owner_approved)
+    check.__name__: check
+    for check in (
+        unchanged,
+        not_opted_out,
+        versions_are_live,
+        claims_have_evidence,
+        no_order_is_further,
+        owner_approved,
+    )
 }
 CHECK_NAMES = {*CHECKS, "kill_switch"}  # the kill switch stops everything, so it is not asked per action

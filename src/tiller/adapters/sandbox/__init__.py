@@ -20,7 +20,9 @@ class Mailbox:
         return Receipt(f"mail-{len(self.sent)}")
 
     def look_up(self, intent_key: str) -> Receipt | None:
-        return next((Receipt(f"mail-{number}") for number, (key, _) in enumerate(self.sent, 1) if key == intent_key), None)
+        return next(
+            (Receipt(f"mail-{number}") for number, (key, _) in enumerate(self.sent, 1) if key == intent_key), None
+        )
 
 
 class CalendarBook:

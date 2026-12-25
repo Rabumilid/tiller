@@ -1,7 +1,7 @@
 """Orders pilots from the Week 2 harness, over Factory contract v1, and reads how they ended.
 
-Every request is signed with Tiller's own key. The harness answers a repeated order id with the first order, so an order can
-always be looked up and safely repeated.
+Every request is signed with Tiller's own key. The harness answers a repeated order id with the first order, so an order
+can always be looked up and safely repeated.
 """
 
 import hashlib
@@ -28,16 +28,29 @@ class Signed(httpx.Auth):
 
     def auth_flow(self, request: httpx.Request):
         id, now = f"msg_{uuid.uuid4().hex}", datetime.now(UTC)  # real time: the harness checks it against its own clock
-        request.headers.update({"webhook-id": id, "webhook-timestamp": str(int(now.timestamp())),
-                                "webhook-signature": self.webhook.sign(id, now, request.content.decode())})
+        request.headers.update(
+            {
+                "webhook-id": id,
+                "webhook-timestamp": str(int(now.timestamp())),
+                "webhook-signature": self.webhook.sign(id, now, request.content.decode()),
+            }
+        )
         yield request
 
 
 class Harness:
     timeout = timedelta(seconds=20)
 
-    def __init__(self, url: str, secret: str, *, world: dict, clock: Clock, namespace: str,
-                 transport: httpx.BaseTransport | None = None):
+    def __init__(
+        self,
+        url: str,
+        secret: str,
+        *,
+        world: dict,
+        clock: Clock,
+        namespace: str,
+        transport: httpx.BaseTransport | None = None,
+    ):
         """`url` is the harness itself, without /mcp. `world` is what it builds the product against. `namespace` keeps
         contract c-1 of one market apart from c-1 of another, because the harness remembers every order id."""
         self.url, self.world, self.clock, self.namespace = url.rstrip("/"), world, clock, namespace
@@ -51,10 +64,19 @@ class Harness:
     def perform(self, intent_key: str, action: OrderPilot) -> Receipt:
         id = self.order_id(action.contract_id)
         try:
-            answer = self.mcp.call("submit_order", {
-                "order_id": id, "run_id": self.namespace, "kind": "new_product", "client_name": action.company,
-                "request_text": action.brief, "world": self.world, "virtual_now": self.clock.now().isoformat(),
-            }, self.timeout)
+            answer = self.mcp.call(
+                "submit_order",
+                {
+                    "order_id": id,
+                    "run_id": self.namespace,
+                    "kind": "new_product",
+                    "client_name": action.company,
+                    "request_text": action.brief,
+                    "world": self.world,
+                    "virtual_now": self.clock.now().isoformat(),
+                },
+                self.timeout,
+            )
         except Refused as error:
             if error.code in ("401", "403"):
                 raise NotAccepted(str(error)) from error

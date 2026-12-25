@@ -71,8 +71,18 @@ class Objection(Strict):
     answer: Text
 
 
-PLACEHOLDERS = {"first_name", "company", "owner", "price", "unit", "pilot_price", "pilot_terms",  # read by code
-                "opener", "call_time", "start_week"}  # carried by the action
+PLACEHOLDERS = {
+    "first_name",
+    "company",
+    "owner",
+    "price",
+    "unit",
+    "pilot_price",
+    "pilot_terms",  # read by code
+    "opener",
+    "call_time",
+    "start_week",
+}  # carried by the action
 
 
 class Template(Strict):
@@ -92,7 +102,9 @@ class Template(Strict):
 
 
 class Post(Strict):
-    """Something to publish for everybody, in words that the owner approved by putting them in the registry. No model writes in it."""
+    """Something to publish for everybody, in words that the owner approved by putting them in the registry. No model
+    writes in it.
+    """
 
     id: Id
     text: Text = Field(max_length=3000)
@@ -184,10 +196,14 @@ class Agent(Entry):
             if tier.strictness < base.tools[tool].strictness:
                 raise ValueError(f"tool {tool} is {tier}, looser than {base.tools[tool]} in {base.id}")
         tools = {tool: self.tools.get(tool, Tier.NEVER) for tool in base.tools}
-        return self.model_copy(update={
-            "tools": tools, "rules": sorted({*base.rules, *self.rules}),
-            "context": list(dict.fromkeys([*base.context, *self.context])),
-            "instructions": f"{base.instructions}\n{self.instructions}"})
+        return self.model_copy(
+            update={
+                "tools": tools,
+                "rules": sorted({*base.rules, *self.rules}),
+                "context": list(dict.fromkeys([*base.context, *self.context])),
+                "instructions": f"{base.instructions}\n{self.instructions}",
+            }
+        )
 
 
 ENTRIES: dict[str, type[Entry]] = {entry.kind: entry for entry in (Owner, Product, Rule, Agent)}

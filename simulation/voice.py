@@ -30,12 +30,17 @@ class ModelVoice:
         who = player.person
         run = self.people.setdefault(who.id, len(self.people) + 1)
         question = [
-            {"role": "system", "content":
-                f"The user message is JSON with one line that {who.first_name}, {who.role} at {player.team.name}, wants to write. "
-                f"Reword that line. Style: {who.style}. "
-                "Keep its whole meaning: every question, fact, number, day and time. Add no question, fact, promise or opinion. "
-                'At most 60 words, no greeting needed. Answer with one JSON object: {"text": "..."}'},
-            {"role": "user", "content": json.dumps({"line": say.text}, ensure_ascii=False)}]
+            {
+                "role": "system",
+                "content": (
+                    f"The user message is JSON with one line that {who.first_name}, {who.role} at {player.team.name},"
+                    f" wants to write. Reword that line. Style: {who.style}. Keep its whole meaning: every question,"
+                    " fact, number, day and time. Add no question, fact, promise or opinion. At most 60 words, no"
+                    ' greeting needed. Answer with one JSON object: {"text": "..."}'
+                ),
+            },
+            {"role": "user", "content": json.dumps({"line": say.text}, ensure_ascii=False)},
+        ]
         try:
             answer = self.models.ask("economy", question, Worded, run_id=run, who="market-voice").value.text
         except StageFallback:

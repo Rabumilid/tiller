@@ -42,12 +42,21 @@ def _tools(conn: Connection, action: Action) -> Iterator[tuple[str, str]]:
         case OrderPilot():
             product = live_product(conn, action.product or who.product)
             usual = product and product.pilot and action.price_usd == product.pilot.price_usd
-            yield "order_pilot", f"pilot {action.contract_id} at {usd(action.price_usd)}" + (
-                "" if usual else ", which is not the live pilot price")
+            yield (
+                "order_pilot",
+                f"pilot {action.contract_id} at {usd(action.price_usd)}"
+                + ("" if usual else ", which is not the live pilot price"),
+            )
             if not usual:
                 yield "order_at_another_price", f"{usd(action.price_usd)} is not the live pilot price"
             if owner_decides_first(conn, who):
-                yield "deal_with_small_company", f"{who.company_name} has {who.company_size} people, and the owner decides first about so small a company"
+                yield (
+                    "deal_with_small_company",
+                    (
+                        f"{who.company_name} has {who.company_size} people, and the owner decides first about so small"
+                        " a company"
+                    ),
+                )
         case SendMessage():
             yield from _message_tools(conn, action, who)
 
@@ -84,13 +93,25 @@ def _message_tools(conn: Connection, message: SendMessage, who: Row) -> Iterator
 
 def _is_the_template(conn: Connection, message: SendMessage, product: Product, who: Row) -> bool:
     try:
-        text = fill(product.template(message.template), product=product, owner_name=live(conn, "owner", product.owner).name,
-                    first_name=who.first_name, company=who.company_name, values=message.values)
+        text = fill(
+            product.template(message.template),
+            product=product,
+            owner_name=live(conn, "owner", product.owner).name,
+            first_name=who.first_name,
+            company=who.company_name,
+            values=message.values,
+        )
     except (LookupError, ValueError):
         return False
     return text == (message.subject, message.body)
 
 
 def _is_theirs(conn: Connection, event_id: int, prospect: str) -> bool:
-    return conn.scalar(select(events.c.id).where(
-        events.c.id == event_id, events.c.thread_key == prospect, events.c.kind == "message_received")) is not None
+    return (
+        conn.scalar(
+            select(events.c.id).where(
+                events.c.id == event_id, events.c.thread_key == prospect, events.c.kind == "message_received"
+            )
+        )
+        is not None
+    )

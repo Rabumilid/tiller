@@ -46,4 +46,10 @@ line-length = 120
 src = [".", "src", "tests"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I"]
+select = ["E", "F", "W", "I", "B", "C4", "PIE", "RUF", "SIM", "UP"]
+ignore = [
+    "C416",    # dict(result) reads a database result as a mapping, because it has keys()
+    "E501",    # the formatter keeps code within 120 columns; what is left are prompts, whose text must not change
+    "RUF001",  # typographic characters in what people really write
+    "RUF012",  # class attributes that nothing changes
+]

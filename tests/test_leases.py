@@ -26,9 +26,18 @@ class Paused:
             assert self.go.wait(10)
 
 
-@pytest.mark.parametrize("point", [
-    "run.claimed", "step.worked", "step.worked:2", "step.saved:2", "send.claimed", "send.checked", "send.returned",
-])
+@pytest.mark.parametrize(
+    "point",
+    [
+        "run.claimed",
+        "step.worked",
+        "step.worked:2",
+        "step.saved:2",
+        "send.claimed",
+        "send.checked",
+        "send.returned",
+    ],
+)
 def test_a_worker_that_wakes_up_late_changes_nothing(engine, provider, clock, row, point):
     with engine.begin() as conn:
         receive(conn, clock, "timer", "1", "timer", "lucia", {})
@@ -125,7 +134,9 @@ def test_a_market_that_jumps_a_week_does_not_take_a_send_from_its_worker(engine,
     with engine.begin() as conn:
         receive(conn, clock, "timer", "1", "timer", "lucia", {})
     real, pause = FixedClock(clock.now()), Paused("send.checked")
-    first = threading.Thread(target=make_worker(engine, provider.url, clock, at=pause, lease_clock=real).work_until_idle)
+    first = threading.Thread(
+        target=make_worker(engine, provider.url, clock, at=pause, lease_clock=real).work_until_idle
+    )
     first.start()
     assert pause.reached.wait(10)
     clock.advance(timedelta(days=7))

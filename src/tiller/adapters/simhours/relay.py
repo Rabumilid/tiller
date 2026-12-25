@@ -70,8 +70,14 @@ class Relay:
             began = time.monotonic()
             reply = self.answer(item, deadline - time.time() - WAY_BACK_S)
             status = self._reply(item["message_id"], reply, deadline)
-            log.info("%s %s: %s, %s after %.1f s", item.get("kind"), item.get("tool") or "", reply.get("output", reply),
-                     status, time.monotonic() - began)
+            log.info(
+                "%s %s: %s, %s after %.1f s",
+                item.get("kind"),
+                item.get("tool") or "",
+                reply.get("output", reply),
+                status,
+                time.monotonic() - began,
+            )
         except Exception:
             log.exception("item %s was not answered", item.get("message_id"))
 
@@ -82,13 +88,19 @@ class Relay:
             return {"output": {"status": 200, "body": self.operator.call("describe", {})}}
         if kind == "webhook":
             body = item.get("body") or {}
-            self.operator.webhook(item.get("run_id"), item.get("webhook_id") or item["message_id"],
-                                  str(item.get("type") or body.get("type")), body.get("data") or {})
+            self.operator.webhook(
+                item.get("run_id"),
+                item.get("webhook_id") or item["message_id"],
+                str(item.get("type") or body.get("type")),
+                body.get("data") or {},
+            )
             return {"output": {"status": 200}}
         if kind not in ("call", "health"):
             return {"error": {"code": "not_supported", "message": f"no use for {kind}"}}
         try:
-            return {"output": self.operator.call(tool, item.get("args") or {}, run_id=item.get("run_id"), within=within)}
+            return {
+                "output": self.operator.call(tool, item.get("args") or {}, run_id=item.get("run_id"), within=within)
+            }
         except ValidationError as error:
             fields = ", ".join(sorted({".".join(map(str, e["loc"])) for e in error.errors()}))
             return {"error": {"code": "invalid_arguments", "message": f"check {fields}"[:500]}}

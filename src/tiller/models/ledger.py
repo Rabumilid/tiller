@@ -28,19 +28,34 @@ class PostgresLedger:
 
     def run_usd(self, run_id: str, product_id: str) -> float:
         column, value = (model_calls.c.run_id, run_id) if run_id else (model_calls.c.product_id, product_id)
-        return float(self._scalar(select(func.sum(model_calls.c.cost_usd)).where(column == value)) or 0) if value else 0.0
+        return (
+            float(self._scalar(select(func.sum(model_calls.c.cost_usd)).where(column == value)) or 0) if value else 0.0
+        )
 
     def usd_since(self, ts: float) -> float:
         return float(self._scalar(select(func.sum(model_calls.c.cost_usd)).where(model_calls.c.ts >= ts)) or 0)
 
     def run_tokens(self, run_id: str) -> int:
-        return int(self._scalar(select(func.sum(model_calls.c.tokens_in + model_calls.c.tokens_out))
-                                .where(model_calls.c.run_id == run_id)) or 0)
+        return int(
+            self._scalar(
+                select(func.sum(model_calls.c.tokens_in + model_calls.c.tokens_out)).where(
+                    model_calls.c.run_id == run_id
+                )
+            )
+            or 0
+        )
 
     def calls_since(self, model_id: str, ts: float) -> int:
-        return self._scalar(select(func.count()).select_from(model_calls).where(
-            model_calls.c.model == model_id, model_calls.c.ts >= ts, ~model_calls.c.cache_hit,
-            model_calls.c.outcome != "skipped"))
+        return self._scalar(
+            select(func.count())
+            .select_from(model_calls)
+            .where(
+                model_calls.c.model == model_id,
+                model_calls.c.ts >= ts,
+                ~model_calls.c.cache_hit,
+                model_calls.c.outcome != "skipped",
+            )
+        )
 
     def get(self, key: str) -> str | None:
         return self._scalar(select(model_values.c.value).where(model_values.c.key == key))
@@ -52,5 +67,7 @@ class PostgresLedger:
         return self._scalar(select(model_cache.c.payload).where(model_cache.c.key == key))
 
     def cache(self, key: str, stage: str, model: str, payload: dict) -> None:
-        self._upsert(model_cache, {"key": key, "stage": stage, "model": model, "payload": payload,
-                                   "created_at": self.clock.now()})
+        self._upsert(
+            model_cache,
+            {"key": key, "stage": stage, "model": model, "payload": payload, "created_at": self.clock.now()},
+        )

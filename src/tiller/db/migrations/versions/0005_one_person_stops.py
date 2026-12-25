@@ -4,8 +4,20 @@ from alembic import op
 
 revision = "0005"
 down_revision = "0004"
-STATES = ("new", "researched", "not_a_fit", "queued", "contacted", "in_conversation", "call_booked", "pilot_ordered",
-          "declined", "opted_out", "with_owner", "no_answer")
+STATES = (
+    "new",
+    "researched",
+    "not_a_fit",
+    "queued",
+    "contacted",
+    "in_conversation",
+    "call_booked",
+    "pilot_ordered",
+    "declined",
+    "opted_out",
+    "with_owner",
+    "no_answer",
+)
 
 
 def _allow(*states):

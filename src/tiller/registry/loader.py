@@ -29,21 +29,25 @@ def of_a_run(version: str) -> bool:
 def read(folder: Path, seller: Path | None = None) -> list[Entry]:
     """Every entry in the folder, checked on its own and against the others. One bad entry refuses them all.
 
-    `seller` is a folder for another company that Tiller sells for. It brings its own owner and products, and may replace a rule
-    or an agent. Everything else stays as it is.
+    `seller` is a folder for another company that Tiller sells for. It brings its own owner and products, and may
+    replace a rule or an agent. Everything else stays as it is.
     """
     found = _read_files(folder)
     if seller:
         theirs = _read_files(seller)
         owner = next(id for kind, id in theirs if kind == "owner")
         kept = {key: value for key, value in found.items() if key[0] not in ("owner", "product")}
-        found = {key: (path, entry.model_copy(update={"owner": owner}) if isinstance(entry, Rule) else entry)
-                 for key, (path, entry) in kept.items()} | theirs
+        found = {
+            key: (path, entry.model_copy(update={"owner": owner}) if isinstance(entry, Rule) else entry)
+            for key, (path, entry) in kept.items()
+        } | theirs
 
     entries = []
     for path, entry in found.values():
         try:
-            entries.append(_check_against_the_rest(entry, seller or folder, {key: value[1] for key, value in found.items()}))
+            entries.append(
+                _check_against_the_rest(entry, seller or folder, {key: value[1] for key, value in found.items()})
+            )
         except ValueError as error:
             raise RegistryError(f"{path}: {error}") from error
     return entries
@@ -74,7 +78,9 @@ def _check_against_the_rest(entry: Entry, folder: Path, found: dict[tuple[str, s
     if isinstance(entry, Rule):
         if entry.enforced and entry.check not in CHECK_NAMES:
             raise ValueError(f"no code check is named {entry.check}")
-        if any(other.number == entry.number and other.id != entry.id for other in found.values() if isinstance(other, Rule)):
+        if any(
+            other.number == entry.number and other.id != entry.id for other in found.values() if isinstance(other, Rule)
+        ):
             raise ValueError(f"rule number {entry.number} is used twice")
     if isinstance(entry, Agent):
         if unknown := set(entry.context) - SECTIONS:
@@ -110,16 +116,29 @@ def _row(entry: Entry):
 
 
 def save_version(conn: Connection, clock: Clock, entry: Entry) -> None:
-    conn.execute(insert(versions).values(
-        kind=entry.kind, id=entry.id, version=entry.version, body=entry.model_dump(mode="json"),
-        content_hash=content_hash(entry), loaded_at=clock.now(),
-    ).on_conflict_do_nothing())
+    conn.execute(
+        insert(versions)
+        .values(
+            kind=entry.kind,
+            id=entry.id,
+            version=entry.version,
+            body=entry.model_dump(mode="json"),
+            content_hash=content_hash(entry),
+            loaded_at=clock.now(),
+        )
+        .on_conflict_do_nothing()
+    )
     if conn.scalar(select(versions.c.content_hash).where(_row(entry))) != content_hash(entry):
-        raise RegistryError(f"{entry.kind} {entry.id} {entry.version} is stored with other content; give it a new version")
+        raise RegistryError(
+            f"{entry.kind} {entry.id} {entry.version} is stored with other content; give it a new version"
+        )
 
 
 def make_live(conn: Connection, entry: Entry) -> None:
-    conn.execute(update(versions).values(live=False)
-                 .where(versions.c.kind == entry.kind, versions.c.id == entry.id, versions.c.live))
+    conn.execute(
+        update(versions)
+        .values(live=False)
+        .where(versions.c.kind == entry.kind, versions.c.id == entry.id, versions.c.live)
+    )
     if conn.execute(update(versions).values(live=True).where(_row(entry))).rowcount != 1:
         raise RegistryError(f"{entry.kind} {entry.id} {entry.version} is not stored")

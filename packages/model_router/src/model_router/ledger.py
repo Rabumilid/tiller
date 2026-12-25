@@ -3,6 +3,7 @@
 The harness keeps them in SQLite and Tiller in Postgres. The money limits are only as good as this record, so
 `record_call` must have saved the call when it returns.
 """
+
 from __future__ import annotations
 
 import json
@@ -81,8 +82,9 @@ class MemoryLedger:
         return sum(c.tokens_in + c.tokens_out for c in self.calls if run_id and c.run_id == run_id)
 
     def calls_since(self, model_id: str, ts: float) -> int:
-        return sum(1 for c in self.calls if c.model == model_id and c.ts >= ts and not c.cache_hit
-                   and c.outcome != "skipped")
+        return sum(
+            1 for c in self.calls if c.model == model_id and c.ts >= ts and not c.cache_hit and c.outcome != "skipped"
+        )
 
     def get(self, key: str) -> str | None:
         return self.values.get(key)

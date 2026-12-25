@@ -1,4 +1,6 @@
-"""A small MCP client over Streamable HTTP. Every call ends within its timeout, and says whether it can have had an effect."""
+"""A small MCP client over Streamable HTTP. Every call ends within its timeout, and says whether it can have had an
+effect.
+"""
 
 import json
 import threading
@@ -26,11 +28,18 @@ class Refused(Exception):
 
 
 class McpClient:
-    def __init__(self, url: str, *, headers: dict[str, str] | None = None, auth: httpx.Auth | None = None,
-                 transport: httpx.BaseTransport | None = None):
+    def __init__(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+        auth: httpx.Auth | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ):
         self.url, self._ids = url, count(1)
-        self._http = httpx.Client(headers={"Accept": "application/json, text/event-stream", **(headers or {})}, auth=auth,
-                                  transport=transport)
+        self._http = httpx.Client(
+            headers={"Accept": "application/json, text/event-stream", **(headers or {})}, auth=auth, transport=transport
+        )
         self._session: dict[str, str] | None = None
         self._opening = threading.Lock()
 
@@ -71,8 +80,20 @@ class McpClient:
 
     def _open(self, deadline: float) -> dict[str, str]:
         id = next(self._ids)
-        response = self._post({"jsonrpc": "2.0", "id": id, "method": "initialize", "params": {
-            "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "tiller", "version": "1"}}}, {}, deadline)
+        response = self._post(
+            {
+                "jsonrpc": "2.0",
+                "id": id,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": PROTOCOL,
+                    "capabilities": {},
+                    "clientInfo": {"name": "tiller", "version": "1"},
+                },
+            },
+            {},
+            deadline,
+        )
         agreed = self._answer(response, id).get("protocolVersion", PROTOCOL)
         session = {"MCP-Protocol-Version": agreed}
         if key := response.headers.get("Mcp-Session-Id"):
@@ -83,7 +104,9 @@ class McpClient:
     def _post(self, message: dict, headers: dict[str, str], deadline: float) -> httpx.Response:
         """httpx times each read, not the whole call. A server that drips bytes is cut off here."""
         try:
-            with self._http.stream("POST", self.url, json=message, headers=headers, timeout=_left(deadline)) as response:
+            with self._http.stream(
+                "POST", self.url, json=message, headers=headers, timeout=_left(deadline)
+            ) as response:
                 body = bytearray()
                 for chunk in response.iter_bytes():
                     body += chunk
@@ -116,14 +139,20 @@ def _left(deadline: float) -> float:
 
 def _plain(headers: httpx.Headers) -> dict[str, str]:
     """The body is already unpacked here."""
-    return {name: value for name, value in headers.items() if name not in ("content-encoding", "content-length",
-                                                                           "transfer-encoding")}
+    return {
+        name: value
+        for name, value in headers.items()
+        if name not in ("content-encoding", "content-length", "transfer-encoding")
+    }
 
 
 def _messages(response: httpx.Response) -> Iterator[dict]:
     kind = response.headers.get("content-type", "")
-    lines = [line[5:] for line in response.text.splitlines() if line.startswith("data:")] if "event-stream" in kind else [
-        response.text]
+    lines = (
+        [line[5:] for line in response.text.splitlines() if line.startswith("data:")]
+        if "event-stream" in kind
+        else [response.text]
+    )
     for line in lines:
         try:
             message = json.loads(line)

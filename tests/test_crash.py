@@ -13,12 +13,24 @@ KEY = "lucia:week3:1"
 
 # Every named point a worker passes on the way from an event to a saved receipt.
 POINTS = [
-    "start.before_commit", "start.saved",
+    "start.before_commit",
+    "start.saved",
     "run.claimed",
-    "step.worked", "step.before_commit", "step.saved",
-    "step.worked:2", "step.before_commit:2", "step.saved:2",  # this step proposes the message
-    "step.worked:3", "step.before_commit:3", "step.saved:3",
-    "send.before_claim_commit", "send.claimed", "send.checked", "send.returned", "send.before_receipt_commit", "send.saved",
+    "step.worked",
+    "step.before_commit",
+    "step.saved",
+    "step.worked:2",
+    "step.before_commit:2",
+    "step.saved:2",  # this step proposes the message
+    "step.worked:3",
+    "step.before_commit:3",
+    "step.saved:3",
+    "send.before_claim_commit",
+    "send.claimed",
+    "send.checked",
+    "send.returned",
+    "send.before_receipt_commit",
+    "send.saved",
 ]
 RECOVERY = ["reconcile.claimed", "reconcile.looked_up", "reconcile.before_commit", "reconcile.saved"]
 

@@ -2,6 +2,7 @@
 
 The router's behaviour is tested in the harness's tests/test_model_router.py and tests/test_openrouter_budget.py.
 """
+
 import subprocess
 import sys
 
@@ -27,13 +28,21 @@ stages:
 def _router(tmp_path, script, **options):
     path = tmp_path / "routing.yaml"
     path.write_text(ROUTING)
-    models = [ModelSpec("paid", "p1", "scripted", "maker-a/one", ["mid"], price_in=1.0, price_out=1.0),
-              ModelSpec("free", "p2", "scripted", "maker-b/two", ["mid"], price_in=0.0, price_out=0.0)]
+    models = [
+        ModelSpec("paid", "p1", "scripted", "maker-a/one", ["mid"], price_in=1.0, price_out=1.0),
+        ModelSpec("free", "p2", "scripted", "maker-b/two", ["mid"], price_in=0.0, price_out=0.0),
+    ]
     log = []
     ledger = MemoryLedger()
-    router = ModelRouter(Registry({m.id: m for m in models}), load_routing(path, root=tmp_path),
-                         {"scripted": ScriptedProvider(script)}, ledger=ledger, run_id="r1",
-                         log=lambda kind, **fields: log.append((kind, fields)), **options)
+    router = ModelRouter(
+        Registry({m.id: m for m in models}),
+        load_routing(path, root=tmp_path),
+        {"scripted": ScriptedProvider(script)},
+        ledger=ledger,
+        run_id="r1",
+        log=lambda kind, **fields: log.append((kind, fields)),
+        **options,
+    )
     return router, ledger, log
 
 
@@ -41,7 +50,9 @@ ASK = [{"role": "user", "content": "hello"}]
 
 
 def test_it_does_not_import_the_harness():
-    code = "import model_router, model_router.openrouter, sys; print([m for m in sys.modules if m.startswith('harness')])"
+    code = (
+        "import model_router, model_router.openrouter, sys; print([m for m in sys.modules if m.startswith('harness')])"
+    )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"
 

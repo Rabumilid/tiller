@@ -59,8 +59,12 @@ def serve(settings: Settings) -> None:
 
 def newest_run(own: Engine, run: str | None):
     with own.connect() as conn:
-        found = conn.execute(select(sessions).where(sessions.c.run_id == run if run else True)
-                             .order_by(sessions.c.started_at.desc()).limit(1)).one_or_none()
+        found = conn.execute(
+            select(sessions)
+            .where(sessions.c.run_id == run if run else True)
+            .order_by(sessions.c.started_at.desc())
+            .limit(1)
+        ).one_or_none()
     if found is None:
         sys.exit("There is no such market run.")
     return found
@@ -76,21 +80,30 @@ def show_runs(own: Engine) -> None:
 
 def show_waiting(engine: Engine) -> None:
     with engine.connect() as conn:
-        for row in conn.execute(select(actions).where(actions.c.state.in_(("waiting", "unknown"))).order_by(actions.c.id)):
+        for row in conn.execute(
+            select(actions).where(actions.c.state.in_(("waiting", "unknown"))).order_by(actions.c.id)
+        ):
             print(f"\n{row.id} revision {row.revision}  {row.intent_key}  {row.state}: {row.reason}")
             for name in ("to", "subject", "body", "slot", "contract_id", "price_usd", "brief"):
                 if row.payload.get(name):
                     print(f"  {name}: {row.payload[name]}")
-        for row in conn.execute(select(commitments, prospects.c.state.label("stands")).join(
-                prospects, prospects.c.id == commitments.c.thread_key).where(commitments.c.state == "open").order_by(commitments.c.id)):
+        for row in conn.execute(
+            select(commitments, prospects.c.state.label("stands"))
+            .join(prospects, prospects.c.id == commitments.c.thread_key)
+            .where(commitments.c.state == "open")
+            .order_by(commitments.c.id)
+        ):
             due = f"due {row.due_at:%Y-%m-%d}" if row.due_at else "no date"
             print(f"\npromise {row.id}  {row.thread_key} ({row.stands})  {due}: {row.text}")
 
 
 HEADINGS = {
-    "do_not_contact": "Never contacted", "stricter": "Limits that apply now", "promises": "Already promised",
+    "do_not_contact": "Never contacted",
+    "stricter": "Limits that apply now",
+    "promises": "Already promised",
     "looser": "Waits for you: it allows more than the registry does. To allow it, change the registry",
-    "unclear": "Not in the brief word for word, so no agent sees it", "question": "The brief does not say. Ask the owner's people",
+    "unclear": "Not in the brief word for word, so no agent sees it",
+    "question": "The brief does not say. Ask the owner's people",
 }
 
 
@@ -105,7 +118,9 @@ def show_brief(engine: Engine) -> None:
 
 
 def main(argv: list[str] | None = None, settings: Settings | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="tiller", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        prog="tiller", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
     commands.add_parser("runs")
@@ -150,7 +165,9 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
                 case "promise":
                     if not close_commitment(conn, options.number, options.outcome):
                         raise ValueError(f"there is no open promise {options.number}")
-                    trace(conn, clock, f"promise.{options.outcome}", reason=f"promise {options.number}, by {options.by}")
+                    trace(
+                        conn, clock, f"promise.{options.outcome}", reason=f"promise {options.number}, by {options.by}"
+                    )
                 case "stop":
                     set_kill_switch(conn, clock, on=True, by="owner's command")
                 case "go":

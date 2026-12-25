@@ -3,6 +3,7 @@
 The file is read at each call, so a key added to .env needs no restart. The service names its file once at startup;
 without one, only the environment counts.
 """
+
 from __future__ import annotations
 
 import os

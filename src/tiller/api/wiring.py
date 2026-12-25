@@ -46,8 +46,14 @@ class Settings:
 
 def read_settings(file: Path = ROOT / ".env") -> Settings:
     values = {**dotenv_values(file), **os.environ}
-    names = {"db": "TILLER_DB", "relay_url": "SIMHOURS_RELAY_URL", "relay_key": "SIMHOURS_RELAY_KEY",
-             "harness_url": "HARNESS_URL", "harness_secret": "HARNESS_SIGNING_SECRET", "harness_world": "HARNESS_WORLD_FILE"}
+    names = {
+        "db": "TILLER_DB",
+        "relay_url": "SIMHOURS_RELAY_URL",
+        "relay_key": "SIMHOURS_RELAY_KEY",
+        "harness_url": "HARNESS_URL",
+        "harness_secret": "HARNESS_SIGNING_SECRET",
+        "harness_world": "HARNESS_WORLD_FILE",
+    }
     return Settings(**{field: values[name] for field, name in names.items() if values.get(name)})
 
 
@@ -59,8 +65,13 @@ class NoHarness:
 def connect_harness(settings: Settings, clock: Clock, namespace: str) -> Harness | None:
     if not (settings.harness_url and settings.harness_secret and settings.harness_world):
         return None
-    return Harness(settings.harness_url, settings.harness_secret, clock=clock, namespace=namespace,
-                   world=json.loads(Path(settings.harness_world).read_text()))
+    return Harness(
+        settings.harness_url,
+        settings.harness_secret,
+        clock=clock,
+        namespace=namespace,
+        world=json.loads(Path(settings.harness_world).read_text()),
+    )
 
 
 def open_market_week(client: McpClient, bindings, tools: list[dict], engine: Engine, clock: Clock) -> Market:
@@ -74,12 +85,22 @@ def open_market_week(client: McpClient, bindings, tools: list[dict], engine: Eng
 
     week = MarketWeek(client, day_zero=day_zero, now=clock.now)
     week.open()
-    return Market(bindings, tools, [], Sources(calendar=week, companies=week, delivery=week, owner=week), week.ports(), week, week,
-                  tuple({Conversation: MarketConversation, Outreach: MarketOutreach}.get(agent, agent) for agent in AGENTS), timedelta(seconds=120))
+    return Market(
+        bindings,
+        tools,
+        [],
+        Sources(calendar=week, companies=week, delivery=week, owner=week),
+        week.ports(),
+        week,
+        week,
+        tuple({Conversation: MarketConversation, Outreach: MarketOutreach}.get(agent, agent) for agent in AGENTS),
+        timedelta(seconds=120),
+    )
 
 
-def open_market(settings: Settings, call: StartSession, engine: Engine, clock: Clock,
-                connect: Callable[..., McpClient] = McpClient) -> Market:
+def open_market(
+    settings: Settings, call: StartSession, engine: Engine, clock: Clock, connect: Callable[..., McpClient] = McpClient
+) -> Market:
     """Reach the run's world and hold the bindings against what it offers."""
     token = call.world.token
     client = connect(call.world.mcp_url, headers={"Authorization": f"Bearer {token}"} if token else {})
@@ -96,17 +117,28 @@ def open_market(settings: Settings, call: StartSession, engine: Engine, clock: C
         return Market(bindings, tools, problems)
     world, harness = World(client, bindings), connect_harness(settings, clock, call.run_id)
     ports = world.actions() | ({"order_pilot": harness} if harness else {})
-    return Market(bindings, tools, [], Sources(calendar=world, companies=world, delivery=harness or NoHarness()), ports, harness)
+    return Market(
+        bindings, tools, [], Sources(calendar=world, companies=world, delivery=harness or NoHarness()), ports, harness
+    )
 
 
 def new_session(settings: Settings, connect: Callable[..., McpClient] = McpClient, **models) -> Callable[..., Session]:
-    def make(call: StartSession, engine: Engine, clock: MarketClock, own: Engine, seen: Callable[[Market], None]) -> Session:
+    def make(
+        call: StartSession, engine: Engine, clock: MarketClock, own: Engine, seen: Callable[[Market], None]
+    ) -> Session:
         product = {"product": "product-a"} if read_bindings(settings.bindings).seller else {}
         return Session(
-            call.run_id, engine, clock, on_market=seen, brief=call.brief, **product,
+            call.run_id,
+            engine,
+            clock,
+            on_market=seen,
+            brief=call.brief,
+            **product,
             open_market=lambda clock: open_market(settings, call, engine, clock, connect),
             # One ledger, in real time, for all runs. Four market weeks in an hour are still one week of budget.
-            models=lambda: connect_models(own, SystemClock(), scope=f"{call.run_id}:", **models))
+            models=lambda: connect_models(own, SystemClock(), scope=f"{call.run_id}:", **models),
+        )
+
     return make
 
 
@@ -115,6 +147,7 @@ def prepare(settings: Settings) -> Callable[[Engine, Clock], None]:
         with engine.begin() as conn:
             seller = read_bindings(settings.bindings).seller
             load(conn, clock, settings.registry, settings.sellers / seller if seller else None)
+
     return load_registry
 
 

@@ -15,8 +15,16 @@ from .after import after_sending, whose
 MAX_FREE_REVISIONS = 5
 
 
-def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
-            reason: str | None = None, run_id: int | None = None, thread_key: str | None = None) -> int:
+def propose(
+    conn: Connection,
+    clock: Clock,
+    action: Action,
+    tier: Tier,
+    *,
+    reason: str | None = None,
+    run_id: int | None = None,
+    thread_key: str | None = None,
+) -> int:
     """Record an action, in the caller's transaction. Returns its id.
 
     One intent has one row. A second proposal changes nothing, unless the first was voided: a voided action never went
@@ -24,14 +32,25 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
     """
     now = clock.now()
     draft = {
-        "kind": action.kind, "payload": action.model_dump(mode="json"), "content_hash": action.content_hash,
-        "stamps": action.stamps, "tier": tier, "state": "proposed", "reason": reason, "run_id": run_id,
-        "thread_key": thread_key, "updated_at": now,
+        "kind": action.kind,
+        "payload": action.model_dump(mode="json"),
+        "content_hash": action.content_hash,
+        "stamps": action.stamps,
+        "tier": tier,
+        "state": "proposed",
+        "reason": reason,
+        "run_id": run_id,
+        "thread_key": thread_key,
+        "updated_at": now,
     }
     row = conn.execute(
-        insert(actions).values(intent_key=action.intent_key, created_at=now, **draft)
-        .on_conflict_do_update(constraint="one_action_per_intent", where=actions.c.state == "voided",
-                               set_={**draft, "revision": actions.c.revision + 1})
+        insert(actions)
+        .values(intent_key=action.intent_key, created_at=now, **draft)
+        .on_conflict_do_update(
+            constraint="one_action_per_intent",
+            where=actions.c.state == "voided",
+            set_={**draft, "revision": actions.c.revision + 1},
+        )
         .returning(actions)
     ).one_or_none()
     if row is None:
@@ -44,23 +63,37 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
     if tier is Tier.NEVER:
         move(conn, clock, row, "refused", reason or "never allowed")
     elif tier is Tier.WAIT:
-        conn.execute(approvals.insert().values(action_id=row.id, revision=row.revision, content_hash=row.content_hash,
-                                               stamps=row.stamps, asked_at=now))
+        conn.execute(
+            approvals.insert().values(
+                action_id=row.id, revision=row.revision, content_hash=row.content_hash, stamps=row.stamps, asked_at=now
+            )
+        )
         move(conn, clock, row, "waiting", reason)
     else:
         move(conn, clock, row, "approved")
     return row.id
 
 
-def move(conn: Connection, clock: Clock, row: Row, state: str, reason: str | None = None, receipt: dict | None = None) -> None:
+def move(
+    conn: Connection, clock: Clock, row: Row, state: str, reason: str | None = None, receipt: dict | None = None
+) -> None:
     """Change the state of a row the caller has locked, and leave a trace. The lease ends here."""
-    conn.execute(update(actions).where(actions.c.id == row.id).values(
-        state=state, reason=reason, receipt=receipt, lease_token=None, lease_until=None, updated_at=clock.now()))
+    conn.execute(
+        update(actions)
+        .where(actions.c.id == row.id)
+        .values(state=state, reason=reason, receipt=receipt, lease_token=None, lease_until=None, updated_at=clock.now())
+    )
     trace(conn, clock, f"action.{state}", action_id=row.id, run_id=row.run_id, reason=reason)
     if state in ("voided", "refused") and row.kind not in BY_CODE:  # its agent hears about it as an event
-        receive(conn, clock, "tiller", f"{state}:{row.id}:{row.revision}", f"action_{state}",
-                row.thread_key or row.intent_key,
-                {"action_id": row.id, "intent_key": row.intent_key, "reason": reason, **whose(conn, row)})
+        receive(
+            conn,
+            clock,
+            "tiller",
+            f"{state}:{row.id}:{row.revision}",
+            f"action_{state}",
+            row.thread_key or row.intent_key,
+            {"action_id": row.id, "intent_key": row.intent_key, "reason": reason, **whose(conn, row)},
+        )
     if state == "sent":
         after_sending(conn, clock, row)
 
@@ -72,14 +105,19 @@ def _locked(conn: Connection, action_id: int, state: str) -> Row:
     return row
 
 
-def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str, note: str = "") -> str:
+def decide(
+    conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str, note: str = ""
+) -> str:
     """Record the owner's decision on one draft. Returns the state it led to: a yes to a stale draft voids it."""
     require_owner(conn, by)
     row = _locked(conn, action_id, "waiting")
     if row.revision != revision:
         raise ValueError(f"action {action_id} is at revision {row.revision}, not {revision}")
-    conn.execute(update(approvals).where(approvals.c.action_id == action_id, approvals.c.revision == revision)
-                 .values(decision=decision, decided_by=by, decided_at=clock.now()))
+    conn.execute(
+        update(approvals)
+        .where(approvals.c.action_id == action_id, approvals.c.revision == revision)
+        .values(decision=decision, decided_by=by, decided_at=clock.now())
+    )
     if decision == "refused":
         state, reason = "refused", f"refused by {by}" + (f": {note[:400]}" if note else "")
     else:

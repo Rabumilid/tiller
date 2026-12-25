@@ -6,8 +6,14 @@ with its cost. The delivery harness and Tiller both use it.
 ```python
 from model_router import ModelRouter, default_providers, load_registry, load_routing
 
-router = ModelRouter(load_registry(models_yaml), load_routing(routing_yaml, root=project_root),
-                     default_providers(), ledger=my_ledger, log=my_log, run_id="run-1")
+router = ModelRouter(
+    load_registry(models_yaml),
+    load_routing(routing_yaml, root=project_root),
+    default_providers(),
+    ledger=my_ledger,
+    log=my_log,
+    run_id="run-1",
+)
 result = await router.call("writer", [{"role": "user", "content": "..."}], validate=check)
 ```
 

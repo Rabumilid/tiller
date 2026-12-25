@@ -1,4 +1,5 @@
-"""Which tool of the market's world does what. Each world names its own tools, so the names live in config/simhours.yaml.
+"""Which tool of the market's world does what. Each world names its own tools, so the names live in
+config/simhours.yaml.
 
 They are checked against the world's own tool list before any agent works. What is not bound waits; nothing is guessed.
 """
@@ -83,8 +84,10 @@ def read_bindings(path: Path) -> Bindings:
 
 
 def fill(args: dict[str, Any], values: dict[str, Any]) -> dict[str, Any]:
-    return {name: values[value[1:]] if isinstance(value, str) and value.startswith("$") else value
-            for name, value in args.items()}
+    return {
+        name: values[value[1:]] if isinstance(value, str) and value.startswith("$") else value
+        for name, value in args.items()
+    }
 
 
 def pick(answer: Any, path: str) -> Any:

@@ -60,8 +60,13 @@ class Calendar:
         now = self.clock.now()
         today = now.astimezone(ADDIS).replace(hour=0, minute=0, second=0, microsecond=0)
         days = [today + timedelta(days=number) for number in range(8)]
-        return [Slot(f"{day:%Y%m%d}-{hour}", day.replace(hour=hour)) for day in days if day.weekday() < 5
-                for hour in (10, 15) if day.replace(hour=hour) >= now + timedelta(minutes=30)]
+        return [
+            Slot(f"{day:%Y%m%d}-{hour}", day.replace(hour=hour))
+            for day in days
+            if day.weekday() < 5
+            for hour in (10, 15)
+            if day.replace(hour=hour) >= now + timedelta(minutes=30)
+        ]
 
     def free_slots(self) -> list[Slot]:
         with self.lock:

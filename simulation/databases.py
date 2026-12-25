@@ -30,6 +30,7 @@ def drop(name: str) -> None:
 def empty(engine) -> None:
     """No rows at all."""
     with engine.begin() as conn:
-        names = conn.scalars(text(
-            "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")).all()
+        names = conn.scalars(
+            text("SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")
+        ).all()
         conn.execute(text(f"TRUNCATE {', '.join(names)} RESTART IDENTITY CASCADE"))

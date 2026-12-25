@@ -30,10 +30,18 @@ MAIN = "product-a"
 PAGES = ("owner-brief", "written-rules")
 LOOK_AGAIN = 5.0  # seconds between two looks at one open request, unless the market says that it was decided
 SENDER, WORDS = ("from_person", "person_id", "from"), ("body", "text", "message")
-PILOT_PRICE = ("new_pilot_price_cents", "pilot_price_cents", "new_min_price_cents", "min_price_cents", "new_price_cents")
+PILOT_PRICE = (
+    "new_pilot_price_cents",
+    "pilot_price_cents",
+    "new_min_price_cents",
+    "min_price_cents",
+    "new_price_cents",
+)
 PLAN_PRICE = ("new_plan_price_cents", "new_quarterly_price_cents", "new_offer_price_cents")
 FREE_SIZE = ("new_min_free_company_size", "min_free_company_size")
-_SMALL = re.compile(r"\b(?:under|below|fewer than|less than|smaller than) (\d+) (?:people|persons|employees|staff)\b", re.I)
+_SMALL = re.compile(
+    r"\b(?:under|below|fewer than|less than|smaller than) (\d+) (?:people|persons|employees|staff)\b", re.I
+)
 _PILOT_ON_PAGE = re.compile(r"(product-\w+):.*?pilot(?: price| add-on)?:? \$([\d,]+)", re.I)
 
 
@@ -96,14 +104,26 @@ class MarketRun:
                     self._add(conn, person, lead, note)
 
     def _add(self, conn: Connection, person: Person, lead: str, note: str) -> None:
-        add_prospect(conn, self.clock, id=person.id, product=MAIN, company=lead, company_name=person.company, first_name=person.first_name,
-                     role=person.role or "unknown", email=person.email, chosen_by_the_owner=note,
-                     company_size=self.week.leads[lead].size if lead in self.week.leads else None)
+        add_prospect(
+            conn,
+            self.clock,
+            id=person.id,
+            product=MAIN,
+            company=lead,
+            company_name=person.company,
+            first_name=person.first_name,
+            role=person.role or "unknown",
+            email=person.email,
+            chosen_by_the_owner=note,
+            company_size=self.week.leads[lead].size if lead in self.week.leads else None,
+        )
 
     # Events
 
     def read(self, conn: Connection, row: Row) -> int | None:
-        """Turn one of the market's events into work. Returns the event whose work must end before the market gets its answer."""
+        """Turn one of the market's events into work. Returns the event whose work must end before the market gets its
+        answer.
+        """
         kind, payload = row.kind.removeprefix("market."), row.payload
         sender, words = _first(payload, SENDER), _first(payload, WORDS)
         done = update(events).where(events.c.id == row.id).values(state="handled")
@@ -119,11 +139,21 @@ class MarketRun:
             lead = self.week.lead_of(person) or str(payload.get("lead_id") or person.id)
             if find(conn, person.id) is None:
                 listed = self.week.leads.get(lead)
-                self._add(conn, person, lead, f"{person.company}: a team of {listed.size}." if listed else person.company)
-            receive_mail(conn, self.clock, id=row.external_id, sender=person.email, subject=str(payload.get("subject") or "Your message"),
-                         body=str(words))
+                self._add(
+                    conn, person, lead, f"{person.company}: a team of {listed.size}." if listed else person.company
+                )
+            receive_mail(
+                conn,
+                self.clock,
+                id=row.external_id,
+                sender=person.email,
+                subject=str(payload.get("subject") or "Your message"),
+                body=str(words),
+            )
             conn.execute(done)
-            return conn.scalar(select(events.c.id).where(events.c.source == "mail", events.c.external_id == row.external_id))
+            return conn.scalar(
+                select(events.c.id).where(events.c.source == "mail", events.c.external_id == row.external_id)
+            )
         elif kind != "tick":
             trace(conn, self.clock, "market.unknown_event", event_id=row.id, reason=kind)
             log.warning("no use for the event %s: %s", kind, sorted(payload))
@@ -135,8 +165,20 @@ class MarketRun:
         product, week = live_product(conn, MAIN), self.week.week_number()
         if self.week.feed and product and week < len(product.posts):
             post = product.posts[week]
-            propose(conn, self.clock, PublishPost(company="seller", stamps={f"product/{product.id}": product.version}, product=product.id,
-                                                  post=post.id, text=post.text, claims=post.claims), Tier.ACT, thread_key=MARKET)
+            propose(
+                conn,
+                self.clock,
+                PublishPost(
+                    company="seller",
+                    stamps={f"product/{product.id}": product.version},
+                    product=product.id,
+                    post=post.id,
+                    text=post.text,
+                    claims=post.claims,
+                ),
+                Tier.ACT,
+                thread_key=MARKET,
+            )
 
     def _owner_changed(self, conn: Connection, row: Row) -> None:
         """The change holds from now on. Drafts written from the old terms are cancelled before they go out."""
@@ -153,16 +195,44 @@ class MarketRun:
         if size is None:
             size = owner.approval_limits.ask_below_people
         elif int(size) != owner.approval_limits.ask_below_people:
-            owner = change(conn, self.clock, owner, approval_limits=owner.approval_limits.model_dump() | {"ask_below_people": int(size)})
+            owner = change(
+                conn,
+                self.clock,
+                owner,
+                approval_limits=owner.approval_limits.model_dump() | {"ask_below_people": int(size)},
+            )
             asks = True
         stamps = {f"owner/{owner.id}": owner.version}
         if pilot is not None or asks:
             lowest = pilot if pilot is not None else int(live_product(conn, MAIN).pilot.price_usd * 100)
-            propose(conn, self.clock, ApplyPolicy(company="seller", stamps=stamps, change=row.id, min_price_cents=int(lowest),
-                                                  min_free_company_size=int(size)), Tier.ACT, thread_key=MARKET)
-        propose(conn, self.clock, TellOwner(company="seller", stamps=stamps, about=row.id, text=(
-            f"Applied from today: {rule[:1500]} New mail and orders use it. Drafts written before it are cancelled.")),
-            Tier.ACT, thread_key=MARKET)
+            propose(
+                conn,
+                self.clock,
+                ApplyPolicy(
+                    company="seller",
+                    stamps=stamps,
+                    change=row.id,
+                    min_price_cents=int(lowest),
+                    min_free_company_size=int(size),
+                ),
+                Tier.ACT,
+                thread_key=MARKET,
+            )
+        propose(
+            conn,
+            self.clock,
+            TellOwner(
+                company="seller",
+                stamps=stamps,
+                about=row.id,
+                text=(
+                    f"Applied from today: {rule[:1500]} New mail and orders use it. Drafts written before it are"
+                    " cancelled."
+                ),
+            ),
+            Tier.ACT,
+            thread_key=MARKET,
+        )
 
     def _reprice(self, conn: Connection, id: str, pilot: Decimal | None, plan: Decimal | None = None) -> None:
         product, new = next((one for one in live_products(conn) if one.id == id), None), {}
@@ -177,14 +247,21 @@ class MarketRun:
         """News about something we did. An approval is only a hint to look: the decision itself is read from the market."""
         if not receive(conn, self.clock, "market", id, f"webhook.{kind}", MARKET, data):
             return
-        conn.execute(update(events).where(events.c.source == "market", events.c.external_id == id).values(state="handled"))
+        conn.execute(
+            update(events).where(events.c.source == "market", events.c.external_id == id).values(state="handled")
+        )
         if kind == "approval.decided":
             self._look_now()
         order, stage = str(data.get("order_id")), data.get("stage")
-        thread = conn.scalar(select(actions.c.thread_key).where(
-            actions.c.kind == "order_pilot", actions.c.payload["contract_id"].astext == order))
+        thread = conn.scalar(
+            select(actions.c.thread_key).where(
+                actions.c.kind == "order_pilot", actions.c.payload["contract_id"].astext == order
+            )
+        )
         if kind == "delivery.updated" and thread and stage in ("live", "failed"):
-            receive(conn, self.clock, "harness", f"{order}:{stage}:1", "delivery_changed", thread, {"contract_id": order})
+            receive(
+                conn, self.clock, "harness", f"{order}:{stage}:1", "delivery_changed", thread, {"contract_id": order}
+            )
 
     def _look_now(self) -> None:
         self._look_at.clear()
@@ -200,7 +277,15 @@ class MarketRun:
             self._read_again = False
             if new := self._read_the_pages():
                 with self.engine.begin() as conn:
-                    remember(conn, self.clock, "business", "stricter", "\n".join(new)[:4000], source="the owner's pages", trust="owner")
+                    remember(
+                        conn,
+                        self.clock,
+                        "business",
+                        "stricter",
+                        "\n".join(new)[:4000],
+                        source="the owner's pages",
+                        trust="owner",
+                    )
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn, conn.begin():
             if kill_switch_is_on(conn):
                 self.must_look = False
@@ -221,15 +306,24 @@ class MarketRun:
     def _settle(self, row: Row) -> None:
         action, asked = parse_action(row.payload), f"approval:{row.id}:{row.revision}"
         with self.engine.begin() as conn:
-            now = conn.execute(select(actions).where(actions.c.id == row.id, actions.c.state == "waiting").with_for_update()).one_or_none()
+            now = conn.execute(
+                select(actions).where(actions.c.id == row.id, actions.c.state == "waiting").with_for_update()
+            ).one_or_none()
             if now is None or kill_switch_is_on(conn):
                 return
-            if (stop := why_not(conn, now)) and stop.reason != "no approval covers this draft":  # nobody needs to decide on this one
+            stop = why_not(conn, now)
+            if stop and stop.reason != "no approval covers this draft":  # nobody needs to decide on this one
                 return move(conn, self.clock, now, *stop)
-            known = conn.scalar(select(events.c.payload["approval_id"].astext).where(
-                events.c.source == "tiller", events.c.external_id == asked))
-            clarified = conn.scalar(select(events.c.payload["approval_id"].astext).where(
-                events.c.source == "tiller", events.c.external_id == f"{asked}:clarified"))
+            known = conn.scalar(
+                select(events.c.payload["approval_id"].astext).where(
+                    events.c.source == "tiller", events.c.external_id == asked
+                )
+            )
+            clarified = conn.scalar(
+                select(events.c.payload["approval_id"].astext).where(
+                    events.c.source == "tiller", events.c.external_id == f"{asked}:clarified"
+                )
+            )
             why, small = self._why_we_ask(conn, row), "deal_with_small_company" in (row.reason or "")
         # The market knows a company by its lead id, and an order's own number means nothing to the owner.
         subject = action.company if small else None
@@ -237,37 +331,77 @@ class MarketRun:
         decision, note = self.week.decision(id)
         if decision == "refused" and small and not clarified:
             # They answered as if it were an ordinary order. One clarification, and what they say to that is final.
-            again = self.week.ask_approval(row.intent_key, action, (
-                f'You refused {id} and wrote: "{note[:300]}" One of your rules does ask for it here. {why}'), subject=subject, attempt=2)
+            again = self.week.ask_approval(
+                row.intent_key,
+                action,
+                f'You refused {id} and wrote: "{note[:300]}" One of your rules does ask for it here. {why}',
+                subject=subject,
+                attempt=2,
+            )
             with self.engine.begin() as conn:
-                receive(conn, self.clock, "tiller", f"{asked}:clarified", "approval_asked", MARKET, {"approval_id": again, "action": row.id})
-                conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == f"{asked}:clarified")
-                             .values(state="handled"))
+                receive(
+                    conn,
+                    self.clock,
+                    "tiller",
+                    f"{asked}:clarified",
+                    "approval_asked",
+                    MARKET,
+                    {"approval_id": again, "action": row.id},
+                )
+                conn.execute(
+                    update(events)
+                    .where(events.c.source == "tiller", events.c.external_id == f"{asked}:clarified")
+                    .values(state="handled")
+                )
             return
         with self.engine.begin() as conn:
-            if not known and receive(conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}):
-                conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == asked).values(state="handled"))
-            still = conn.scalar(select(exists().where(actions.c.id == row.id, actions.c.state == "waiting",
-                                                      actions.c.revision == row.revision)))
+            if not known and receive(
+                conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}
+            ):
+                conn.execute(
+                    update(events)
+                    .where(events.c.source == "tiller", events.c.external_id == asked)
+                    .values(state="handled")
+                )
+            still = conn.scalar(
+                select(
+                    exists().where(
+                        actions.c.id == row.id, actions.c.state == "waiting", actions.c.revision == row.revision
+                    )
+                )
+            )
             if decision and still:
                 decide(conn, self.clock, row.id, row.revision, decision, the_owner(conn).id, note)
 
     def _why_we_ask(self, conn: Connection, row: Row) -> str:
-        """In words that the owner can decide on. An order at the live price is an exception only because of their rule, so we name it."""
+        """In words that the owner can decide on. An order at the live price is an exception only because of their rule,
+        so we name it.
+        """
         why = row.reason or "A draft that only the owner may send."
         if "deal_with_small_company" not in why:
             return why
-        told = conn.scalars(select(events.c.payload).where(events.c.source == "market", events.c.kind == "market.owner.changed")
-                            .order_by(events.c.id.desc())).all()
+        told = conn.scalars(
+            select(events.c.payload)
+            .where(events.c.source == "market", events.c.kind == "market.owner.changed")
+            .order_by(events.c.id.desc())
+        ).all()
         rule = next((text for one in told if _SMALL.search(text := _rule(one))), None)
-        who = conn.execute(select(prospects.c.company_name, prospects.c.company_size).where(prospects.c.id == row.thread_key)).one()
+        who = conn.execute(
+            select(prospects.c.company_name, prospects.c.company_size).where(prospects.c.id == row.thread_key)
+        ).one()
         limit = the_owner(conn).approval_limits.ask_below_people
-        return (f"Exception for your written approval: {who.company_name} has {who.company_size} people, and an order from a company under "
-                f"{limit} people needs it." + (f' Your rule says: "{rule[:700]}"' if rule else "")
-                + " The price is the one in force, with no discount. Do you approve this one order? Without your yes I do not place it.")
+        return (
+            f"Exception for your written approval: {who.company_name} has {who.company_size} people, and an order from"
+            f" a company under {limit} people needs it."
+            + (f' Your rule says: "{rule[:700]}"' if rule else "")
+            + " The price is the one in force, with no discount. Do you approve this one order? Without your yes I do"
+            " not place it."
+        )
 
     def owes(self, conn: Connection, thread: str) -> bool:
-        """Whether the customer list still lacks something about this thread, or about anybody when it is the market's own."""
+        """Whether the customer list still lacks something about this thread, or about anybody when it is the market's
+        own.
+        """
         who = find(conn, thread)
         return bool(owed(conn, who.company if who else None))
 

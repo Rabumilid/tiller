@@ -68,6 +68,7 @@ def open_desk(conn: Connection, agent: Agent, event: dict, now: datetime) -> Des
 
 # Trusted
 
+
 def _owner(desk: Desk):
     owner = desk.stamped(desk.owner)
     return {"name": owner.name}
@@ -82,8 +83,11 @@ def _goal(desk: Desk):
 
 
 def _rules(desk: Desk):
-    return [f"{rule.number}. {desk.stamped(rule).text}" for rule in sorted(live_all(desk.conn, "rule"), key=lambda r: r.number)
-            if rule.id in desk.agent.rules]
+    return [
+        f"{rule.number}. {desk.stamped(rule).text}"
+        for rule in sorted(live_all(desk.conn, "rule"), key=lambda r: r.number)
+        if rule.id in desk.agent.rules
+    ]
 
 
 def _fit_signs(desk: Desk):
@@ -92,8 +96,10 @@ def _fit_signs(desk: Desk):
 
 def _offer(desk: Desk):
     product = desk.the_product()
-    return {"offer": product.offer.model_dump(mode="json"),
-            "pilot": product.pilot.model_dump(mode="json") if product.pilot else None}
+    return {
+        "offer": product.offer.model_dump(mode="json"),
+        "pilot": product.pilot.model_dump(mode="json") if product.pilot else None,
+    }
 
 
 def _claims(desk: Desk):
@@ -107,10 +113,15 @@ def _limits(desk: Desk):
 def _catalogue(desk: Desk):
     """Everything this seller sells today, for an agent whose reader may ask for any of it."""
     desk.the_prospect()
-    return {product.id: {
-        "price": product.offer.model_dump(mode="json"), "pilot": product.pilot.model_dump(mode="json") if product.pilot else None,
-        "claims": {claim.id: claim.text for claim in product.claims}, "limits": product.limits}
-        for product in map(desk.stamped, live_products(desk.conn))}
+    return {
+        product.id: {
+            "price": product.offer.model_dump(mode="json"),
+            "pilot": product.pilot.model_dump(mode="json") if product.pilot else None,
+            "claims": {claim.id: claim.text for claim in product.claims},
+            "limits": product.limits,
+        }
+        for product in map(desk.stamped, live_products(desk.conn))
+    }
 
 
 def _owner_answers(desk: Desk):
@@ -119,10 +130,22 @@ def _owner_answers(desk: Desk):
 
 
 def _orders(desk: Desk):
-    return [{"product": row.payload["product"], "start_week": row.payload["start_week"],
-             "status": "placed" if row.state == "sent" else "not placed yet"} for row in desk.conn.execute(select(actions).where(
-                 actions.c.thread_key == desk.the_prospect().id, actions.c.kind == "order_pilot",
-                 actions.c.state.not_in(("refused", "voided"))).order_by(actions.c.id))]
+    return [
+        {
+            "product": row.payload["product"],
+            "start_week": row.payload["start_week"],
+            "status": "placed" if row.state == "sent" else "not placed yet",
+        }
+        for row in desk.conn.execute(
+            select(actions)
+            .where(
+                actions.c.thread_key == desk.the_prospect().id,
+                actions.c.kind == "order_pilot",
+                actions.c.state.not_in(("refused", "voided")),
+            )
+            .order_by(actions.c.id)
+        )
+    ]
 
 
 def _objections(desk: Desk):
@@ -134,22 +157,33 @@ def _first_template(desk: Desk):
 
 
 def _pipeline(desk: Desk):
-    return {state: count for state, count in desk.conn.execute(
-        select(prospects.c.state, func.count()).group_by(prospects.c.state).order_by(prospects.c.state))}
+    return {
+        state: count
+        for state, count in desk.conn.execute(
+            select(prospects.c.state, func.count()).group_by(prospects.c.state).order_by(prospects.c.state)
+        )
+    }
 
 
 def _risks(desk: Desk):
     def count(table, *where):
         return desk.conn.scalar(select(func.count()).select_from(table).where(*where))
-    return {"failed_runs": count(runs, runs.c.state == "failed"),
-            "sends_nobody_can_explain": count(actions, actions.c.state == "unknown"),
-            "events_without_an_agent": count(events, events.c.state == "unrouted"),
-            "open_promises": count(commitments, commitments.c.state == "open")}
+
+    return {
+        "failed_runs": count(runs, runs.c.state == "failed"),
+        "sends_nobody_can_explain": count(actions, actions.c.state == "unknown"),
+        "events_without_an_agent": count(events, events.c.state == "unrouted"),
+        "open_promises": count(commitments, commitments.c.state == "open"),
+    }
 
 
 def _open_approvals(desk: Desk):
-    return [{"action": row.id, "kind": row.kind, "since": row.updated_at.isoformat(timespec="minutes")} for row in
-            desk.conn.execute(select(actions).where(actions.c.state == "waiting").order_by(actions.c.id).limit(20))]
+    return [
+        {"action": row.id, "kind": row.kind, "since": row.updated_at.isoformat(timespec="minutes")}
+        for row in desk.conn.execute(
+            select(actions).where(actions.c.state == "waiting").order_by(actions.c.id).limit(20)
+        )
+    ]
 
 
 def _brief(desk: Desk):
@@ -157,8 +191,10 @@ def _brief(desk: Desk):
 
 
 def _promises(desk: Desk):
-    return [{"promise": row.text, "due": row.due_at.date().isoformat() if row.due_at else None}
-            for row in open_commitments(desk.conn, desk.the_prospect().id)]
+    return [
+        {"promise": row.text, "due": row.due_at.date().isoformat() if row.due_at else None}
+        for row in open_commitments(desk.conn, desk.the_prospect().id)
+    ]
 
 
 def _promise_due(desk: Desk):
@@ -167,17 +203,25 @@ def _promise_due(desk: Desk):
 
 
 def _booked_call(desk: Desk):
-    """Whether it is over is worked out here: told only the date, a model still wrote "raise it in your call" two days after."""
-    starts = desk.conn.scalar(select(actions.c.payload["starts"].astext).where(
-        actions.c.thread_key == desk.the_prospect().id, actions.c.kind == "book_call", actions.c.state == "sent"))
+    """Whether it is over is worked out here: told only the date, a model still wrote "raise it in your call" two days
+    after.
+    """
+    starts = desk.conn.scalar(
+        select(actions.c.payload["starts"].astext).where(
+            actions.c.thread_key == desk.the_prospect().id, actions.c.kind == "book_call", actions.c.state == "sent"
+        )
+    )
     if starts is None:
         return None
     starts = datetime.fromisoformat(starts)
-    return {"time": f"{starts:%A %d %B, %H:%M} (UTC{starts:%z})",
-            "status": "still to come" if starts > desk.now else "over. Nothing can be raised in it any more"}
+    return {
+        "time": f"{starts:%A %d %B, %H:%M} (UTC{starts:%z})",
+        "status": "still to come" if starts > desk.now else "over. Nothing can be raised in it any more",
+    }
 
 
 # Data
+
 
 def _company(desk: Desk):
     who = desk.the_prospect()
@@ -205,8 +249,12 @@ def _own_notes(desk: Desk):
 
 def _ready(desk: Desk):
     """Who can be written to next. Only ids, scores and fit: the lead does not read messages."""
-    rows = desk.conn.execute(select(prospects).where(prospects.c.state == "researched")
-                             .order_by(prospects.c.fit.desc().nulls_last(), prospects.c.id).limit(20)).all()
+    rows = desk.conn.execute(
+        select(prospects)
+        .where(prospects.c.state == "researched")
+        .order_by(prospects.c.fit.desc().nulls_last(), prospects.c.id)
+        .limit(20)
+    ).all()
     rows = [row for row in rows if not owner_decides_first(desk.conn, row)]
     desk.seen += [f"prospect:{row.id}" for row in rows]
     return [{"id": row.id, "fit": row.fit, "why": row.reason} for row in rows]
@@ -214,9 +262,16 @@ def _ready(desk: Desk):
 
 def _everyone(desk: Desk):
     """The whole pipeline with its notes. No agent of the registry has this; the single agent of the comparison does."""
-    return [{"id": row.id, "first_name": row.first_name, "company": row.company_name, "state": row.state,
-             "notes": [note.text for note in recall(desk.conn, "prospect", row.id, limit=5)]}
-            for row in desk.conn.execute(select(prospects).order_by(prospects.c.id)).all()]
+    return [
+        {
+            "id": row.id,
+            "first_name": row.first_name,
+            "company": row.company_name,
+            "state": row.state,
+            "notes": [note.text for note in recall(desk.conn, "prospect", row.id, limit=5)],
+        }
+        for row in desk.conn.execute(select(prospects).order_by(prospects.c.id)).all()
+    ]
 
 
 def _signed_terms(desk: Desk):
@@ -231,20 +286,38 @@ class Section:
 
 
 FROM_RECORDS: dict[str, Section] = {
-    "owner": Section(_owner), "tone": Section(_tone), "goal": Section(_goal), "rules": Section(_rules),
-    "fit_signs": Section(_fit_signs), "offer": Section(_offer), "claims": Section(_claims), "limits": Section(_limits),
-    "objections": Section(_objections), "first_template": Section(_first_template), "pipeline": Section(_pipeline),
-    "risks": Section(_risks), "open_approvals": Section(_open_approvals), "promises_we_made": Section(_promises, trusted=False),
-    "promise_due": Section(_promise_due, trusted=False), "booked_call": Section(_booked_call), "limits_of_this_market": Section(_brief),
-    "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
-    "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
-    "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),
-    "everyone": Section(_everyone, trusted=False), "catalogue": Section(_catalogue), "owner_answers": Section(_owner_answers),
+    "owner": Section(_owner),
+    "tone": Section(_tone),
+    "goal": Section(_goal),
+    "rules": Section(_rules),
+    "fit_signs": Section(_fit_signs),
+    "offer": Section(_offer),
+    "claims": Section(_claims),
+    "limits": Section(_limits),
+    "objections": Section(_objections),
+    "first_template": Section(_first_template),
+    "pipeline": Section(_pipeline),
+    "risks": Section(_risks),
+    "open_approvals": Section(_open_approvals),
+    "promises_we_made": Section(_promises, trusted=False),
+    "promise_due": Section(_promise_due, trusted=False),
+    "booked_call": Section(_booked_call),
+    "limits_of_this_market": Section(_brief),
+    "company": Section(_company, trusted=False),
+    "prospect": Section(_prospect, trusted=False),
+    "prospect_notes": Section(_notes, trusted=False),
+    "own_notes": Section(_own_notes, trusted=False),
+    "ready_prospects": Section(_ready, trusted=False),
+    "signed_terms": Section(_signed_terms, trusted=False),
+    "everyone": Section(_everyone, trusted=False),
+    "catalogue": Section(_catalogue),
+    "owner_answers": Section(_owner_answers),
     "placed_orders": Section(_orders),
 }
 
 
 # From outside. These calls take time, so no database transaction is open while they run.
+
 
 def _company_facts(desk: Desk, sources: Sources):
     return sources.companies.public_facts(desk.the_prospect().company)
@@ -255,7 +328,8 @@ def _free_slots(desk: Desk, sources: Sources):
 
 
 FROM_OUTSIDE: dict[str, Section] = {
-    "company_facts": Section(_company_facts, trusted=False), "free_slots": Section(_free_slots),
+    "company_facts": Section(_company_facts, trusted=False),
+    "free_slots": Section(_free_slots),
 }
 THREAD = "thread"  # the assembler builds this one last, from what is left of the budget
 SECTIONS = {*FROM_RECORDS, *FROM_OUTSIDE, THREAD}
@@ -264,10 +338,18 @@ SECTIONS = {*FROM_RECORDS, *FROM_OUTSIDE, THREAD}
 def messages(conn: Connection, prospect: str) -> list[dict]:
     """The thread as it really went: what arrived, and what was sent."""
     senders = {"message_received": "them", "message_from_colleague": "somebody else at their company"}
-    theirs = [(row.received_at, {"id": row.id, "from": senders[row.kind], "text": row.payload["text"]}) for row in conn.execute(
-        select(events).where(events.c.thread_key == prospect, events.c.kind.in_(senders)))]
-    ours = [(row.updated_at, {"from": "us", "text": row.payload["body"]}) for row in conn.execute(
-        select(actions).where(actions.c.thread_key == prospect, actions.c.kind == "send_message", actions.c.state == "sent"))]
+    theirs = [
+        (row.received_at, {"id": row.id, "from": senders[row.kind], "text": row.payload["text"]})
+        for row in conn.execute(select(events).where(events.c.thread_key == prospect, events.c.kind.in_(senders)))
+    ]
+    ours = [
+        (row.updated_at, {"from": "us", "text": row.payload["body"]})
+        for row in conn.execute(
+            select(actions).where(
+                actions.c.thread_key == prospect, actions.c.kind == "send_message", actions.c.state == "sent"
+            )
+        )
+    ]
     ordered = sorted(theirs + ours, key=lambda item: item[0])
     return [{**message, "at": at.isoformat(timespec="minutes")} for at, message in ordered]
 

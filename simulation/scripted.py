@@ -23,6 +23,11 @@ def scripted_models(engine: Engine, brain: Callable[[list[dict[str, str]]], str]
 
     def make() -> Models:
         script = ScriptedProvider(dict.fromkeys(("economy", "writer", "checker", "summary"), brain))
-        return connect_models(engine, FixedClock(datetime(2026, 12, 7, tzinfo=UTC)), {"openai": script},
-                              {"clock": lambda: seconds[0], "sleep": sleep})
+        return connect_models(
+            engine,
+            FixedClock(datetime(2026, 12, 7, tzinfo=UTC)),
+            {"openai": script},
+            {"clock": lambda: seconds[0], "sleep": sleep},
+        )
+
     return make

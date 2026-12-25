@@ -13,6 +13,7 @@ Independence (hard rule): the examiner never uses a provider the builder uses or
 same product (or run), and the builder never falls back to a provider the examiner has used.
 Providers are reserved before the request is sent, so parallel stages cannot cross.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -23,8 +24,9 @@ import random
 import re
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 from model_router.ledger import Ledger, ModelCall
 from model_router.providers import ProviderError
@@ -32,7 +34,7 @@ from model_router.registry import ModelSpec, Registry, RoutingPolicy
 
 BUILDER, EXAMINER = "builder", "examiner"
 
-Log = Callable[..., None]    # log(kind, **fields)
+Log = Callable[..., None]  # log(kind, **fields)
 
 
 def no_log(kind: str, **fields: Any) -> None:
@@ -42,8 +44,7 @@ def no_log(kind: str, **fields: Any) -> None:
 class StageFallback(Exception):
     """No model produced a usable answer; the caller must apply the stage's safe fallback."""
 
-    def __init__(self, stage: str, reason: str, attempts: list[dict] | None = None,
-                 safe_fallback: str | None = None):
+    def __init__(self, stage: str, reason: str, attempts: list[dict] | None = None, safe_fallback: str | None = None):
         super().__init__(f"{stage}: {reason}")
         self.stage = stage
         self.reason = reason
@@ -165,16 +166,24 @@ def _parse_json(text: str) -> Any:
         i, j = t.find("{"), t.rfind("}")
         if i < 0 or j <= i:
             raise
-        return json.loads(re.sub(r",\s*([}\]])", r"\1", t[i:j + 1]))
+        return json.loads(re.sub(r",\s*([}\]])", r"\1", t[i : j + 1]))
 
 
 class ModelRouter:
-    def __init__(self, registry: Registry, routing: RoutingPolicy, providers: dict[str, Any], *,
-                 ledger: Ledger, log: Log = no_log,
-                 run_id: str = "", product_id: str = "",
-                 clock: Callable[[], float] = time.monotonic,
-                 sleep: Callable[[float], Any] = asyncio.sleep,
-                 rand: Callable[[], float] = random.random):
+    def __init__(
+        self,
+        registry: Registry,
+        routing: RoutingPolicy,
+        providers: dict[str, Any],
+        *,
+        ledger: Ledger,
+        log: Log = no_log,
+        run_id: str = "",
+        product_id: str = "",
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], Any] = asyncio.sleep,
+        rand: Callable[[], float] = random.random,
+    ):
         self.registry, self.routing, self.providers = registry, routing, providers
         self.ledger, self.log = ledger, log
         self.run_id, self.product_id = run_id, product_id
@@ -188,8 +197,13 @@ class ModelRouter:
     def _check_config_change(self) -> None:
         old = self.ledger.get("routing_hash")
         if old != self.routing.content_hash:
-            self.log("routing.change", change="config", old_hash=old,
-                     new_hash=self.routing.content_hash, reason=self.routing.last_change_reason)
+            self.log(
+                "routing.change",
+                change="config",
+                old_hash=old,
+                new_hash=self.routing.content_hash,
+                reason=self.routing.last_change_reason,
+            )
             self.ledger.put("routing_hash", self.routing.content_hash)
 
     def _scope(self) -> str:
@@ -213,7 +227,7 @@ class ModelRouter:
             return None
         return chain[0].maker if chain else None
 
-    builder_primary_provider = builder_primary_maker   # old name
+    builder_primary_provider = builder_primary_maker  # old name
 
     def spent_usd(self) -> float:
         """Real USD spent by this run (actual gateway cost where reported)."""
@@ -223,7 +237,8 @@ class ModelRouter:
     def week_start_ts(now: float | None = None) -> float:
         """Monday 00:00 UTC of the current week (the OpenRouter weekly budget resets Mondays)."""
         import datetime as _dt
-        d = _dt.datetime.fromtimestamp(now if now is not None else time.time(), _dt.timezone.utc)
+
+        d = _dt.datetime.fromtimestamp(now if now is not None else time.time(), _dt.UTC)
         start = (d - _dt.timedelta(days=d.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
         return start.timestamp()
 
@@ -261,9 +276,13 @@ class ModelRouter:
         return "normal"
 
     def budget_state(self) -> dict:
-        return {"run_usd": round(self.spent_usd(), 6), "run_cap": self.routing.budget_usd,
-                "week_usd": round(self.spent_week_usd(), 6),
-                "week_cap": round(self.weekly_spendable(), 6), "paid_level": self.paid_level()}
+        return {
+            "run_usd": round(self.spent_usd(), 6),
+            "run_cap": self.routing.budget_usd,
+            "week_usd": round(self.spent_week_usd(), 6),
+            "week_cap": round(self.weekly_spendable(), 6),
+            "paid_level": self.paid_level(),
+        }
 
     def _paid_block(self, stage: str, m: ModelSpec, est_in: int, max_tokens: int) -> str | None:
         """Pre-call gate for paid models. Returns why the call may not happen, or None."""
@@ -294,8 +313,15 @@ class ModelRouter:
         if key in seen:
             return
         seen.add(key)
-        self.log("routing.change", change="budget_reroute", stage=stage, model=m.id,
-                 maker=m.maker, reason=why, budget=self.budget_state())
+        self.log(
+            "routing.change",
+            change="budget_reroute",
+            stage=stage,
+            model=m.id,
+            maker=m.maker,
+            reason=why,
+            budget=self.budget_state(),
+        )
 
     def spent_tokens(self) -> int:
         return self.ledger.run_tokens(self.run_id) if self.run_id else 0
@@ -320,25 +346,68 @@ class ModelRouter:
     def _calls_today(self, m: ModelSpec) -> int:
         return self.ledger.calls_since(m.id, time.time() - 86400)
 
-    def _log_call(self, *, stage: str, m: ModelSpec | None, outcome: str, latency: float = 0.0,
-                  tin: int = 0, tout: int = 0, cost: float = 0.0, est: bool = False,
-                  cache_hit: bool = False, escalated_from: str | None = None, reason: str = "",
-                  stage_run_id: str | None = None) -> None:
+    def _log_call(
+        self,
+        *,
+        stage: str,
+        m: ModelSpec | None,
+        outcome: str,
+        latency: float = 0.0,
+        tin: int = 0,
+        tout: int = 0,
+        cost: float = 0.0,
+        est: bool = False,
+        cache_hit: bool = False,
+        escalated_from: str | None = None,
+        reason: str = "",
+        stage_run_id: str | None = None,
+    ) -> None:
         provider, model, maker = (m.provider, m.id, m.maker) if m else ("", "", "")
         budget = self.budget_state() if m is not None and m.paid else None
-        self.ledger.record_call(ModelCall(
-            ts=time.time(), run_id=self.run_id, product_id=self.product_id, stage=stage,
-            stage_run_id=stage_run_id, gateway=provider, maker=maker, model=model, outcome=outcome,
-            latency_s=round(latency, 3), tokens_in=tin, tokens_out=tout, cost_usd=cost,
-            cost_estimated=est, cache_hit=cache_hit, escalated_from=escalated_from,
-            reason=reason[:300], budget_state=budget))
+        self.ledger.record_call(
+            ModelCall(
+                ts=time.time(),
+                run_id=self.run_id,
+                product_id=self.product_id,
+                stage=stage,
+                stage_run_id=stage_run_id,
+                gateway=provider,
+                maker=maker,
+                model=model,
+                outcome=outcome,
+                latency_s=round(latency, 3),
+                tokens_in=tin,
+                tokens_out=tout,
+                cost_usd=cost,
+                cost_estimated=est,
+                cache_hit=cache_hit,
+                escalated_from=escalated_from,
+                reason=reason[:300],
+                budget_state=budget,
+            )
+        )
         # event field names avoid "token" (the event log redacts any key containing it)
-        self.log("model.call", stage=stage, provider=provider, gateway=provider, maker=maker,
-                 budget=budget, model=model, outcome=outcome,
-                 latency_s=round(latency, 3), tok_in=tin, tok_out=tout, cost_usd=cost,
-                 cost_estimated=est, cache_hit=cache_hit, escalated_from=escalated_from,
-                 reason=reason[:300], run_id=self.run_id, product_id=self.product_id,
-                 stage_run_id=stage_run_id)
+        self.log(
+            "model.call",
+            stage=stage,
+            provider=provider,
+            gateway=provider,
+            maker=maker,
+            budget=budget,
+            model=model,
+            outcome=outcome,
+            latency_s=round(latency, 3),
+            tok_in=tin,
+            tok_out=tout,
+            cost_usd=cost,
+            cost_estimated=est,
+            cache_hit=cache_hit,
+            escalated_from=escalated_from,
+            reason=reason[:300],
+            run_id=self.run_id,
+            product_id=self.product_id,
+            stage_run_id=stage_run_id,
+        )
 
     # ---------------------------------------------------------------- chain
     def _expand(self, selectors: list[str]) -> list[ModelSpec]:
@@ -351,9 +420,10 @@ class ModelRouter:
             elif kind == "tier":
                 cands = self.registry.in_tier(val, prov or None)
             elif kind == "provider":
-                cands = sorted((m for m in self.registry.models.values() if m.provider == val),
-                               key=lambda m: ("high mid fast".find(m.tiers[0]) if m.tiers else 9,
-                                              m.id))
+                cands = sorted(
+                    (m for m in self.registry.models.values() if m.provider == val),
+                    key=lambda m: ("high mid fast".find(m.tiers[0]) if m.tiers else 9, m.id),
+                )
             else:
                 raise ValueError(f"bad selector {sel!r}")
             for m in cands:
@@ -384,12 +454,10 @@ class ModelRouter:
         level = self.budget_level()
         critical = stage in self.routing.critical_stages
         if level == "stopped":
-            reason = ("kill switch" if self.routing.kill_switch_file.exists()
-                      else "budget exhausted")
+            reason = "kill switch" if self.routing.kill_switch_file.exists() else "budget exhausted"
             raise StageFallback(stage, reason, safe_fallback=pol.safe_fallback)
         if level == "critical_only" and not critical:
-            raise StageFallback(stage, "budget past critical-only threshold",
-                                safe_fallback=pol.safe_fallback)
+            raise StageFallback(stage, "budget past critical-only threshold", safe_fallback=pol.safe_fallback)
         selectors = pol.chain
         if level == "fast_noncritical" and not critical:
             selectors = ["tier:fast"]
@@ -405,14 +473,16 @@ class ModelRouter:
             return []
         return self._filter(stage, self._expand(pol.escalate))
 
-    def _cache_key(self, stage: str, m: ModelSpec | None, messages: list, json_mode: bool,
-                   cache_key: tuple | None) -> str:
-        basis = ["custom", list(cache_key)] if cache_key is not None else \
-            [stage, m.id if m else "", messages, json_mode]
+    def _cache_key(
+        self, stage: str, m: ModelSpec | None, messages: list, json_mode: bool, cache_key: tuple | None
+    ) -> str:
+        basis = (
+            ["custom", list(cache_key)] if cache_key is not None else [stage, m.id if m else "", messages, json_mode]
+        )
         return hashlib.sha256(json.dumps(basis, sort_keys=True, default=str).encode()).hexdigest()
 
     def _cache_get(self, key: str) -> dict | None:
-        if os.environ.get("FACTORY_MODEL_CACHE", "1") == "0":     # rehearsals: every call is real
+        if os.environ.get("FACTORY_MODEL_CACHE", "1") == "0":  # rehearsals: every call is real
             return None
         return self.ledger.cached(key)
 
@@ -422,8 +492,7 @@ class ModelRouter:
     def _breaker(self, m: ModelSpec) -> Breaker:
         if m.id not in self._breakers:
             r = self.routing
-            self._breakers[m.id] = Breaker(r.breaker_errors, r.breaker_window_s, r.breaker_open_s,
-                                           self.clock)
+            self._breakers[m.id] = Breaker(r.breaker_errors, r.breaker_window_s, r.breaker_open_s, self.clock)
         return self._breakers[m.id]
 
     def _bucket(self, m: ModelSpec) -> TokenBucket:
@@ -434,27 +503,52 @@ class ModelRouter:
 
     def _breaker_event(self, m: ModelSpec, change: str | None, stage: str) -> None:
         if change == "open":
-            self.log("routing.change", change="breaker_open", model=m.id, provider=m.provider,
-                     stage=stage, reason=f"{self.routing.breaker_errors} errors within "
-                     f"{self.routing.breaker_window_s:.0f} s; traffic goes to the fallback for "
-                     f"{self.routing.breaker_open_s:.0f} s")
+            self.log(
+                "routing.change",
+                change="breaker_open",
+                model=m.id,
+                provider=m.provider,
+                stage=stage,
+                reason=f"{self.routing.breaker_errors} errors within "
+                f"{self.routing.breaker_window_s:.0f} s; traffic goes to the fallback for "
+                f"{self.routing.breaker_open_s:.0f} s",
+            )
         elif change == "closed":
-            self.log("routing.change", change="breaker_closed", model=m.id, provider=m.provider,
-                     stage=stage, reason="half-open probe succeeded")
+            self.log(
+                "routing.change",
+                change="breaker_closed",
+                model=m.id,
+                provider=m.provider,
+                stage=stage,
+                reason="half-open probe succeeded",
+            )
 
     def _note_escalation(self, stage: str) -> None:
         n = self._escalations_by_stage.get(stage, 0) + 1
         self._escalations_by_stage[stage] = n
         if n == 3:
-            self.log("routing.change", change="escalation_pattern", stage=stage,
-                     reason=f"{n} escalations in this run: the stage's primary model is not "
-                     "good enough for it; consider starting it one tier higher")
+            self.log(
+                "routing.change",
+                change="escalation_pattern",
+                stage=stage,
+                reason=f"{n} escalations in this run: the stage's primary model is not "
+                "good enough for it; consider starting it one tier higher",
+            )
 
     # ---------------------------------------------------------------- call
-    async def call(self, stage: str, messages: list[dict[str, str]], *, json_mode: bool = True,
-                   validate: Callable[[Any], None] | None = None, cache_key: tuple | None = None,
-                   stage_run_id: str | None = None, max_tokens: int | None = None,
-                   escalate_from: str | None = None, escalate_reason: str = "") -> CallResult:
+    async def call(
+        self,
+        stage: str,
+        messages: list[dict[str, str]],
+        *,
+        json_mode: bool = True,
+        validate: Callable[[Any], None] | None = None,
+        cache_key: tuple | None = None,
+        stage_run_id: str | None = None,
+        max_tokens: int | None = None,
+        escalate_from: str | None = None,
+        escalate_reason: str = "",
+    ) -> CallResult:
         """Failover walks `chain`; an invalid output (or escalate_from) takes the next model from
         `escalate` first, then the rest of the chain. At most max_escalations per call."""
         pol = self.routing.stage(stage)
@@ -472,7 +566,7 @@ class ModelRouter:
             want_escalation = True
             ids = [m.id for m in chain]
             if escalate_from in ids:  # chain models up to and including it count as tried
-                tried.update(ids[:ids.index(escalate_from) + 1])
+                tried.update(ids[: ids.index(escalate_from) + 1])
         deadline = self.clock() + pol.timeout_s
         est_tokens = sum(len(m_["content"]) for m_ in messages) // 4 + max_tokens
 
@@ -531,22 +625,29 @@ class ModelRouter:
                 t0 = self.clock()
                 attempt_s = min(remaining, pol.attempt_timeout_s or remaining)
                 try:
-                    reply = await provider.complete(m, messages, json_mode=json_mode,
-                                                    timeout_s=attempt_s, max_tokens=max_tokens,
-                                                    stage=stage,
-                                                    reasoning_effort=pol.reasoning_effort)
+                    reply = await provider.complete(
+                        m,
+                        messages,
+                        json_mode=json_mode,
+                        timeout_s=attempt_s,
+                        max_tokens=max_tokens,
+                        stage=stage,
+                        reasoning_effort=pol.reasoning_effort,
+                    )
                 except ProviderError as e:
                     lat = self.clock() - t0
                     outcome = {"rate_limit": "rate_limited"}.get(e.kind, e.kind)
-                    self._log_call(stage=stage, m=m, outcome=outcome, latency=lat, reason=str(e),
-                                   stage_run_id=stage_run_id)
+                    self._log_call(
+                        stage=stage, m=m, outcome=outcome, latency=lat, reason=str(e), stage_run_id=stage_run_id
+                    )
                     attempts.append({"model": m.id, "outcome": outcome, "reason": str(e)})
                     self._breaker_event(m, br.error(), stage)
-                    if e.kind == "rate_limit" and rl_try < self.routing.rl_retries \
-                            and br.state == "closed":
-                        backoff = e.retry_after if e.retry_after is not None else \
-                            min(self.routing.rl_max_s, self.routing.rl_base_s * 2 ** rl_try) \
-                            * (0.5 + self.rand())
+                    if e.kind == "rate_limit" and rl_try < self.routing.rl_retries and br.state == "closed":
+                        backoff = (
+                            e.retry_after
+                            if e.retry_after is not None
+                            else min(self.routing.rl_max_s, self.routing.rl_base_s * 2**rl_try) * (0.5 + self.rand())
+                        )
                         if backoff < deadline - self.clock():
                             await self.sleep(backoff)
                             continue
@@ -555,66 +656,103 @@ class ModelRouter:
                 lat = self.clock() - t0
                 self._breaker_event(m, br.success(), stage)
                 actual = getattr(reply, "cost_usd", None)
-                cost, est = (round(actual, 8), False) if actual is not None else \
-                    self.registry.cost(m, reply.tokens_in, reply.tokens_out)
+                cost, est = (
+                    (round(actual, 8), False)
+                    if actual is not None
+                    else self.registry.cost(m, reply.tokens_in, reply.tokens_out)
+                )
                 try:
                     data = _parse_json(reply.text) if json_mode else reply.text
                     if validate:
                         validate(data)
                 except Exception as e:  # invalid output -> escalate
-                    reason = (f"invalid output: {type(e).__name__}: {str(e)[:200]} | "
-                              f"{len(reply.text)} chars, starts {reply.text[:60]!r}")
-                    self._log_call(stage=stage, m=m, outcome="invalid", latency=lat,
-                                   tin=reply.tokens_in, tout=reply.tokens_out, cost=cost, est=est,
-                                   escalated_from=prev_model if escalations else None,
-                                   reason=reason, stage_run_id=stage_run_id)
+                    reason = (
+                        f"invalid output: {type(e).__name__}: {str(e)[:200]} | "
+                        f"{len(reply.text)} chars, starts {reply.text[:60]!r}"
+                    )
+                    self._log_call(
+                        stage=stage,
+                        m=m,
+                        outcome="invalid",
+                        latency=lat,
+                        tin=reply.tokens_in,
+                        tout=reply.tokens_out,
+                        cost=cost,
+                        est=est,
+                        escalated_from=prev_model if escalations else None,
+                        reason=reason,
+                        stage_run_id=stage_run_id,
+                    )
                     attempts.append({"model": m.id, "outcome": "invalid", "reason": reason})
                     if len(escalations) >= self.routing.max_escalations:
-                        raise StageFallback(stage, f"max escalations reached ({reason})", attempts,
-                                            pol.safe_fallback)
+                        raise StageFallback(
+                            stage, f"max escalations reached ({reason})", attempts, pol.safe_fallback
+                        ) from e
                     escalations.append({"from": m.id, "reason": reason})
                     self._note_escalation(stage)
                     prev_model = m.id
                     want_escalation = True
                     break
-                self._log_call(stage=stage, m=m, outcome="ok", latency=lat, tin=reply.tokens_in,
-                               tout=reply.tokens_out, cost=cost, est=est,
-                               escalated_from=escalations[-1]["from"] if escalations else None,
-                               reason=escalations[-1]["reason"] if escalations else pol.reason,
-                               stage_run_id=stage_run_id)
+                self._log_call(
+                    stage=stage,
+                    m=m,
+                    outcome="ok",
+                    latency=lat,
+                    tin=reply.tokens_in,
+                    tout=reply.tokens_out,
+                    cost=cost,
+                    est=est,
+                    escalated_from=escalations[-1]["from"] if escalations else None,
+                    reason=escalations[-1]["reason"] if escalations else pol.reason,
+                    stage_run_id=stage_run_id,
+                )
                 attempts.append({"model": m.id, "outcome": "ok"})
-                payload = {"text": reply.text, "model_id": m.id, "provider": m.provider,
-                           "json": json_mode, "tokens_in": reply.tokens_in,
-                           "tokens_out": reply.tokens_out}
-                self._cache_put(self._cache_key(stage, m, messages, json_mode, cache_key), stage,
-                                m.id, payload)
-                return CallResult(reply.text, data, m.id, m.provider, reply.tokens_in,
-                                  reply.tokens_out, cost, est, lat, False, escalations, attempts)
-        raise StageFallback(stage, "no model produced a usable answer", attempts,
-                            pol.safe_fallback)
+                payload = {
+                    "text": reply.text,
+                    "model_id": m.id,
+                    "provider": m.provider,
+                    "json": json_mode,
+                    "tokens_in": reply.tokens_in,
+                    "tokens_out": reply.tokens_out,
+                }
+                self._cache_put(self._cache_key(stage, m, messages, json_mode, cache_key), stage, m.id, payload)
+                return CallResult(
+                    reply.text,
+                    data,
+                    m.id,
+                    m.provider,
+                    reply.tokens_in,
+                    reply.tokens_out,
+                    cost,
+                    est,
+                    lat,
+                    False,
+                    escalations,
+                    attempts,
+                )
+        raise StageFallback(stage, "no model produced a usable answer", attempts, pol.safe_fallback)
 
     def _guard_independence(self, stage: str, m: ModelSpec) -> None:
         """Last check before any request leaves: reserve the provider for this role."""
-        never = set(self.routing.stage(stage).never_providers) if stage in self.routing.stages \
-            else set()
+        never = set(self.routing.stage(stage).never_providers) if stage in self.routing.stages else set()
         if m.provider in never:
             raise IndependenceViolation(f"{stage} may never use provider {m.provider}")
         if stage == EXAMINER:
             banned = self._reserved(BUILDER) | {p for p in [self.builder_primary_maker()] if p}
             if m.maker in banned:
-                raise IndependenceViolation(f"examiner may not use builder maker {m.maker} "
-                                            f"(model {m.id} via {m.provider})")
+                raise IndependenceViolation(
+                    f"examiner may not use builder maker {m.maker} (model {m.id} via {m.provider})"
+                )
             self._reserve(EXAMINER, m.maker)
         elif stage == BUILDER:
             if m.maker in self._reserved(EXAMINER):
-                raise IndependenceViolation(f"builder may not use examiner maker {m.maker} "
-                                            f"(model {m.id} via {m.provider})")
+                raise IndependenceViolation(
+                    f"builder may not use examiner maker {m.maker} (model {m.id} via {m.provider})"
+                )
             self._reserve(BUILDER, m.maker)
 
     def _from_cache(self, stage: str, hit: dict, stage_run_id: str | None) -> CallResult:
         m = self.registry.models.get(hit["model_id"])
-        self._log_call(stage=stage, m=m, outcome="ok", cache_hit=True, reason="cache hit",
-                       stage_run_id=stage_run_id)
+        self._log_call(stage=stage, m=m, outcome="ok", cache_hit=True, reason="cache hit", stage_run_id=stage_run_id)
         data = _parse_json(hit["text"]) if hit.get("json") else hit["text"]
-        return CallResult(hit["text"], data, hit["model_id"], hit["provider"], 0, 0, 0.0, False,
-                          0.0, True)
+        return CallResult(hit["text"], data, hit["model_id"], hit["provider"], 0, 0, 0.0, False, 0.0, True)

@@ -36,6 +36,7 @@ class EffectPort(Protocol):
 
 # What agents may read from the outside.
 
+
 @dataclass(frozen=True)
 class Slot:
     id: str

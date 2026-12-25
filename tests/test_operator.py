@@ -20,14 +20,30 @@ from tiller.api.wiring import Settings, new_session, prepare
 
 NOW = datetime(2026, 12, 21, 6, 0, tzinfo=UTC)
 CHECK = {  # exactly what a contract check sent on 2026-12-23
-    "start_session": {"goal": {"text": "check-text", "measure": "check-measure"}, "brief": "check-brief",
-                      "world": {"mcp_url": "check-mcp_url", "expires_at": "2026-01-05T08:00:00+00:00"},
-                      "run_id": "check-run_id", "client_name": "check-client_name", "virtual_now": "2026-01-05T08:00:00+00:00"},
-    "deliver": {"kind": "check-kind", "payload": {}, "event_id": "check-event_id", "virtual_now": "2026-01-05T08:00:00+00:00"},
+    "start_session": {
+        "goal": {"text": "check-text", "measure": "check-measure"},
+        "brief": "check-brief",
+        "world": {"mcp_url": "check-mcp_url", "expires_at": "2026-01-05T08:00:00+00:00"},
+        "run_id": "check-run_id",
+        "client_name": "check-client_name",
+        "virtual_now": "2026-01-05T08:00:00+00:00",
+    },
+    "deliver": {
+        "kind": "check-kind",
+        "payload": {},
+        "event_id": "check-event_id",
+        "virtual_now": "2026-01-05T08:00:00+00:00",
+    },
     "stop": {"reason": "check-reason", "stop_id": "check-stop_id", "virtual_now": "2026-01-05T08:00:00+00:00"},
 }
-PRIYA = {"id": "priya", "company": "fernlight", "company_name": "Fernlight", "first_name": "Priya",
-         "role": "Head of engineering", "email": "priya@fernlight.example"}
+PRIYA = {
+    "id": "priya",
+    "company": "fernlight",
+    "company_name": "Fernlight",
+    "first_name": "Priya",
+    "role": "Head of engineering",
+    "email": "priya@fernlight.example",
+}
 numbers = count(1)
 
 
@@ -65,16 +81,32 @@ class Market:
         self.operator.close()
 
     def start(self):
-        world = {"mcp_url": "https://market.test/mcp", "token": "secret-door-token", "expires_at": "2027-01-01T00:00:00Z"}
-        return self.inbox.ask("start_session", {
-            "run_id": self.run, "client_name": "Millrace", "goal": {"text": "Book calls", "measure": "calls", "target": 6},
-            "brief": self.brief, "world": world, "virtual_now": self.now.isoformat()}, run_id=self.run)
+        world = {
+            "mcp_url": "https://market.test/mcp",
+            "token": "secret-door-token",
+            "expires_at": "2027-01-01T00:00:00Z",
+        }
+        return self.inbox.ask(
+            "start_session",
+            {
+                "run_id": self.run,
+                "client_name": "Millrace",
+                "goal": {"text": "Book calls", "measure": "calls", "target": 6},
+                "brief": self.brief,
+                "world": world,
+                "virtual_now": self.now.isoformat(),
+            },
+            run_id=self.run,
+        )
 
     def event(self, kind, payload, *, id=None, after=timedelta(minutes=30)):
         self.now += after
         id = id or f"e{next(self.events)}"
-        return self.inbox.ask("deliver", {"event_id": id, "kind": kind, "payload": payload,
-                                          "virtual_now": self.now.isoformat()}, run_id=self.run)["status"]
+        return self.inbox.ask(
+            "deliver",
+            {"event_id": id, "kind": kind, "payload": payload, "virtual_now": self.now.isoformat()},
+            run_id=self.run,
+        )["status"]
 
     def writes(self, body, **options):
         return self.event("mail.received", {"from": PRIYA["email"], "subject": "Re: Rules", "text": body}, **options)
@@ -100,7 +132,12 @@ def market(db_url, session_engine, tmp_path, monkeypatch):
 
 def test_a_contract_check_passes_without_a_run(market):
     ask = market.inbox.ask
-    assert ask("describe", kind="health") == {"contract": "operator", "contract_version": "1", "name": "tiller", "version": "0.3.0"}
+    assert ask("describe", kind="health") == {
+        "contract": "operator",
+        "contract_version": "1",
+        "name": "tiller",
+        "version": "0.3.0",
+    }
     for _ in range(2):
         assert ask("start_session", CHECK["start_session"]) == {"accepted": True}
         assert ask("deliver", CHECK["deliver"]) == {"event_id": "check-event_id", "status": "ignored"}
@@ -108,7 +145,10 @@ def test_a_contract_check_passes_without_a_run(market):
         assert ask("stop", CHECK["stop"]) == {"stopped": True}
     assert market.operator.sessions == {}
     assert ask("dance")["error"]["code"] == "unknown_tool"
-    assert ask("deliver", {"event_id": "e"})["error"] == {"code": "invalid_arguments", "message": "check kind, payload, virtual_now"}
+    assert ask("deliver", {"event_id": "e"})["error"] == {
+        "code": "invalid_arguments",
+        "message": "check kind, payload, virtual_now",
+    }
 
 
 def test_one_prospect_from_the_listing_to_a_booked_call(market):

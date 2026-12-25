@@ -11,8 +11,9 @@ def set_kill_switch(conn: Connection, clock: Clock, *, on: bool, by: str) -> Non
     if not on:
         require_owner(conn, by)
     values = {"is_on": on, "changed_by": by, "changed_at": clock.now()}
-    conn.execute(insert(switches).values(name="kill", **values)
-                 .on_conflict_do_update(index_elements=["name"], set_=values))
+    conn.execute(
+        insert(switches).values(name="kill", **values).on_conflict_do_update(index_elements=["name"], set_=values)
+    )
 
 
 def kill_switch_is_on(conn: Connection) -> bool:

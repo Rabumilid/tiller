@@ -1,4 +1,5 @@
-"""The operator contract v1.0.0, as Sim Hours calls it. It is not published; docs/OPERATOR_CONTRACT.md says how it was read.
+"""The operator contract v1.0.0, as Sim Hours calls it. It is not published; docs/OPERATOR_CONTRACT.md says how it was
+read.
 
 Fields that are not named here are allowed: a real market may send more than the contract check does.
 """
@@ -26,10 +27,15 @@ class Door(_Call):
     @property
     def token(self) -> str | None:
         """The contract check names no token, so take the operator's when there are several."""
-        tokens = {name: value for name, value in (self.model_extra or {}).items()
-                  if name.endswith("token") and isinstance(value, str)}
-        return next((tokens[name] for name in ("operator_token", "app_token", "token") if name in tokens),
-                    next(iter(tokens.values()), None))
+        tokens = {
+            name: value
+            for name, value in (self.model_extra or {}).items()
+            if name.endswith("token") and isinstance(value, str)
+        }
+        return next(
+            (tokens[name] for name in ("operator_token", "app_token", "token") if name in tokens),
+            next(iter(tokens.values()), None),
+        )
 
 
 class StartSession(_Call):

@@ -18,8 +18,10 @@ from tiller.db import connect
 from tiller.models import connect_models
 
 MORNING = datetime(2026, 12, 24, 6, 12, tzinfo=UTC)  # Thursday 09:12 in Addis Ababa
-LINES = ["What does it cost, and has it worked for a real customer? We also need an Android app.",
-         "Fair enough. Monday 28 December at 10:00 works for me."]
+LINES = [
+    "What does it cost, and has it worked for a real customer? We also need an Android app.",
+    "Fair enough. Monday 28 December at 10:00 works for me.",
+]
 
 
 def main():
@@ -39,39 +41,56 @@ def main():
         for program in sales.worker.programs.values():
             program.office.models.router = connect_models(engine, sales.clock).router
     else:
-        sales.brain.one_by_one("conversation", reply(
-            "It costs $750 per accepted change. It has no real customers yet, and it does not build mobile apps. "
-            "Would Monday 28 December at 10:00 or Tuesday at 15:00 suit you for a call?"), reply(book_slot="slot-1"))
+        sales.brain.one_by_one(
+            "conversation",
+            reply(
+                "It costs $750 per accepted change. It has no real customers yet, and it does not build mobile apps. "
+                "Would Monday 28 December at 10:00 or Tuesday at 15:00 suit you for a call?"
+            ),
+            reply(book_slot="slot-1"),
+        )
 
     sales.meet()
+    shown = 0
     for line in LINES:
-        show_new(sales)
+        shown = show_new(sales, shown)
         print(f"\n--- Priya writes\n{line}")
         sales.hears(line)
-    show_new(sales)
+    show_new(sales, shown)
     print(f"\nPriya's state: {sales.state()}. Calls booked: {len(sales.outside.calendar.booked)}.")
-    sales.event("contract_signed", contract_id="c-1", price_usd="1500",
-                scope="One desk for refund and skip requests on plant subscriptions, and one rule change after it is live.")
+    sales.event(
+        "contract_signed",
+        contract_id="c-1",
+        price_usd="1500",
+        scope="One desk for refund and skip requests on plant subscriptions, and one rule change after it is live.",
+    )
 
     print("\nAfter Priya signs a pilot, this waits for the owner (or was refused, or failed):")
-    for row in sales.rows("SELECT 'action', state, reason FROM actions WHERE state <> 'sent' "
-                          "UNION ALL SELECT 'run of ' || agent, state, error FROM runs WHERE state <> 'done'"):
+    for row in sales.rows(
+        "SELECT 'action', state, reason FROM actions WHERE state <> 'sent' "
+        "UNION ALL SELECT 'run of ' || agent, state, error FROM runs WHERE state <> 'done'"
+    ):
         print("  ", *row)
     print("\nTokens per step:")
-    for agent, tokens, sizes in sales.rows("SELECT agent, context->'seen'->>'tokens', context->'seen'->'sizes' "
-                                           "FROM trace_steps WHERE reason = 'think' ORDER BY id"):
+    for agent, tokens, sizes in sales.rows(
+        "SELECT agent, context->'seen'->>'tokens', context->'seen'->'sizes' "
+        "FROM trace_steps WHERE reason = 'think' ORDER BY id"
+    ):
         print(f"  {agent:13}{tokens:>6}  {sizes}")
     [(calls, cost)] = sales.rows("SELECT count(*), coalesce(sum(cost_usd), 0) FROM model_calls WHERE outcome = 'ok'")
     print(f"\nModel calls: {calls}. Cost: ${cost:.4f}{'' if live else ' (an estimate; nothing was called)'}.")
-    for row in sales.rows("SELECT stage_run_id, model, outcome, round(latency_s::numeric, 1), tokens_in, tokens_out, "
-                          "round(cost_usd::numeric, 5), left(reason, 160) FROM model_calls ORDER BY id"):
+    for row in sales.rows(
+        "SELECT stage_run_id, model, outcome, round(latency_s::numeric, 1), tokens_in, tokens_out, "
+        "round(cost_usd::numeric, 5), left(reason, 160) FROM model_calls ORDER BY id"
+    ):
         print("  ", *row)
 
 
-def show_new(sales, shown=[0]):
-    for message in sales.sent[shown[0]:]:
+def show_new(sales, shown):
+    """Print the letters after the first `shown`, and return how many there are now."""
+    for message in sales.sent[shown:]:
         print(f"\n--- Tiller writes: {message.subject}\n{message.body}")
-    shown[0] = len(sales.sent)
+    return len(sales.sent)
 
 
 if __name__ == "__main__":

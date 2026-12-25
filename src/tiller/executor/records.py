@@ -27,8 +27,15 @@ class Note:
         agent = live(conn, "agent", run.agent)
         if agent is None or self.scope not in agent.memory_scopes or self.scope == "business":
             raise PermissionError(f"{run.agent} may not write to the {self.scope} scope")
-        remember(conn, clock, self.scope, self.key, self.text, source=self.source,
-                 trust="observed" if self.scope == "own_work" else "untrusted")
+        remember(
+            conn,
+            clock,
+            self.scope,
+            self.key,
+            self.text,
+            source=self.source,
+            trust="observed" if self.scope == "own_work" else "untrusted",
+        )
 
 
 @dataclass(frozen=True)
@@ -52,7 +59,9 @@ class Handover:
     payload: dict
 
     def save(self, conn: Connection, clock: Clock, run: Run, id: str) -> None:
-        receive(conn, clock, "tiller", f"handover:{id}", self.kind, self.thread_key, {**self.payload, "for_agent": self.to})
+        receive(
+            conn, clock, "tiller", f"handover:{id}", self.kind, self.thread_key, {**self.payload, "for_agent": self.to}
+        )
 
 
 @dataclass(frozen=True)
@@ -81,4 +90,3 @@ class ClaimCheck:
 
     def save(self, conn: Connection, clock: Clock, run: Run, id: str) -> None:
         save_check(conn, clock, self.message, self.findings, self.model)
-

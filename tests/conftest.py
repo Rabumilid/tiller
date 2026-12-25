@@ -34,18 +34,39 @@ def session_engine(db_url):
 
 
 def product(version, price="600"):
-    return Product.model_validate({
-        "id": "delivery-harness", "version": version, "status": "live", "owner": "meron",
-        "fit_signs": ["rule-driven backlog"], "offer": {"price_usd": price, "unit": "accepted change"},
-        "delivery_channel": "factory_v1", "capacity": 1, "limits": ["No mobile apps"],
-    })
+    return Product.model_validate(
+        {
+            "id": "delivery-harness",
+            "version": version,
+            "status": "live",
+            "owner": "meron",
+            "fit_signs": ["rule-driven backlog"],
+            "offer": {"price_usd": price, "unit": "accepted change"},
+            "delivery_channel": "factory_v1",
+            "capacity": 1,
+            "limits": ["No mobile apps"],
+        }
+    )
 
 
-OWNER = Owner.model_validate({
-    "id": "meron", "version": "1.0.0", "name": "Meron", "contacts": ["meron@millrace.example"], "stand_ins": ["dawit"],
-    "goal": {"text": "Book calls", "measure": "calls booked", "target": 6, "starts": "2026-12-07", "ends": "2027-01-03"},
-    "approval_limits": {"max_order_usd": "1500"}, "tone": "Plain",
-})
+OWNER = Owner.model_validate(
+    {
+        "id": "meron",
+        "version": "1.0.0",
+        "name": "Meron",
+        "contacts": ["meron@millrace.example"],
+        "stand_ins": ["dawit"],
+        "goal": {
+            "text": "Book calls",
+            "measure": "calls booked",
+            "target": 6,
+            "starts": "2026-12-07",
+            "ends": "2027-01-03",
+        },
+        "approval_limits": {"max_order_usd": "1500"},
+        "tone": "Plain",
+    }
+)
 
 
 def seed(engine):
@@ -77,21 +98,27 @@ def clock():
 @pytest.fixture
 def new_price(engine, clock):
     """Put version 1.1.0 live, at $750."""
+
     def change():
         with engine.begin() as conn:
             save_version(conn, clock, product("1.1.0", "750"))
             make_live(conn, product("1.1.0", "750"))
+
     return change
 
 
 @pytest.fixture
 def row(engine):
     """The one action row, or the one for an intent key."""
+
     def read(key=None):
         with engine.connect() as conn:
-            rows = conn.execute(text("SELECT * FROM actions WHERE CAST(:k AS text) IS NULL OR intent_key = :k"), {"k": key}).all()
+            rows = conn.execute(
+                text("SELECT * FROM actions WHERE CAST(:k AS text) IS NULL OR intent_key = :k"), {"k": key}
+            ).all()
         assert len(rows) == 1
         return rows[0]
+
     return read
 
 

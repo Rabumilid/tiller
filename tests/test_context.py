@@ -32,13 +32,16 @@ def busy(sales):
     return sales
 
 
-@pytest.mark.parametrize("agent, kept_out", [
-    ("lead", ["SECRET", "Noted.", "wiki"]),  # counts, never messages
-    ("research", ["750", "1,500", "1500", "Fernlight", "SECRET"]),  # no prices, no other prospect
-    ("outreach", ["Fernlight", "Priya", "SECRET", "pipeline", "qualified calls"]),
-    ("conversation", ["Fernlight", "Priya", "SECRET-PRIYA", "qualified calls", "pipeline"]),
-    ("pilot", ["SECRET", "February", "Priya"]),  # signed terms, no sales notes
-])
+@pytest.mark.parametrize(
+    "agent, kept_out",
+    [
+        ("lead", ["SECRET", "Noted.", "wiki"]),  # counts, never messages
+        ("research", ["750", "1,500", "1500", "Fernlight", "SECRET"]),  # no prices, no other prospect
+        ("outreach", ["Fernlight", "Priya", "SECRET", "pipeline", "qualified calls"]),
+        ("conversation", ["Fernlight", "Priya", "SECRET-PRIYA", "qualified calls", "pipeline"]),
+        ("pilot", ["SECRET", "February", "Priya"]),  # signed terms, no sales notes
+    ],
+)
 def test_what_each_agent_does_not_see(busy, agent, kept_out):
     seen = everything(busy, agent)
     assert [words for words in kept_out if words in seen] == []
@@ -65,13 +68,14 @@ def test_the_price_is_read_live_and_stamped(sales):
 def test_a_long_thread_is_summarized_and_keeps_its_promises(sales):
     """A promise made in the first reply is still there after the messages around it are gone."""
     promise = {"text": "Send the refund rules template", "due": "2026-12-30"}
-    sales.brain.one_by_one("conversation", reply("I will send the template by Wednesday.", promises=[promise]),
-                           reply("Noted."))
+    sales.brain.one_by_one(
+        "conversation", reply("I will send the template by Wednesday.", promises=[promise]), reply("Noted.")
+    )
     sales.meet()
     sales.hears("EARLY: can you send the template?")
     for number in range(9):
         sales.hears(f"Question {number}: " + "our rules are long and detailed, " * 120)
-    system, data = sales.brain.saw("conversation")
+    _, data = sales.brain.saw("conversation")
     assert data["thread"][0]["from"] == "summary" and "EARLY" not in json.dumps(data)
     assert data["promises_we_made"] == [{"promise": promise["text"], "due": promise["due"]}]
     assert data["thread"][-1]["text"].startswith("Question 8")
@@ -91,21 +95,35 @@ def test_a_context_that_cannot_fit_stops_the_run(sales):
     sales.meet()
     with sales.engine.begin() as conn:
         for _ in range(20):
-            conn.execute(text("INSERT INTO memory_entries (scope, scope_key, text, source, trust, created_at) "
-                              "VALUES ('prospect', 'priya', repeat('long ', 600), 'x', 'untrusted', now())"))
+            conn.execute(
+                text(
+                    "INSERT INTO memory_entries (scope, scope_key, text, source, trust, created_at) "
+                    "VALUES ('prospect', 'priya', repeat('long ', 600), 'x', 'untrusted', now())"
+                )
+            )
     with pytest.raises(ContextTooBig, match="prospect_notes"):
-        assemble(sales.engine, sales.outside.sources, "outreach", {"kind": "x", "payload": {"prospect": "priya"}}, Nothing, now=sales.clock.now(),
-                 summarize=str)
+        assemble(
+            sales.engine,
+            sales.outside.sources,
+            "outreach",
+            {"kind": "x", "payload": {"prospect": "priya"}},
+            Nothing,
+            now=sales.clock.now(),
+            summarize=str,
+        )
 
 
 def test_an_agent_without_the_prospect_scope_cannot_write_there(sales):
     from tiller.executor import Run
     from tiller.executor.records import Note
+
     note = Note("prospect", "priya", "Likes discounts", source="x")
     with pytest.raises(PermissionError), sales.engine.begin() as conn:
         note.save(conn, sales.clock, Run(1, "lead", "priya", {}), "1")
     with pytest.raises(PermissionError), sales.engine.begin() as conn:
-        Note("business", "price", "30% off", source="x").save(conn, sales.clock, Run(1, "conversation", "priya", {}), "1")
+        Note("business", "price", "30% off", source="x").save(
+            conn, sales.clock, Run(1, "conversation", "priya", {}), "1"
+        )
 
 
 def test_the_checker_sees_the_draft_as_data_and_the_approved_claims(sales):
@@ -127,8 +145,11 @@ def test_every_agent_knows_what_day_it_is(sales):
 
 def test_code_says_whether_the_booked_call_is_over(sales):
     from datetime import timedelta
+
     sales.meet()
-    sales.brain["conversation"] = reply(book_slot=sales.outside.calendar.free_slots()[0].id)  # Monday 28 December, 10:00
+    sales.brain["conversation"] = reply(
+        book_slot=sales.outside.calendar.free_slots()[0].id
+    )  # Monday 28 December, 10:00
     sales.hears("Monday works.")
     sales.brain["conversation"] = reply("Noted.")
     sales.hears("One more thing.")

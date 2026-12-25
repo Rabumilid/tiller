@@ -39,7 +39,8 @@ class Promise(Strict):
     due: date | None = None
 
 
-KEEPS_A_PROMISE = "promise"  # the campaign of a message that keeps one. Its step is the number of the promise, so it goes out once
+# The campaign of a message that keeps a promise. Its step is the number of the promise, so it goes out once.
+KEEPS_A_PROMISE = "promise"
 
 
 class SendMessage(_Action):
@@ -96,7 +97,8 @@ class OrderPilot(_Action):
         return f"pilot:{self.contract_id}"
 
 
-# What code writes down in the seller's customer list, and tells the owner. No agent proposes these, so the gate never sees them.
+# What code writes down in the seller's customer list, and tells the owner. No agent proposes these, so the gate never
+# sees them.
 
 Stage = Literal["contacted", "qualified", "call_booked", "handed_to_owner", "declined", "opted_out"]
 
@@ -172,7 +174,16 @@ class PublishPost(_Action):
 
 BY_CODE = ("update_lead", "record_opt_out", "record_contact", "apply_policy", "tell_owner", "publish_post")
 
-Action = Annotated[SendMessage | BookCall | OrderPilot | UpdateLead | RecordOptOut | RecordContact | ApplyPolicy | TellOwner
-                   | PublishPost,
-                   Field(discriminator="kind")]
+Action = Annotated[
+    SendMessage
+    | BookCall
+    | OrderPilot
+    | UpdateLead
+    | RecordOptOut
+    | RecordContact
+    | ApplyPolicy
+    | TellOwner
+    | PublishPost,
+    Field(discriminator="kind"),
+]
 parse_action = TypeAdapter(Action).validate_python

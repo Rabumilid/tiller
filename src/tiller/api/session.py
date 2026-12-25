@@ -51,9 +51,18 @@ class Market:
 
 
 class Session:
-    def __init__(self, run_id: str, engine: Engine, clock: MarketClock, *, open_market: Callable[[Clock], Market],
-                 models: Callable[[], Models], on_market: Callable[[Market], None] = lambda market: None,
-                 product: str = "delivery-harness", brief: str = ""):
+    def __init__(
+        self,
+        run_id: str,
+        engine: Engine,
+        clock: MarketClock,
+        *,
+        open_market: Callable[[Clock], Market],
+        models: Callable[[], Models],
+        on_market: Callable[[Market], None] = lambda market: None,
+        product: str = "delivery-harness",
+        brief: str = "",
+    ):
         self.run_id, self.engine, self.clock, self.product = run_id, engine, clock, product
         self._open_market, self._models, self._on_market = open_market, models, on_market
         self.brief = brief.strip()
@@ -83,7 +92,9 @@ class Session:
         with self.engine.begin() as conn:
             # The prefix keeps a market from naming one of Tiller's own triggers, such as contract_signed.
             receive(conn, self.clock, "market", event_id, f"market.{kind}", "market", payload)
-            row = conn.execute(select(events).where(events.c.source == "market", events.c.external_id == event_id)).one()
+            row = conn.execute(
+                select(events).where(events.c.source == "market", events.c.external_id == event_id)
+            ).one()
             read = self._read(conn, row)
         if self.run and row.thread_key == MARKET:
             run_timers(self.engine, self.clock)  # so that whatever this new day brings is there before we wait for it
@@ -133,21 +144,31 @@ class Session:
             time.sleep(0.1)
 
     def _progress(self, event: int) -> str:
-        """Everything from one snapshot: between two reads a send can end or the owner can decide, and then neither read shows
-        the work that is left."""
-        looks = self.run and self.run.must_look  # before the snapshot: once this is false, the snapshot has whatever the look changed
+        """Everything from one snapshot: between two reads a send can end or the owner can decide, and then neither read
+        shows the work that is left.
+        """
+        looks = (
+            self.run and self.run.must_look
+        )  # before the snapshot: once this is false, the snapshot has whatever the look changed
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             thread, state = conn.execute(select(events.c.thread_key, events.c.state).where(events.c.id == event)).one()
             if self.run and self.run.owes(conn, thread):
                 return "going on"
             if self.run and thread == MARKET:
                 return "going on" if looks or _busy(conn) else "done"
-            if state == "new" or conn.scalar(select(or_(
-                    exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
-                    exists().where(events.c.thread_key == thread, events.c.state == "new"),
-                    exists().where(actions.c.thread_key == thread, actions.c.state.in_(("approved", "sending")))))):
+            if state == "new" or conn.scalar(
+                select(
+                    or_(
+                        exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
+                        exists().where(events.c.thread_key == thread, events.c.state == "new"),
+                        exists().where(actions.c.thread_key == thread, actions.c.state.in_(("approved", "sending"))),
+                    )
+                )
+            ):
                 return "going on"
-            waits = self.run and conn.scalar(select(exists().where(actions.c.thread_key == thread, actions.c.state == "waiting")))
+            waits = self.run and conn.scalar(
+                select(exists().where(actions.c.thread_key == thread, actions.c.state == "waiting"))
+            )
             return "waits for the owner" if waits else "done"
 
     # Events of this market
@@ -176,9 +197,11 @@ class Session:
     def _read_what_waited(self) -> None:
         """Events that came before the world was reached, or before their kind was bound, in the order they came."""
         with self.engine.begin() as conn:
-            for row in conn.execute(select(events).where(events.c.source == "market", events.c.state != "handled",
-                                                               events.c.kind.like("market.%"))
-                                    .order_by(events.c.id)).all():
+            for row in conn.execute(
+                select(events)
+                .where(events.c.source == "market", events.c.state != "handled", events.c.kind.like("market.%"))
+                .order_by(events.c.id)
+            ).all():
                 self._read(conn, row)
 
     # The worker's thread
@@ -225,11 +248,20 @@ class Session:
         return self._worker(models)
 
     def _worker(self, models: Models) -> Worker:
-        return make_worker(self.engine, clock=self.clock, lease_clock=SystemClock(), models=models, agents=self.market.agents,
-                           sources=self.market.sources, ports=self.market.ports, send_lease=self.market.send_lease)
+        return make_worker(
+            self.engine,
+            clock=self.clock,
+            lease_clock=SystemClock(),
+            models=models,
+            agents=self.market.agents,
+            sources=self.market.sources,
+            ports=self.market.ports,
+            send_lease=self.market.send_lease,
+        )
 
     def _start_helpers(self, models: Models) -> None:
         """This market does not wait for us, so one slow draft must not hold up everybody else's mail."""
+
         def round_after_round(name: str, one_round: Callable[[], bool | None]) -> None:
             while not self._closing.is_set():
                 try:
@@ -240,9 +272,15 @@ class Session:
                 if not more:
                     self._closing.wait(0.25)
 
-        jobs = [("the owner's desk", self.run.tend)] + [(f"helper {n}", self._worker(models).work_round) for n in range(1, HELPERS + 1)]
+        jobs = [("the owner's desk", self.run.tend)] + [
+            (f"helper {n}", self._worker(models).work_round) for n in range(1, HELPERS + 1)
+        ]
         for name, job in jobs:
-            self._others.append(threading.Thread(target=round_after_round, args=(name, job), name=f"{self.run_id[:8]} {name}", daemon=True))
+            self._others.append(
+                threading.Thread(
+                    target=round_after_round, args=(name, job), name=f"{self.run_id[:8]} {name}", daemon=True
+                )
+            )
             self._others[-1].start()
 
     def _learn_the_brief(self, models: Models) -> None:
@@ -261,7 +299,12 @@ class Session:
 
 
 def _busy(conn: Connection) -> bool:
-    return conn.scalar(select(or_(
-        exists().where(runs.c.state.in_(ACTIVE)),
-        exists().where(events.c.state == "new", events.c.source != "market"),
-        exists().where(actions.c.state.in_(("approved", "sending"))))))
+    return conn.scalar(
+        select(
+            or_(
+                exists().where(runs.c.state.in_(ACTIVE)),
+                exists().where(events.c.state == "new", events.c.source != "market"),
+                exists().where(actions.c.state.in_(("approved", "sending"))),
+            )
+        )
+    )

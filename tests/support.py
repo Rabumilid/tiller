@@ -130,8 +130,13 @@ class HttpMail:
 
 def message(prospect="lucia", step="1", version="1.0.0", **changes):
     fields = {
-        "prospect": prospect, "product": "delivery-harness", "campaign": "week3", "step": step, "to": f"{prospect}@quayline.example",
-        "company": "quayline", "subject": "Fare changes",
+        "prospect": prospect,
+        "product": "delivery-harness",
+        "campaign": "week3",
+        "step": step,
+        "to": f"{prospect}@quayline.example",
+        "company": "quayline",
+        "subject": "Fare changes",
         "body": f"Hello, written fresh as {uuid.uuid4()}",  # a model never writes the same words twice
         "stamps": {"product/delivery-harness": version},
     }
@@ -155,8 +160,9 @@ class Outreach:
             return StepResult("read", {"seen": run.event["kind"]})
         if len(saved) == 1:
             draft = message(run.thread_key, version=run.event["payload"].get("version", "1.0.0"))
-            return StepResult("draft", {"wrote": True}, records=[ClaimCheck(draft, NOTHING_FOUND, None)],
-                              actions=[draft])
+            return StepResult(
+                "draft", {"wrote": True}, records=[ClaimCheck(draft, NOTHING_FOUND, None)], actions=[draft]
+            )
         return StepResult("note", {}, done=True)
 
 
@@ -170,8 +176,9 @@ def ask_the_owner(conn, agent, action):
 
 def make_worker(engine, provider_url, clock, gate=release, **options):
     options.setdefault("programs", {"outreach": Outreach()})
-    return Worker(engine, clock=clock, routes=ROUTES, gate=gate,
-                  ports={"send_message": HttpMail(provider_url)}, **options)
+    return Worker(
+        engine, clock=clock, routes=ROUTES, gate=gate, ports={"send_message": HttpMail(provider_url)}, **options
+    )
 
 
 # Workers as real processes. A fork server that has already loaded the code starts them quickly.
@@ -187,6 +194,7 @@ def numbered(callback):
     def at(name):
         visits[name] += 1
         callback(name if visits[name] == 1 else f"{name}:{visits[name]}")
+
     return at
 
 
@@ -210,13 +218,18 @@ def run_and_kill(db_url, provider_url, now, point):
 
 
 def _wait_until_let_go(db_url):
-    """On a busy computer Postgres needs a moment to see that a worker is dead, and until then it keeps that worker's rows
-    locked. A real worker skips them and looks again later. These tests look once, so they wait here."""
+    """On a busy computer Postgres needs a moment to see that a worker is dead, and until then it keeps that worker's
+    rows locked. A real worker skips them and looks again later. These tests look once, so they wait here.
+    """
     engine, until = connect(db_url), monotonic() + 10
     try:
         with engine.connect() as conn:
-            while conn.scalar(text("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
-                                   " AND pid <> pg_backend_pid() AND xact_start IS NOT NULL")):
+            while conn.scalar(
+                text(
+                    "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()"
+                    " AND pid <> pg_backend_pid() AND xact_start IS NOT NULL"
+                )
+            ):
                 assert monotonic() < until, "a transaction of the killed worker is still open"
                 conn.rollback()  # each look needs a fresh view of the activity
                 sleep(0.01)

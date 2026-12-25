@@ -65,9 +65,16 @@ class Player:
                         self.over = True
                         return None
                     self.accepted.append(offered[0].starts)
-                    when = f"{offered[0].starts:%A} {offered[0].starts.day} {offered[0].starts:%B} at {offered[0].starts:%H:%M}"
-                    return self._say("accept", f"{when} works for me.", facts, keep=(f"{offered[0].starts:%H:%M}",
-                                                                                      str(offered[0].starts.day)))
+                    when = (
+                        f"{offered[0].starts:%A} {offered[0].starts.day} {offered[0].starts:%B} at"
+                        f" {offered[0].starts:%H:%M}"
+                    )
+                    return self._say(
+                        "accept",
+                        f"{when} works for me.",
+                        facts,
+                        keep=(f"{offered[0].starts:%H:%M}", str(offered[0].starts.day)),
+                    )
                 self.invited += 1
                 self.over = self.invited > 2
                 return None if self.over else self._say("invite", "I would like to see it. When could we talk?", facts)
@@ -85,8 +92,11 @@ class Player:
     def _facts(self, read: str) -> list[str]:
         """A fact comes out only when a question touches it, and only once."""
         questions = " ".join(re.findall(r"[^.!?\n]*\?", read)).lower()
-        new = [fact.text for fact in self.person.knows
-               if fact.text not in self.told and any(word in questions for word in fact.when_asked)]
+        new = [
+            fact.text
+            for fact in self.person.knows
+            if fact.text not in self.told and any(word in questions for word in fact.when_asked)
+        ]
         self.told += new
         return new
 
@@ -96,12 +106,14 @@ def times_in(text: str, slots: list[Slot]) -> list[Slot]:
     days = list(DAYS.finditer(text))
     found = []
     for number, match in enumerate(days):
-        part = text[match.start():days[number + 1].start() if number + 1 < len(days) else match.start() + 90]
+        part = text[match.start() : days[number + 1].start() if number + 1 < len(days) else match.start() + 90]
         for slot in slots:
             day = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\b(?!\s?(?::|am|pm))", part, re.I)
             if not f"{slot.starts:%A}".lower().startswith(match[1].lower()) or (day and int(day[1]) != slot.starts.day):
                 continue
             hour = slot.starts.hour
-            if (at := re.search(rf"\b(?:{hour}:00|{(hour - 1) % 12 + 1}(?::00)?\s?{'am' if hour < 12 else 'pm'})", part, re.I)):
+            if at := re.search(
+                rf"\b(?:{hour}:00|{(hour - 1) % 12 + 1}(?::00)?\s?{'am' if hour < 12 else 'pm'})", part, re.I
+            ):
                 found.append((match.start() + at.start(), slot))
     return [slot for _, slot in sorted(found, key=lambda item: item[0])]

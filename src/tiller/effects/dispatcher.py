@@ -20,8 +20,16 @@ from .actions import move, why_not
 
 
 class Dispatcher:
-    def __init__(self, engine: Engine, *, clock: Clock, ports: dict[str, EffectPort], lease: timedelta,
-                 at: Callable[[str], None], lease_clock: Clock | None = None):
+    def __init__(
+        self,
+        engine: Engine,
+        *,
+        clock: Clock,
+        ports: dict[str, EffectPort],
+        lease: timedelta,
+        at: Callable[[str], None],
+        lease_clock: Clock | None = None,
+    ):
         if any(port.timeout * 2 > lease for port in ports.values()):
             raise ValueError("a send must end well inside its lease")
         self.engine, self.clock, self.ports, self.lease, self.at = engine, clock, ports, lease, at
@@ -29,17 +37,36 @@ class Dispatcher:
 
     def _take(self, conn, *conditions) -> Row | None:
         """Lock one row that no other worker holds, among the kinds this worker can send."""
-        return conn.execute(select(actions).where(actions.c.kind.in_(self.ports), *conditions)
-                            .order_by(actions.c.id).limit(1).with_for_update(skip_locked=True)).one_or_none()
+        return conn.execute(
+            select(actions)
+            .where(actions.c.kind.in_(self.ports), *conditions)
+            .order_by(actions.c.id)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        ).one_or_none()
 
     def _lease_out(self, conn, row: Row) -> Row:
-        return conn.execute(update(actions).where(actions.c.id == row.id).values(
-            state="sending", lease_token=uuid.uuid4(), lease_until=self.lease_clock.now() + self.lease,
-            updated_at=self.clock.now()).returning(actions)).one()
+        return conn.execute(
+            update(actions)
+            .where(actions.c.id == row.id)
+            .values(
+                state="sending",
+                lease_token=uuid.uuid4(),
+                lease_until=self.lease_clock.now() + self.lease,
+                updated_at=self.clock.now(),
+            )
+            .returning(actions)
+        ).one()
 
     def _still_mine(self, conn, row: Row) -> bool:
-        return conn.scalar(select(actions.c.id).where(
-            actions.c.id == row.id, actions.c.lease_token == row.lease_token).with_for_update()) is not None
+        return (
+            conn.scalar(
+                select(actions.c.id)
+                .where(actions.c.id == row.id, actions.c.lease_token == row.lease_token)
+                .with_for_update()
+            )
+            is not None
+        )
 
     def dispatch_one(self) -> bool:
         """Send one approved action. Returns False when there was nothing it could do."""

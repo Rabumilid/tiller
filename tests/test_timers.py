@@ -78,6 +78,7 @@ def test_nobody_is_followed_up_after_an_end(quiet, state):
         quiet.hears("Please stop writing to us.")
     else:
         from tiller.prospects import set_state
+
         with quiet.engine.begin() as conn:
             set_state(conn, quiet.clock, "priya", state, "test")
     pass_days(quiet, 12)
@@ -89,6 +90,7 @@ def test_everyone_has_an_end_when_the_period_is_over(quiet):
     quiet.brain["conversation"] = reply("It never fails.")
     with quiet.engine.begin() as conn:
         from tiller.triggers.inbox import receive_mail
+
         quiet.clock.advance(DAY)
         receive_mail(conn, quiet.clock, id="late", sender="bram@oriel.example", subject="Hi", body="Are you there?")
     quiet.clock.advance(9 * DAY)  # Sunday 3 January, the last day of the goal
@@ -99,6 +101,7 @@ def test_everyone_has_an_end_when_the_period_is_over(quiet):
 def test_nobody_is_followed_up_when_the_end_comes_after_the_timer(quiet):
     """The timer fired, and before its run started a person took over."""
     from tiller.prospects import set_state
+
     quiet.clock.advance(5 * DAY)
     run_timers(quiet.engine, quiet.clock)
     with quiet.engine.begin() as conn:
@@ -107,14 +110,15 @@ def test_nobody_is_followed_up_when_the_end_comes_after_the_timer(quiet):
     assert len(quiet.sent) == 1
 
 
-
 def test_silence_ends_a_thread_before_the_period_does(quiet):
     from tiller.registry.loader import make_live, save_version
     from tiller.registry.reads import live
+
     with quiet.engine.begin() as conn:  # a goal that ends long after this
         owner = live(conn, "owner", "meron")
-        longer = type(owner).model_validate(owner.model_dump() | {
-            "version": "9.0.0", "goal": owner.goal.model_dump() | {"ends": "2027-03-01"}})
+        longer = type(owner).model_validate(
+            owner.model_dump() | {"version": "9.0.0", "goal": owner.goal.model_dump() | {"ends": "2027-03-01"}}
+        )
         save_version(conn, quiet.clock, longer)
         make_live(conn, longer)
     pass_days(quiet, 9)

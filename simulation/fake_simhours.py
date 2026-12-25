@@ -40,8 +40,11 @@ class McpServer:
             result = {"content": [{"type": "text", "text": json.dumps(answer)}], "isError": failed}
         reply = {"jsonrpc": "2.0", "id": message["id"], "result": result}
         if self.stream:
-            return httpx.Response(200, headers={"content-type": "text/event-stream"},
-                                  text=f": ping\n\nevent: message\ndata: {json.dumps(reply)}\n\n")
+            return httpx.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                text=f": ping\n\nevent: message\ndata: {json.dumps(reply)}\n\n",
+            )
         return httpx.Response(200, json=reply)
 
 
@@ -53,12 +56,20 @@ class World(McpServer):
     """A market with tool names of its own. A repeated key is the same call, as Sim Hours promises."""
 
     def __init__(self, slots, facts):
-        super().__init__({
-            "mail_send": (needs("to", "subject", "body", "idempotency_key"), self.mail_send),
-            "calendar_free": (needs(), lambda: {"slots": [{"slot_id": id, "starts_at": at} for id, at in self.free.items()]}),
-            "calendar_book": (needs("slot_id", "email", "idempotency_key"), self.calendar_book),
-            "company_facts": (needs("company"), lambda company: {"facts": [{"text": t} for t in facts.get(company, [])]}),
-        })
+        super().__init__(
+            {
+                "mail_send": (needs("to", "subject", "body", "idempotency_key"), self.mail_send),
+                "calendar_free": (
+                    needs(),
+                    lambda: {"slots": [{"slot_id": id, "starts_at": at} for id, at in self.free.items()]},
+                ),
+                "calendar_book": (needs("slot_id", "email", "idempotency_key"), self.calendar_book),
+                "company_facts": (
+                    needs("company"),
+                    lambda company: {"facts": [{"text": t} for t in facts.get(company, [])]},
+                ),
+            }
+        )
         self.free, self.sent, self.booked, self.arrivals = dict(slots), {}, {}, 0
         self.lose_next_answer, self.on_send = False, lambda: None
 
@@ -100,10 +111,13 @@ class Inbox(McpServer):
     """The relay. `ask` sends one item, as Sim Hours does, and waits for the answer."""
 
     def __init__(self):
-        super().__init__({
-            "endpoint_inbox_next": (needs(), self.next), "endpoint_inbox_ack": (needs(), lambda message_id: {}),
-            "endpoint_reply": (needs(), self.reply),
-        })
+        super().__init__(
+            {
+                "endpoint_inbox_next": (needs(), self.next),
+                "endpoint_inbox_ack": (needs(), lambda message_id: {}),
+                "endpoint_reply": (needs(), self.reply),
+            }
+        )
         self.items, self.replies, self.ids, self.lose_replies = Queue(), {}, count(1), 0
 
     def next(self, wait_s):
@@ -123,8 +137,16 @@ class Inbox(McpServer):
     def ask(self, tool, args=None, *, run_id=None, kind="call", id=None, wait=20):
         id = id or f"msg_{next(self.ids)}"
         self.replies.pop(id, None)
-        self.items.put({"message_id": id, "run_id": run_id, "kind": kind, "tool": tool, "args": args or {},
-                        "deadline_ms": int((time.time() + 60) * 1000)})
+        self.items.put(
+            {
+                "message_id": id,
+                "run_id": run_id,
+                "kind": kind,
+                "tool": tool,
+                "args": args or {},
+                "deadline_ms": int((time.time() + 60) * 1000),
+            }
+        )
         end = time.monotonic() + wait
         while id not in self.replies:
             assert time.monotonic() < end, f"no answer to {tool}"

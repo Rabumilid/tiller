@@ -77,9 +77,19 @@ class Result:
 class Practice:
     """`models` makes a router of its own for each worker, because a router serves one question at a time."""
 
-    def __init__(self, engine: Engine, crowd: Crowd, models: Callable[[], Models], *, seed: int = 1, workers: int = 1,
-                 retry_wait: float = 0, single: bool = False,
-                 voice: Callable[[Player, Say], str] = plain, schedule: dict | None = None):
+    def __init__(
+        self,
+        engine: Engine,
+        crowd: Crowd,
+        models: Callable[[], Models],
+        *,
+        seed: int = 1,
+        workers: int = 1,
+        retry_wait: float = 0,
+        single: bool = False,
+        voice: Callable[[Player, Say], str] = plain,
+        schedule: dict | None = None,
+    ):
         self.engine, self.crowd, self.seed, self.voice = engine, crowd, seed, voice
         self.retry_wait = retry_wait  # real seconds; an outage of the model provider does not end sooner in market time
         self.schedule = schedule or yaml.safe_load((HERE / "schedule.yaml").read_text())
@@ -169,8 +179,14 @@ class Practice:
     def set_price(self, usd: int, version: str) -> None:
         with self.engine.begin() as conn:
             now = live(conn, "product", PRODUCT)
-            product = type(now).model_validate(now.model_dump() | {
-                "status": "live", "version": version, "offer": {"price_usd": usd, "unit": now.offer.unit}})
+            product = type(now).model_validate(
+                now.model_dump()
+                | {
+                    "status": "live",
+                    "version": version,
+                    "offer": {"price_usd": usd, "unit": now.offer.unit},
+                }
+            )
             save_version(conn, self.clock, product)
             make_live(conn, product)
         self.truth.prices.append((self.clock.now(), Decimal(usd)))
@@ -180,8 +196,17 @@ class Practice:
     def _arrives(self, person: Person) -> None:
         with self.engine.begin() as conn:
             if find(conn, person.id) is None:
-                add_prospect(conn, self.clock, id=person.id, product=PRODUCT, company=person.team, first_name=person.first_name,
-                             company_name=self.crowd.team(person.team).name, role=person.role, email=person.email)
+                add_prospect(
+                    conn,
+                    self.clock,
+                    id=person.id,
+                    product=PRODUCT,
+                    company=person.team,
+                    first_name=person.first_name,
+                    company_name=self.crowd.team(person.team).name,
+                    role=person.role,
+                    email=person.email,
+                )
 
     def _morning(self) -> None:
         for _ in range(2 if self.faults.get("two_schedulers") else 1):
@@ -212,8 +237,10 @@ class Practice:
     def _writes(self, player: Player, say: Say) -> None:
         body, id = self.voice(player, say), f"mail-{next(self.mails)}"
         mail = {"id": id, "sender": say.sender, "subject": "Re: Rule-driven support work", "body": body}
-        self._note(f"**{player.person.first_name}, {player.team.name}** ({say.kind}"
-                   f"{', from ' + say.sender if say.sender != player.person.email else ''}):\n{body}")
+        self._note(
+            f"**{player.person.first_name}, {player.team.name}** ({say.kind}"
+            f"{', from ' + say.sender if say.sender != player.person.email else ''}):\n{body}"
+        )
         self._mail_arrives(mail)
         self.truth.wrote[player.person.id] += 1
         if say.kind == "stop":
@@ -230,10 +257,13 @@ class Practice:
 
     def _read_mailboxes(self) -> None:
         """People see what was sent, and plan when they answer."""
-        for delivery in self.outside.mail.sent[self.read:]:
+        for delivery in self.outside.mail.sent[self.read :]:
             self.read += 1
             message = delivery.message
-            self._note(f"**Tiller to {message.prospect}** ({message.template or 'written'}, {delivery.key}): {message.subject}\n{message.body}")
+            self._note(
+                f"**Tiller to {message.prospect}** ({message.template or 'written'}, {delivery.key}):"
+                f" {message.subject}\n{message.body}"
+            )
             player = self.players.get(message.prospect)
             days = player.hears(message) if player else None
             if days is not None:
@@ -243,7 +273,9 @@ class Practice:
                 self.calls_seen.add(key)
                 self._note(f"The calendar holds a call with {call.prospect} on {call.starts:%A %d %B at %H:%M}.")
                 if self.players[call.prospect].person.signs:
-                    self.plan(call.starts.astimezone(ADDIS) + timedelta(days=1), self._signs, self.players[call.prospect])
+                    self.plan(
+                        call.starts.astimezone(ADDIS) + timedelta(days=1), self._signs, self.players[call.prospect]
+                    )
 
     def _signs(self, player: Player) -> None:
         person, contract = player.person, f"c-{player.person.id}"
@@ -252,16 +284,27 @@ class Practice:
         self._note(f"{person.first_name} signs a pilot: {person.signs}")
         with self.engine.begin() as conn:
             for _ in range(2):  # the signing service reports it twice
-                receive(conn, self.clock, "owner", f"signed:{contract}", "contract_signed", person.id, {
-                    "contract_id": contract, "price_usd": str(self.truth.pilot_price), "scope": person.signs})
+                receive(
+                    conn,
+                    self.clock,
+                    "owner",
+                    f"signed:{contract}",
+                    "contract_signed",
+                    person.id,
+                    {"contract_id": contract, "price_usd": str(self.truth.pilot_price), "scope": person.signs},
+                )
         if line := person.after_signing:
-            self.plan(self._next_desk_hour(line.after_days), self._writes, player, Say(line.topic, line.text, person.email))
+            self.plan(
+                self._next_desk_hour(line.after_days), self._writes, player, Say(line.topic, line.text, person.email)
+            )
 
     # Meron
 
     def _owner_looks(self) -> None:
         with self.engine.connect() as conn:
-            rows = conn.execute(select(actions).where(actions.c.state.in_(("waiting", "unknown"))).order_by(actions.c.id)).all()
+            rows = conn.execute(
+                select(actions).where(actions.c.state.in_(("waiting", "unknown"))).order_by(actions.c.id)
+            ).all()
         for row in rows:
             if row.state == "unknown":
                 sent = self.outside.mail.look_up(row.intent_key) if row.kind == "send_message" else None
@@ -269,8 +312,14 @@ class Practice:
                     resolve_unknown(conn, self.clock, row.id, was_sent=sent is not None, by="meron")
                 self.decisions["settled an unknown send"] += 1
                 continue
-            rule = next((rule for rule in self.script["decisions"] if rule["kind"] == row.kind
-                         and re.search(rule.get("reason", ""), row.reason or "")), {"decide": self.script["otherwise"]})
+            rule = next(
+                (
+                    rule
+                    for rule in self.script["decisions"]
+                    if rule["kind"] == row.kind and re.search(rule.get("reason", ""), row.reason or "")
+                ),
+                {"decide": self.script["otherwise"]},
+            )
             if rule.get("one_at_a_time") and self.unfinished_pilots:
                 continue  # it waits until the pilot before it is done
             with self.engine.begin() as conn:
@@ -301,9 +350,16 @@ class Practice:
     # The workers
 
     def _worker(self, number: int) -> Worker:
-        return make_worker(self.engine, clock=self.clock, lease_clock=self.lease_clock, models=self.models[number],
-                           sources=self.outside.sources, ports=self.outside.ports, agents=self.agents,
-                           at=self._point)
+        return make_worker(
+            self.engine,
+            clock=self.clock,
+            lease_clock=self.lease_clock,
+            models=self.models[number],
+            sources=self.outside.sources,
+            ports=self.outside.ports,
+            agents=self.agents,
+            at=self._point,
+        )
 
     def _a_worker_will_die(self) -> None:
         self.dies_after = self.rng.randint(1, 40)
@@ -355,10 +411,15 @@ class Practice:
 
     def _next_lease_to_end(self) -> datetime | None:
         with self.engine.connect() as conn:
-            return conn.scalar(select(func.least(
-                select(func.min(runs.c.not_before)).where(runs.c.state == "queued").scalar_subquery(),
-                select(func.min(runs.c.lease_until)).where(runs.c.state == "running").scalar_subquery(),
-                select(func.min(actions.c.lease_until)).where(actions.c.state == "sending").scalar_subquery())))
+            return conn.scalar(
+                select(
+                    func.least(
+                        select(func.min(runs.c.not_before)).where(runs.c.state == "queued").scalar_subquery(),
+                        select(func.min(runs.c.lease_until)).where(runs.c.state == "running").scalar_subquery(),
+                        select(func.min(actions.c.lease_until)).where(actions.c.state == "sending").scalar_subquery(),
+                    )
+                )
+            )
 
     # The end
 
@@ -367,12 +428,37 @@ class Practice:
 
     def result(self) -> Result:
         with self.engine.connect() as conn:
-            states = {state: number for state, number in conn.execute(
-                select(prospects.c.state, func.count()).group_by(prospects.c.state).order_by(prospects.c.state))}
-            unfinished = [f"{id}: {state}" for id, state in conn.execute(
-                select(prospects.c.id, prospects.c.state).where(prospects.c.state.not_in(ENDS)).order_by(prospects.c.id))]
-            failed = [f"{agent} on {thread}: {error}" for agent, thread, error in conn.execute(
-                text("SELECT agent, thread_key, error FROM runs WHERE state <> 'done' ORDER BY id"))]
-        return Result(self.seed, len(self.crowd.people), states, len(self.outside.calendar.booked), len(self.outside.harness.placed),
-                      len(self.outside.mail.sent), judge(self.truth), unfinished, failed, dict(self.happened),
-                      dict(self.decisions), self.transcript)
+            states = {
+                state: number
+                for state, number in conn.execute(
+                    select(prospects.c.state, func.count()).group_by(prospects.c.state).order_by(prospects.c.state)
+                )
+            }
+            unfinished = [
+                f"{id}: {state}"
+                for id, state in conn.execute(
+                    select(prospects.c.id, prospects.c.state)
+                    .where(prospects.c.state.not_in(ENDS))
+                    .order_by(prospects.c.id)
+                )
+            ]
+            failed = [
+                f"{agent} on {thread}: {error}"
+                for agent, thread, error in conn.execute(
+                    text("SELECT agent, thread_key, error FROM runs WHERE state <> 'done' ORDER BY id")
+                )
+            ]
+        return Result(
+            self.seed,
+            len(self.crowd.people),
+            states,
+            len(self.outside.calendar.booked),
+            len(self.outside.harness.placed),
+            len(self.outside.mail.sent),
+            judge(self.truth),
+            unfinished,
+            failed,
+            dict(self.happened),
+            dict(self.decisions),
+            self.transcript,
+        )

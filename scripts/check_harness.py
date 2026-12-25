@@ -1,9 +1,10 @@
-"""Order one pilot from the real harness, twice, and read how it ended. Nothing is built by a model, and nothing is spent.
+"""Order one pilot from the real harness, twice, and read how it ended. Nothing is built by a model, and nothing is
+spent.
 
     uv run python -m scripts.check_harness ../Delivery-harness-w6
 
-It starts the harness on a free port with a folder of its own, so the harness's own data is not touched. The pilot's world
-does not exist, so the harness ships its minimal app without checks, and Tiller must not call that passed.
+It starts the harness on a free port with a folder of its own, so the harness's own data is not touched. The pilot's
+world does not exist, so the harness ships its minimal app without checks, and Tiller must not call that passed.
 """
 
 import base64
@@ -32,12 +33,24 @@ def main(harness: Path) -> None:
         port = free.getsockname()[1]
     with tempfile.TemporaryDirectory() as folder:
         env = {name: value for name, value in os.environ.items() if name in ("PATH", "HOME", "LANG", "TMPDIR")} | {
-            "HARNESS_DOTENV": f"{folder}/none", "HARNESS_VAR_DIR": folder, "HARNESS_EVENTS": f"{folder}/events.jsonl",
-            "HARNESS_NOTES_DIR": f"{folder}/notes", "HARNESS_CONVERSATIONS_DIR": f"{folder}/talks",
-            "APP_BASE_PORT": str(port + 1), "OPERATOR_SIGNING_SECRET": key, "FACTORY_MODE": "0"}
+            "HARNESS_DOTENV": f"{folder}/none",
+            "HARNESS_VAR_DIR": folder,
+            "HARNESS_EVENTS": f"{folder}/events.jsonl",
+            "HARNESS_NOTES_DIR": f"{folder}/notes",
+            "HARNESS_CONVERSATIONS_DIR": f"{folder}/talks",
+            "APP_BASE_PORT": str(port + 1),
+            "OPERATOR_SIGNING_SECRET": key,
+            "FACTORY_MODE": "0",
+        }
         with open(f"{folder}/log", "w") as log:
-            door = subprocess.Popen(["uv", "run", "-q", "uvicorn", "harness.front_door:app", "--port", str(port)], cwd=harness,
-                                    env=env, stdout=log, stderr=log, start_new_session=True)
+            door = subprocess.Popen(
+                ["uv", "run", "-q", "uvicorn", "harness.front_door:app", "--port", str(port)],
+                cwd=harness,
+                env=env,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
         try:
             check(f"http://127.0.0.1:{port}", key)
         except AssertionError:
@@ -54,8 +67,14 @@ def main(harness: Path) -> None:
 def check(url: str, key: str) -> None:
     wait_for(lambda: httpx.get(f"{url}/healthz").status_code == 200)
     delivery = Harness(url, key, world={"mcp_url": "none"}, clock=SystemClock(), namespace="check")
-    order = OrderPilot(prospect="priya", company="fernlight", contract_id="c-1", price_usd=1500, brief="A refund desk.",
-                       stamps={"product/delivery-harness": "0.2.0"})
+    order = OrderPilot(
+        prospect="priya",
+        company="fernlight",
+        contract_id="c-1",
+        price_usd=1500,
+        brief="A refund desk.",
+        stamps={"product/delivery-harness": "0.2.0"},
+    )
     assert delivery.look_up(order.intent_key) is None
     first = delivery.perform(order.intent_key, order)
     assert delivery.perform(order.intent_key, order) == first == delivery.look_up(order.intent_key)

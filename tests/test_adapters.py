@@ -35,10 +35,15 @@ def test_the_client_reads_json_and_event_streams(stream):
     assert [tool["name"] for tool in client.tools(SECOND)] == ["add"]
 
 
-@pytest.mark.parametrize("response, error", [
-    (httpx.Response(500, text="oops"), CallFailed), (httpx.Response(200, text="<html>"), CallFailed),
-    (httpx.Response(401), Refused), (httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "error": {"code": -1}}), Refused),
-])
+@pytest.mark.parametrize(
+    "response, error",
+    [
+        (httpx.Response(500, text="oops"), CallFailed),
+        (httpx.Response(200, text="<html>"), CallFailed),
+        (httpx.Response(401), Refused),
+        (httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "error": {"code": -1}}), Refused),
+    ],
+)
 def test_an_answer_that_is_not_one_never_counts_as_done(response, error):
     with pytest.raises(error):
         McpClient("https://x.test", transport=httpx.MockTransport(lambda request: response)).call("t", {}, SECOND)
@@ -56,8 +61,11 @@ def test_what_the_world_answers_decides_what_happens_next():
     assert adapter({"ok": True}).perform("k", message()).provider_id == "k"  # done, without an id: never do it again
     with pytest.raises(NotAccepted, match="mailbox_unknown"):
         adapter({"error": "mailbox_unknown", "status": 422}).perform("k", message())
-    for unsure in ({"error": "service_unavailable", "status": 503}, {"error": {"code": "internal_error"}},
-                   {"error": "odd", "status": 500}):
+    for unsure in (
+        {"error": "service_unavailable", "status": 503},
+        {"error": {"code": "internal_error"}},
+        {"error": "odd", "status": 500},
+    ):
         with pytest.raises(CallFailed):  # it may have been sent
             adapter(unsure).perform("k", message())
 
@@ -68,17 +76,22 @@ def test_only_a_world_that_drops_repeats_may_be_asked_twice():
         adapter({}, repeats_are_safe=False).look_up("k")
 
 
-@pytest.mark.parametrize("change, problem", [
-    (lambda b: b["actions"].pop("book_call"), "action book_call is not bound"),
-    (lambda b: b["events"].pop("mail.received"), "no event is bound to message_received"),
-    (lambda b: b["actions"]["send_message"].update(tool="post"), "send_message: the world has no tool post"),
-    (lambda b: b["actions"]["send_message"]["args"].pop("to"), "send_message: mail_send needs to"),
-    (lambda b: b["actions"]["send_message"]["args"].update(cc="x"), "send_message: mail_send takes no cc"),
-    (lambda b: b["actions"]["send_message"]["args"].update(idempotency_key="fixed"),
-     "send_message: no argument carries $key, so a repeat could act twice"),
-    (lambda b: b["reads"]["free_slots"]["fields"].pop("starts"), "free_slots: no field for starts"),
-    (lambda b: b["events"]["lead.listed"]["fields"].pop("email"), "event lead.listed: no field for email"),
-])
+@pytest.mark.parametrize(
+    "change, problem",
+    [
+        (lambda b: b["actions"].pop("book_call"), "action book_call is not bound"),
+        (lambda b: b["events"].pop("mail.received"), "no event is bound to message_received"),
+        (lambda b: b["actions"]["send_message"].update(tool="post"), "send_message: the world has no tool post"),
+        (lambda b: b["actions"]["send_message"]["args"].pop("to"), "send_message: mail_send needs to"),
+        (lambda b: b["actions"]["send_message"]["args"].update(cc="x"), "send_message: mail_send takes no cc"),
+        (
+            lambda b: b["actions"]["send_message"]["args"].update(idempotency_key="fixed"),
+            "send_message: no argument carries $key, so a repeat could act twice",
+        ),
+        (lambda b: b["reads"]["free_slots"]["fields"].pop("starts"), "free_slots: no field for starts"),
+        (lambda b: b["events"]["lead.listed"]["fields"].pop("email"), "event lead.listed: no field for email"),
+    ],
+)
 def test_wrong_bindings_are_named_before_any_agent_works(change, problem):
     binding = yaml.safe_load(BINDINGS)
     tools = World({}, {}).client().tools(SECOND)
@@ -108,16 +121,38 @@ class FakeHarness:
         id = json.loads(request.content)["order_id"]
         if id not in self.orders:
             return httpx.Response(404, json={"error": "no such order"})
-        return httpx.Response(200, json={"order_id": id, "state": "queued", "version": None, "release_kind": None,
-                                         "gate_verdict": None, "checks_passed": False} | self.release)
+        return httpx.Response(
+            200,
+            json={
+                "order_id": id,
+                "state": "queued",
+                "version": None,
+                "release_kind": None,
+                "gate_verdict": None,
+                "checks_passed": False,
+            }
+            | self.release,
+        )
 
     def port(self, namespace="run-1"):
-        return Harness("https://harness.test", KEY, world={"mcp_url": "https://w"}, clock=FixedClock(T0),
-                       namespace=namespace, transport=self.transport)
+        return Harness(
+            "https://harness.test",
+            KEY,
+            world={"mcp_url": "https://w"},
+            clock=FixedClock(T0),
+            namespace=namespace,
+            transport=self.transport,
+        )
 
 
-ORDER = OrderPilot(prospect="priya", company="fernlight", contract_id="c-7", price_usd=1500, brief="A desk",
-                   stamps={"product/delivery-harness": "1.0.0"})
+ORDER = OrderPilot(
+    prospect="priya",
+    company="fernlight",
+    contract_id="c-7",
+    price_usd=1500,
+    brief="A desk",
+    stamps={"product/delivery-harness": "1.0.0"},
+)
 
 
 @pytest.mark.parametrize("failure", [httpx.ReadTimeout("lost"), ToolError("database is locked")])
@@ -135,14 +170,17 @@ def test_an_order_is_placed_once_and_can_be_looked_up(failure):
     assert len(harness.orders) == 2
 
 
-@pytest.mark.parametrize("release, passed", [
-    ({"release_kind": "gated", "gate_verdict": "pass", "checks_passed": True}, True),
-    ({"release_kind": "gated", "gate_verdict": "pass", "checks_passed": False}, False),
-    ({"release_kind": "gated_trimmed", "gate_verdict": "pass", "checks_passed": False}, False),
-    ({"release_kind": "best_safe", "gate_verdict": "pass", "checks_passed": False}, False),
-    ({"release_kind": "best_generated", "gate_verdict": "fail", "checks_passed": False}, False),
-    ({"release_kind": "safe_pack", "gate_verdict": "not_run", "checks_passed": False}, False),
-])
+@pytest.mark.parametrize(
+    "release, passed",
+    [
+        ({"release_kind": "gated", "gate_verdict": "pass", "checks_passed": True}, True),
+        ({"release_kind": "gated", "gate_verdict": "pass", "checks_passed": False}, False),
+        ({"release_kind": "gated_trimmed", "gate_verdict": "pass", "checks_passed": False}, False),
+        ({"release_kind": "best_safe", "gate_verdict": "pass", "checks_passed": False}, False),
+        ({"release_kind": "best_generated", "gate_verdict": "fail", "checks_passed": False}, False),
+        ({"release_kind": "safe_pack", "gate_verdict": "not_run", "checks_passed": False}, False),
+    ],
+)
 def test_only_what_the_harness_calls_passed_is_passed(release, passed):
     harness = FakeHarness()
     harness.port().perform("pilot:c-7", ORDER)

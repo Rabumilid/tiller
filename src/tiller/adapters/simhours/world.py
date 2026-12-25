@@ -8,7 +8,13 @@ from ...schemas import Action
 from ..mcp import CallFailed, McpClient, Refused
 from .bindings import ActionBinding, Bindings, fill, pick
 
-UNSURE = {"service_unavailable", "internal_error", "timeout", "tool_error", "-32603"}  # it may have been done all the same
+UNSURE = {
+    "service_unavailable",
+    "internal_error",
+    "timeout",
+    "tool_error",
+    "-32603",
+}  # it may have been done all the same
 
 
 def _checked(answer: Any) -> Any:
@@ -16,7 +22,7 @@ def _checked(answer: Any) -> Any:
     if isinstance(answer, dict) and (error := answer.get("error")):
         code, message = (error.get("code"), error.get("message", "")) if isinstance(error, dict) else (error, "")
         status = answer.get("status")
-        if code in UNSURE or isinstance(status, int) and status >= 500:
+        if code in UNSURE or (isinstance(status, int) and status >= 500):
             raise CallFailed(f"{code}: the world may have done it all the same")
         raise Refused(str(code), str(answer.get("message") or message)[:300])
     return answer
@@ -43,7 +49,9 @@ class WorldAction:
 
     def look_up(self, intent_key: str) -> Receipt | None:
         if self.binding.repeats_are_safe:
-            return None  # so it goes back in line with the same key, and the world answers a repeat with the first result
+            return (
+                None  # so it goes back in line with the same key, and the world answers a repeat with the first result
+            )
         raise CannotLookUp(f"{self.binding.tool} has no way to ask")
 
 

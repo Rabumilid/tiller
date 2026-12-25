@@ -1,6 +1,7 @@
 """A small market for the tests. Everything is real except the outside world and the words of the models.
 
-The registry, the gate, the claim checker, the router with its budgets and its ledger in Postgres all run as they do live.
+The registry, the gate, the claim checker, the router with its budgets and its ledger in Postgres all run as they do
+live.
 """
 
 import json
@@ -23,16 +24,26 @@ REGISTRY = Path(__file__).parent.parent / "registry"
 ADDIS = timezone(timedelta(hours=3))
 SLOTS = [datetime(2026, 12, 28, 10, 0, tzinfo=ADDIS), datetime(2026, 12, 29, 15, 0, tzinfo=ADDIS)]
 FACTS = {
-    "fernlight": ["Fernlight sells subscription software to plant shops. Its about page shows a team of eighteen.",
-                  "Its help centre publishes the refund and skip rules for plant subscriptions.",
-                  "Its public changelog lists nine fixes to refund and skip rules this quarter."],
+    "fernlight": [
+        "Fernlight sells subscription software to plant shops. Its about page shows a team of eighteen.",
+        "Its help centre publishes the refund and skip rules for plant subscriptions.",
+        "Its public changelog lists nine fixes to refund and skip rules this quarter.",
+    ],
     "oriel": ["Oriel Ledger makes invoicing for freelancers."],
 }
 
 CLEAN = {"claims": [], "other_terms": [], "apology_or_correction": False}
 SORTED = {"do_not_contact": [], "stricter": [], "promises": [], "looser": []}
-REPLY = {"text": "", "claims": [], "book_slot": None, "declined": False, "stop_contact": False, "promises": [], "notes": [],
-         "ask_the_owner": None}
+REPLY = {
+    "text": "",
+    "claims": [],
+    "book_slot": None,
+    "declined": False,
+    "stop_contact": False,
+    "promises": [],
+    "notes": [],
+    "ask_the_owner": None,
+}
 
 
 def reply(text="", **fields):
@@ -45,11 +56,21 @@ class Brain:
     def __init__(self):
         self.asked = []  # (who, system message, data)
         self.answers = {
-            "research": {"fits": True, "fit": 80, "reason": "Nine refund and skip rules this quarter",
-                         "facts": ["Nine fixes to refund and skip rules this quarter"]},
-            "lead": lambda data: {"write_to": [ready["id"] for ready in data["ready_prospects"]],
-                                  "digest": "One prospect is ready.", "expected_calls": 1},
-            "outreach": {"opener": "Your changelog lists nine fixes to refund and skip rules this quarter.", "claims": []},
+            "research": {
+                "fits": True,
+                "fit": 80,
+                "reason": "Nine refund and skip rules this quarter",
+                "facts": ["Nine fixes to refund and skip rules this quarter"],
+            },
+            "lead": lambda data: {
+                "write_to": [ready["id"] for ready in data["ready_prospects"]],
+                "digest": "One prospect is ready.",
+                "expected_calls": 1,
+            },
+            "outreach": {
+                "opener": "Your changelog lists nine fixes to refund and skip rules this quarter.",
+                "claims": [],
+            },
             "checker": CLEAN,
             "summary": {"summary": "They asked about refunds and we answered."},
             "brief": SORTED,
@@ -67,13 +88,26 @@ class Brain:
         def next_answer(data):
             answer = left.pop(0) if len(left) > 1 else left[0]
             return answer(data) if callable(answer) else answer
+
         self.answers[who] = next_answer
 
     def __call__(self, messages):
         system, data = messages[0]["content"], json.loads(messages[1]["content"])
-        who = (system.split()[3] if system.startswith("You are the") else
-               "checker" if system.startswith("You check") else "brief" if system.startswith("You sort") else
-               "owner" if system.startswith("You read what the owner") else "summary")
+        who = (
+            system.split()[3]
+            if system.startswith("You are the")
+            else (
+                "checker"
+                if system.startswith("You check")
+                else (
+                    "brief"
+                    if system.startswith("You sort")
+                    else "owner"
+                    if system.startswith("You read what the owner")
+                    else "summary"
+                )
+            )
+        )
         self.asked.append((who, system, data))
         answer = self.answers[who]
         return json.dumps(answer(data) if callable(answer) else answer)
@@ -103,10 +137,17 @@ class Sales:
             seconds[0] += wait
 
         script = ScriptedProvider(dict.fromkeys(("economy", "writer", "checker", "summary"), self.brain))
-        models = connect_models(self.engine, self.clock, {"openai": script},
-                                {"clock": lambda: seconds[0], "sleep": sleep})
-        return make_worker(self.engine, clock=self.clock, models=models, sources=self.outside.sources,
-                           ports=self.outside.ports, **options)
+        models = connect_models(
+            self.engine, self.clock, {"openai": script}, {"clock": lambda: seconds[0], "sleep": sleep}
+        )
+        return make_worker(
+            self.engine,
+            clock=self.clock,
+            models=models,
+            sources=self.outside.sources,
+            ports=self.outside.ports,
+            **options,
+        )
 
     def new_version(self, conn, version, **changes):
         """Put a version of the product on sale, beside the one in the registry."""
@@ -121,8 +162,17 @@ class Sales:
 
     def meet(self, id="priya", company="fernlight", name="Fernlight"):
         with self.engine.begin() as conn:
-            add_prospect(conn, self.clock, id=id, product="delivery-harness", company=company, company_name=name,
-                         first_name=id.title(), role="Head of engineering", email=f"{id}@{company}.example")
+            add_prospect(
+                conn,
+                self.clock,
+                id=id,
+                product="delivery-harness",
+                company=company,
+                company_name=name,
+                first_name=id.title(),
+                role="Head of engineering",
+                email=f"{id}@{company}.example",
+            )
         self.work()
 
     def hears(self, body, sender="priya@fernlight.example", subject="Re: Rule-driven support work", work=True):

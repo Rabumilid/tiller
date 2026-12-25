@@ -6,13 +6,15 @@ reconciliation with the key-usage endpoint. The key goes only into the Authoriza
 
 Prices are stored for every OpenRouter model the registry names (enabled or not) plus any extra
 ids passed in, so the router's cost estimate before a call uses real prices."""
+
 from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 import httpx
 import yaml
@@ -40,11 +42,15 @@ def parse_models(doc: dict[str, Any]) -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for m in doc.get("data") or []:
         p = m.get("pricing") or {}
-        out[m["id"]] = {"input": _per_mtok(p.get("prompt")), "output": _per_mtok(p.get("completion")),
-                        "context": m.get("context_length"),
-                        "params": sorted(set(m.get("supported_parameters") or []) &
-                                         {"tools", "response_format", "structured_outputs",
-                                          "reasoning"})}
+        out[m["id"]] = {
+            "input": _per_mtok(p.get("prompt")),
+            "output": _per_mtok(p.get("completion")),
+            "context": m.get("context_length"),
+            "params": sorted(
+                set(m.get("supported_parameters") or [])
+                & {"tools", "response_format", "structured_outputs", "reasoning"}
+            ),
+        }
     return out
 
 
@@ -55,21 +61,35 @@ def stored(path: Path) -> dict[str, Any]:
 
 def _wanted(path: Path) -> set[str]:
     data = yaml.safe_load(path.read_text()) or {}
-    return {str(e.get("model")) for e in (data.get("models") or {}).values()
-            if e.get("provider") == "openrouter" and e.get("model")}
+    return {
+        str(e.get("model"))
+        for e in (data.get("models") or {}).values()
+        if e.get("provider") == "openrouter" and e.get("model")
+    }
 
 
 def write_prices(path: Path, prices: dict[str, dict[str, Any]], fetched_at: float) -> None:
     text = path.read_text()
     head = text.split(MARKER)[0].rstrip() + "\n"
-    block = {"openrouter_prices": {"fetched_at": datetime.fromtimestamp(fetched_at, timezone.utc).isoformat(),
-                                   "fetched_ts": fetched_at, "models": prices}}
+    block = {
+        "openrouter_prices": {
+            "fetched_at": datetime.fromtimestamp(fetched_at, UTC).isoformat(),
+            "fetched_ts": fetched_at,
+            "models": prices,
+        }
+    }
     path.write_text(head + "\n" + MARKER + "\n" + yaml.safe_dump(block, sort_keys=True))
 
 
-async def refresh_prices(path: Path, *, force: bool = False,
-                         extra_ids: Iterable[str] = (), now: float | None = None,
-                         transport: httpx.AsyncBaseTransport | None = None, log: Log = no_log) -> bool:
+async def refresh_prices(
+    path: Path,
+    *,
+    force: bool = False,
+    extra_ids: Iterable[str] = (),
+    now: float | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+    log: Log = no_log,
+) -> bool:
     """Fetch prices if older than 6 h (or force). True if fetched. Never raises: a failed fetch
     keeps the old prices and is logged (unknown prices are estimated conservatively)."""
     now = time.time() if now is None else now
@@ -88,8 +108,12 @@ async def refresh_prices(path: Path, *, force: bool = False,
     prices = {k: v for k, v in allp.items() if k in want}
     missing = sorted(want - set(prices))
     write_prices(path, prices, now)
-    log("openrouter.prices", models=len(prices), missing=missing,
-        fetched_at=datetime.fromtimestamp(now, timezone.utc).isoformat())
+    log(
+        "openrouter.prices",
+        models=len(prices),
+        missing=missing,
+        fetched_at=datetime.fromtimestamp(now, UTC).isoformat(),
+    )
     return True
 
 
@@ -113,10 +137,16 @@ async def reconcile(router: Any, *, transport: httpx.AsyncBaseTransport | None =
         router.log("openrouter.reconcile_failed", error=f"{type(e).__name__}: {str(e)[:200]}")
     remote = info.get("usage_weekly")
     if isinstance(remote, (int, float)) and not isinstance(remote, bool):
-        router.ledger.put("paid_week", json.dumps({"week_start": router.week_start_ts(), "usd": float(remote),
-                                                   "at": time.time()}))
+        router.ledger.put(
+            "paid_week", json.dumps({"week_start": router.week_start_ts(), "usd": float(remote), "at": time.time()})
+        )
     state = router.budget_state()
-    router.log("budget.reconcile", gateway="openrouter", remote_week_usd=remote,
-               remote_limit=info.get("limit"), remote_limit_remaining=info.get("limit_remaining"),
-               **state)
+    router.log(
+        "budget.reconcile",
+        gateway="openrouter",
+        remote_week_usd=remote,
+        remote_limit=info.get("limit"),
+        remote_limit_remaining=info.get("limit_remaining"),
+        **state,
+    )
     return {"remote_week_usd": remote, **state}

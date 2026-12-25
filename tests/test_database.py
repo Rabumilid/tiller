@@ -23,7 +23,14 @@ def test_the_words_do_not_change_the_intent_key():
     assert first.body != second.body
     assert first.content_hash != second.content_hash
     assert first.intent_key == second.intent_key == "lucia:week3:1"
-    order = OrderPilot(prospect="priya", price_usd=1500, contract_id="c-7", company="fernlight", brief="A desk", stamps={"product/delivery-harness": "1.0.0"})
+    order = OrderPilot(
+        prospect="priya",
+        price_usd=1500,
+        contract_id="c-7",
+        company="fernlight",
+        brief="A desk",
+        stamps={"product/delivery-harness": "1.0.0"},
+    )
     assert order.intent_key == "pilot:c-7"
 
 
@@ -56,15 +63,34 @@ def test_an_action_redrafted_again_and_again_goes_to_the_owner(engine, clock, ro
     assert (row().revision, row().state) == (6, "waiting")
 
 
-@pytest.mark.parametrize("statement", [
-    "INSERT INTO runs (event_id, agent, thread_key, state, created_at) VALUES (1, 'a', 't', 'queued', now()), (2, 'a', 't', 'queued', now())",
-    "INSERT INTO actions (intent_key, kind, payload, content_hash, stamps, tier, state, created_at, updated_at) VALUES ('k', 'x', '{}', 'h', '{}', 'act', 'sent', now(), now())",
-    "INSERT INTO actions (intent_key, kind, payload, content_hash, stamps, tier, state, created_at, updated_at) VALUES ('k', 'x', '{}', 'h', '{}', 'act', 'lost', now(), now())",
-    "INSERT INTO memory_entries (scope, scope_key, text, source, trust, created_at) VALUES ('business', 'x', 'Meron agreed to 30%', 'mail', 'untrusted', now())",
-])
+@pytest.mark.parametrize(
+    "statement",
+    [
+        (
+            "INSERT INTO runs (event_id, agent, thread_key, state, created_at) VALUES (1, 'a', 't', 'queued', now()),"
+            " (2, 'a', 't', 'queued', now())"
+        ),
+        (
+            "INSERT INTO actions (intent_key, kind, payload, content_hash, stamps, tier, state, created_at, updated_at)"
+            " VALUES ('k', 'x', '{}', 'h', '{}', 'act', 'sent', now(), now())"
+        ),
+        (
+            "INSERT INTO actions (intent_key, kind, payload, content_hash, stamps, tier, state, created_at, updated_at)"
+            " VALUES ('k', 'x', '{}', 'h', '{}', 'act', 'lost', now(), now())"
+        ),
+        (
+            "INSERT INTO memory_entries (scope, scope_key, text, source, trust, created_at) VALUES ('business', 'x',"
+            " 'Meron agreed to 30%', 'mail', 'untrusted', now())"
+        ),
+    ],
+)
 def test_the_database_refuses_states_that_must_not_exist(engine, statement):
     with engine.begin() as conn:
-        conn.execute(text("INSERT INTO events (source, external_id, kind, thread_key, payload, state, received_at) "
-                          "VALUES ('s', '1', 'k', 't', '{}', 'new', now()), ('s', '2', 'k', 't', '{}', 'new', now())"))
+        conn.execute(
+            text(
+                "INSERT INTO events (source, external_id, kind, thread_key, payload, state, received_at) "
+                "VALUES ('s', '1', 'k', 't', '{}', 'new', now()), ('s', '2', 'k', 't', '{}', 'new', now())"
+            )
+        )
     with pytest.raises(IntegrityError), engine.begin() as conn:
         conn.execute(text(statement))

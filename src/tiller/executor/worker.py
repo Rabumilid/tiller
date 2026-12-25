@@ -53,8 +53,9 @@ class Worker:
         self.engine, self.clock, self.programs, self.routes, self.gate = engine, clock, programs, routes, gate
         self.run_lease, self.max_attempts, self.max_renewals = run_lease, max_attempts, max_renewals
         self.max_steps, self.max_cost_usd, self.at = max_steps, max_cost_usd, at
-        self.dispatcher = Dispatcher(engine, clock=clock, ports=ports, lease=send_lease, at=at,
-                                     lease_clock=self.lease_clock)
+        self.dispatcher = Dispatcher(
+            engine, clock=clock, ports=ports, lease=send_lease, at=at, lease_clock=self.lease_clock
+        )
         self.dispatch_one, self.reconcile_one = self.dispatcher.dispatch_one, self.dispatcher.reconcile_one
 
     def work_round(self) -> bool:
@@ -79,11 +80,18 @@ class Worker:
         with self.engine.begin() as conn:
             event = conn.execute(
                 select(events)
-                .where(events.c.state == "new",
-                       ~exists().where(runs.c.thread_key == events.c.thread_key, runs.c.state.in_(ACTIVE)),
-                       ~exists().where(earlier.c.thread_key == events.c.thread_key, earlier.c.state == "new",
-                                       earlier.c.id < events.c.id))
-                .order_by(events.c.id).limit(1).with_for_update(skip_locked=True, of=events)
+                .where(
+                    events.c.state == "new",
+                    ~exists().where(runs.c.thread_key == events.c.thread_key, runs.c.state.in_(ACTIVE)),
+                    ~exists().where(
+                        earlier.c.thread_key == events.c.thread_key,
+                        earlier.c.state == "new",
+                        earlier.c.id < events.c.id,
+                    ),
+                )
+                .order_by(events.c.id)
+                .limit(1)
+                .with_for_update(skip_locked=True, of=events)
             ).one_or_none()
             if event is None:
                 return False
@@ -92,9 +100,18 @@ class Worker:
             agent = agent or self.routes.get(event.kind)
             if agent:
                 # Two workers can pick two events of one thread. The index lets one in; the other event waits.
-                started = conn.scalar(insert(runs).values(
-                    event_id=event.id, agent=agent, thread_key=event.thread_key, state="queued",
-                    created_at=self.clock.now()).on_conflict_do_nothing().returning(runs.c.id))
+                started = conn.scalar(
+                    insert(runs)
+                    .values(
+                        event_id=event.id,
+                        agent=agent,
+                        thread_key=event.thread_key,
+                        state="queued",
+                        created_at=self.clock.now(),
+                    )
+                    .on_conflict_do_nothing()
+                    .returning(runs.c.id)
+                )
                 if started is None:
                     return True
             else:  # it stays in the table under its own state, where a person can find it
@@ -127,30 +144,51 @@ class Worker:
         with self.engine.begin() as conn:
             row = conn.execute(
                 select(runs)
-                .where(or_(and_(runs.c.state == "queued", or_(runs.c.not_before.is_(None), runs.c.not_before <= now)),
-                           and_(runs.c.state == "running", runs.c.lease_until <= now)))
-                .order_by(runs.c.id).limit(1).with_for_update(skip_locked=True)
+                .where(
+                    or_(
+                        and_(runs.c.state == "queued", or_(runs.c.not_before.is_(None), runs.c.not_before <= now)),
+                        and_(runs.c.state == "running", runs.c.lease_until <= now),
+                    )
+                )
+                .order_by(runs.c.id)
+                .limit(1)
+                .with_for_update(skip_locked=True)
             ).one_or_none()
             if row is None:
                 return None
             if row.attempts >= self.max_attempts:
                 return self._finish(conn, row, "failed", f"its worker died {row.attempts} times in the same step")
-            return conn.execute(update(runs).where(runs.c.id == row.id).values(
-                state="running", lease_token=uuid.uuid4(), lease_until=now + self.run_lease, attempts=row.attempts + 1,
-            ).returning(runs)).one()
+            return conn.execute(
+                update(runs)
+                .where(runs.c.id == row.id)
+                .values(
+                    state="running",
+                    lease_token=uuid.uuid4(),
+                    lease_until=now + self.run_lease,
+                    attempts=row.attempts + 1,
+                )
+                .returning(runs)
+            ).one()
 
     def _load(self, row: Row) -> tuple[Run, list[SavedStep]]:
         with self.engine.begin() as conn:
             event = conn.execute(select(events).where(events.c.id == row.event_id)).one()
             done = conn.execute(select(steps).where(steps.c.run_id == row.id).order_by(steps.c.seq)).all()
-        run = Run(row.id, row.agent, row.thread_key, {
-            "id": event.id, "source": event.source, "kind": event.kind, "payload": event.payload})
+        run = Run(
+            row.id,
+            row.agent,
+            row.thread_key,
+            {"id": event.id, "source": event.source, "kind": event.kind, "payload": event.payload},
+        )
         return run, [SavedStep(step.seq, step.name, step.output) for step in done]
 
     def _hold(self, conn: Connection, row: Row) -> None:
         """Renew the lease and lock the run until the transaction ends. Every write to a run starts here."""
-        held = conn.execute(update(runs).where(runs.c.id == row.id, runs.c.lease_token == row.lease_token)
-                            .values(lease_until=self.lease_clock.now() + self.run_lease))
+        held = conn.execute(
+            update(runs)
+            .where(runs.c.id == row.id, runs.c.lease_token == row.lease_token)
+            .values(lease_until=self.lease_clock.now() + self.run_lease)
+        )
         if held.rowcount == 0:
             raise LostLease
 
@@ -201,24 +239,56 @@ class Worker:
     def _save_step(self, conn: Connection, row: Row, run: Run, step: SavedStep, result: StepResult) -> bool:
         """The step, its actions and its trace are saved together, or not at all."""
         now = self.clock.now()
-        conn.execute(steps.insert().values(run_id=run.id, seq=step.seq, name=step.name, output=step.output,
-                                           tokens=result.tokens, cost_usd=result.cost_usd, saved_at=now))
+        conn.execute(
+            steps.insert().values(
+                run_id=run.id,
+                seq=step.seq,
+                name=step.name,
+                output=step.output,
+                tokens=result.tokens,
+                cost_usd=result.cost_usd,
+                saved_at=now,
+            )
+        )
         for number, record in enumerate(result.records):
             record.save(conn, self.clock, run, f"{run.id}-{step.seq}-{number}")
         proposed = []
         for action in result.actions:
             tier, reason = self.gate(conn, run.agent, action)
-            proposed.append(propose(conn, self.clock, action, tier, reason=reason, run_id=run.id, thread_key=run.thread_key))
-        trace(conn, self.clock, "step", event_id=row.event_id, run_id=run.id, agent=run.agent, model=result.model,
-              tokens=result.tokens, cost_usd=result.cost_usd, reason=result.name,
-              context={"seen": result.context, "actions": proposed,
-                       "records": [type(record).__name__ for record in result.records]})
-        cost = conn.scalar(update(runs).where(runs.c.id == run.id).values(
-            attempts=0, tokens=runs.c.tokens + result.tokens, cost_usd=runs.c.cost_usd + result.cost_usd,
-        ).returning(runs.c.cost_usd))
+            proposed.append(
+                propose(conn, self.clock, action, tier, reason=reason, run_id=run.id, thread_key=run.thread_key)
+            )
+        trace(
+            conn,
+            self.clock,
+            "step",
+            event_id=row.event_id,
+            run_id=run.id,
+            agent=run.agent,
+            model=result.model,
+            tokens=result.tokens,
+            cost_usd=result.cost_usd,
+            reason=result.name,
+            context={
+                "seen": result.context,
+                "actions": proposed,
+                "records": [type(record).__name__ for record in result.records],
+            },
+        )
+        cost = conn.scalar(
+            update(runs)
+            .where(runs.c.id == run.id)
+            .values(
+                attempts=0,
+                tokens=runs.c.tokens + result.tokens,
+                cost_usd=runs.c.cost_usd + result.cost_usd,
+            )
+            .returning(runs.c.cost_usd)
+        )
         agent = live(conn, "agent", run.agent)
-        max_cost_usd, max_steps = (agent.budget.max_cost_usd, agent.budget.max_steps) if agent else (
-            self.max_cost_usd, self.max_steps)
+        max_cost_usd, max_steps = (
+            (agent.budget.max_cost_usd, agent.budget.max_steps) if agent else (self.max_cost_usd, self.max_steps)
+        )
         if result.done:
             self._finish(conn, row, "done")
         elif cost > max_cost_usd:
@@ -237,13 +307,30 @@ class Worker:
             if attempts >= self.max_attempts:
                 self._finish(conn, row, "failed", repr(error))
                 return
-            conn.execute(update(runs).where(runs.c.id == row.id).values(
-                state="queued", lease_token=None, lease_until=None, error=repr(error),
-                not_before=self.lease_clock.now() + timedelta(seconds=10 * 2**attempts)))
+            conn.execute(
+                update(runs)
+                .where(runs.c.id == row.id)
+                .values(
+                    state="queued",
+                    lease_token=None,
+                    lease_until=None,
+                    error=repr(error),
+                    not_before=self.lease_clock.now() + timedelta(seconds=10 * 2**attempts),
+                )
+            )
             trace(conn, self.clock, "step.failed", run_id=row.id, agent=row.agent, reason=repr(error))
 
     def _finish(self, conn: Connection, row: Row, state: str, error: str | None = None) -> Row:
         trace(conn, self.clock, f"run.{state}", event_id=row.event_id, run_id=row.id, agent=row.agent, reason=error)
-        return conn.execute(update(runs).where(runs.c.id == row.id).values(
-            state=state, error=error, lease_token=None, lease_until=None, finished_at=self.clock.now(),
-        ).returning(runs)).one()
+        return conn.execute(
+            update(runs)
+            .where(runs.c.id == row.id)
+            .values(
+                state=state,
+                error=error,
+                lease_token=None,
+                lease_until=None,
+                finished_at=self.clock.now(),
+            )
+            .returning(runs)
+        ).one()

@@ -23,12 +23,24 @@ class Pilot(AgentProgram):
         status = self.office.sources.delivery.status(contract)
         if status.state == "live":
             template = "pilot-passed" if status.passed_its_checks else "pilot-fallback"
-            return Plan([self.from_template(who, template, campaign=f"pilot-{contract}", step=f"live-{status.version}")])
+            return Plan(
+                [self.from_template(who, template, campaign=f"pilot-{contract}", step=f"live-{status.version}")]
+            )
         if status.state == "failed":
             return Plan(records=[Move(who.id, "with_owner", f"pilot {contract} failed")])
         return Plan()
 
     def plan(self, run, answer, stamps):
         who, terms = self.prospect(run), run.event["payload"]
-        return Plan([OrderPilot(prospect=who.id, company=who.company, contract_id=terms["contract_id"],
-                                price_usd=terms["price_usd"], brief=answer.brief, stamps=dict(stamps))])
+        return Plan(
+            [
+                OrderPilot(
+                    prospect=who.id,
+                    company=who.company,
+                    contract_id=terms["contract_id"],
+                    price_usd=terms["price_usd"],
+                    brief=answer.brief,
+                    stamps=dict(stamps),
+                )
+            ]
+        )

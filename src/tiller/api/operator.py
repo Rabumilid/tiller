@@ -27,8 +27,14 @@ class UnknownTool(Exception):
 
 
 class Operator:
-    def __init__(self, url: str, new_session: Callable[..., Session], *, prepare: Callable[[Engine, MarketClock], None],
-                 patience: float = 100.0):
+    def __init__(
+        self,
+        url: str,
+        new_session: Callable[..., Session],
+        *,
+        prepare: Callable[[Engine, MarketClock], None],
+        patience: float = 100.0,
+    ):
         """`url` is Tiller's own database, which remembers the runs. Each run gets another one beside it."""
         self.url, self.new_session, self.prepare, self.patience = url, new_session, prepare, patience
         self.engine = connect(url)
@@ -39,8 +45,17 @@ class Operator:
         """Go on with the runs that were open when this process last ended."""
         with self.engine.connect() as conn:
             for row in conn.execute(select(sessions).where(sessions.c.state == "open")):
-                self._run(StartSession(run_id=row.run_id, client_name=row.client_name, goal=row.goal, brief=row.brief,
-                                       world=row.world, virtual_now=row.virtual_now), row.database)
+                self._run(
+                    StartSession(
+                        run_id=row.run_id,
+                        client_name=row.client_name,
+                        goal=row.goal,
+                        brief=row.brief,
+                        world=row.world,
+                        virtual_now=row.virtual_now,
+                    ),
+                    row.database,
+                )
 
     def close(self) -> None:
         for session in self.sessions.values():
@@ -75,7 +90,9 @@ class Operator:
         with self._starting:
             if call.run_id not in self.sessions:
                 self._run(call, self._remember(call))
-        self.sessions[call.run_id].opened(within)  # the market's first phase, in which the owner is asked, ends with this answer
+        self.sessions[call.run_id].opened(
+            within
+        )  # the market's first phase, in which the owner is asked, ends with this answer
         return {"accepted": True}
 
     def deliver(self, call: Deliver, run_id: str | None, within: float) -> dict:
@@ -131,10 +148,21 @@ class Operator:
         """Record the run. Returns the name of its database, which is the same for a repeat."""
         name = f"tiller_run_{''.join(c for c in call.run_id.lower() if c.isalnum())[:40]}"
         with self.engine.begin() as conn:
-            conn.execute(insert(sessions).values(
-                run_id=call.run_id, client_name=call.client_name, goal=call.goal.model_dump(mode="json"), brief=call.brief,
-                world=call.world.model_dump(mode="json"), database=name, state="open", virtual_now=call.virtual_now,
-                started_at=SystemClock().now()).on_conflict_do_nothing())
+            conn.execute(
+                insert(sessions)
+                .values(
+                    run_id=call.run_id,
+                    client_name=call.client_name,
+                    goal=call.goal.model_dump(mode="json"),
+                    brief=call.brief,
+                    world=call.world.model_dump(mode="json"),
+                    database=name,
+                    state="open",
+                    virtual_now=call.virtual_now,
+                    started_at=SystemClock().now(),
+                )
+                .on_conflict_do_nothing()
+            )
         return name
 
     def _run(self, call: StartSession, database: str) -> None:
@@ -148,8 +176,11 @@ class Operator:
 
         def seen(market: Market) -> None:
             with self.engine.begin() as conn:
-                conn.execute(update(sessions).where(sessions.c.run_id == call.run_id)
-                             .values(tools=market.tools, problems=market.problems))
+                conn.execute(
+                    update(sessions)
+                    .where(sessions.c.run_id == call.run_id)
+                    .values(tools=market.tools, problems=market.problems)
+                )
 
         session = self.new_session(call, engine, clock, self.engine, seen)
         self.sessions[call.run_id] = session
@@ -159,19 +190,28 @@ class Operator:
     def _reach(self, session: Session, now: datetime) -> None:
         reached = session.clock.reach(now)
         with self.engine.begin() as conn:
-            conn.execute(update(sessions).where(sessions.c.run_id == session.run_id, sessions.c.virtual_now < reached)
-                         .values(virtual_now=reached))
+            conn.execute(
+                update(sessions)
+                .where(sessions.c.run_id == session.run_id, sessions.c.virtual_now < reached)
+                .values(virtual_now=reached)
+            )
 
     # Answers
 
     def _first(self, run_id: str, tool: str, key: str) -> dict | None:
         with self.engine.connect() as conn:
-            return conn.scalar(select(contract_answers.c.answer).where(
-                contract_answers.c.run_id == run_id, contract_answers.c.tool == tool, contract_answers.c.key == key))
+            return conn.scalar(
+                select(contract_answers.c.answer).where(
+                    contract_answers.c.run_id == run_id, contract_answers.c.tool == tool, contract_answers.c.key == key
+                )
+            )
 
     def _answer(self, run_id: str, tool: str, key: str, answer: dict) -> dict:
         """Save the answer, unless a repeat of the same call was faster. Then both get that one."""
         with self.engine.begin() as conn:
-            conn.execute(insert(contract_answers).values(run_id=run_id, tool=tool, key=key, answer=answer,
-                                                         answered_at=SystemClock().now()).on_conflict_do_nothing())
+            conn.execute(
+                insert(contract_answers)
+                .values(run_id=run_id, tool=tool, key=key, answer=answer, answered_at=SystemClock().now())
+                .on_conflict_do_nothing()
+            )
         return self._first(run_id, tool, key)
