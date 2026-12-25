@@ -1,6 +1,6 @@
 """Reads of live registry entries, for the code that the registry loader itself depends on."""
 
-from sqlalchemy import Connection, select
+from sqlalchemy import Connection, Row, select
 
 from .db.tables import registry_versions as versions
 from .schemas import ENTRIES, Entry, Owner, Product
@@ -18,6 +18,12 @@ def live_all(conn: Connection, kind: str) -> list[Entry]:
 
 def the_owner(conn: Connection) -> Owner | None:
     return next(iter(live_all(conn, "owner")), None)
+
+
+def owner_decides_first(conn: Connection, who: Row) -> bool:
+    """Whether this prospect's company is too small for us to start or sell anything there without the owner."""
+    owner = the_owner(conn)
+    return owner is not None and who.company_size is not None and who.company_size < owner.approval_limits.ask_below_people
 
 
 def live_products(conn: Connection) -> list[Product]:

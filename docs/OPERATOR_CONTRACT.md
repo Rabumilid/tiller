@@ -39,6 +39,7 @@ are still on it. `ignored`, it is saved, and no agent will act on it.
 ## Still unknown
 
 - **How the return on spending is counted.** Each mail costs 7 cents and reaches one person, so its projected revenue rounds down to 0. A weekly post costs $4 and reaches
-  an audience of 2,000; the log shows what it is expected to bring in.
+  an audience of 2,000 or more; the log shows what it is expected to bring in.
+- **What the owner's side writes in chat.** It never makes them a prospect. Tiller then looks at each open request again.
 
 - **The events of the 28-day market** that the practice did not show. Tiller keeps an unknown event and does nothing about it.

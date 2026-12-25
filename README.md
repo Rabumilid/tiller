@@ -96,7 +96,8 @@ share one model budget.
 
 The Market Week has its own adapter, and a company of its own to sell for: [sellers/verified-delivery](sellers/verified-delivery).
 Before a run is accepted, Tiller asks that owner's people what the pages leave out. An event is answered when its work is done.
-An order at the price in force is placed at once, as that owner told us; at any other price it waits for their yes. Once a week
+An order at the price in force is placed at once, as that owner told us; at any other price it waits for their yes. So
+does an order from a company below the size that the owner names in a new rule, and the buyer is told that it waits. Once a week
 Tiller publishes a fixed post that rests on evidence. Rehearse with real models before a try is spent, for about a cent:
 
 ```

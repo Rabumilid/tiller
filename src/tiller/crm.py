@@ -51,8 +51,8 @@ def owed(conn: Connection, company: str | None = None) -> list[RecordOptOut | Re
 
 def _stage(conn: Connection, lead: str, people: list[Row], stamps: dict[str, str]) -> UpdateLead | None:
     if any(who.state == "pilot_ordered" for who in people) or conn.scalar(select(exists().where(
-            actions.c.kind == "order_pilot", actions.c.payload["company"].astext == lead, actions.c.state.in_(("approved", "sending"))))):
-        return None  # the order itself moves the lead
+            actions.c.kind == "order_pilot", actions.c.payload["company"].astext == lead, actions.c.state.in_(("approved", "sending", "sent"))))):
+        return None  # the order itself moves the lead, and nothing moves it back
     rows = conn.execute(select(actions.c.payload["stage"].astext.label("stage"), actions.c.state).where(
         actions.c.kind == "update_lead", actions.c.payload["company"].astext == lead,
         actions.c.state != "voided").order_by(actions.c.id)).all()

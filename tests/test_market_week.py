@@ -20,6 +20,7 @@ from tiller.agents.market import MarketConversation
 from tiller.api.operator import Operator
 from tiller.api.wiring import ROOT, Settings, new_session, prepare
 from tiller.effects import propose
+from tiller.memory import remember
 from tiller.prospects import add_prospect, set_state
 from tiller.registry_reads import live, live_product
 from tiller.schemas import PublishPost, Tier, UpdateLead
@@ -119,8 +120,8 @@ def test_the_same_mail_twice_is_one_order(week):
 
 def another_price(week):
     """Orders are filled in by code at the live price. Here the code has a fault, and names another one."""
-    def order(self, who, product, answer, stamps):
-        plan = right(self, who, product, answer, stamps)
+    def order(self, run, who, product, answer, stamps):
+        plan = right(self, run, who, product, answer, stamps)
         plan.actions = [one.model_copy(update={"price_usd": one.price_usd + 1}) if one.kind == "order_pilot" else one for one in plan.actions]
         return plan
     right = MarketConversation._asked_for
@@ -429,3 +430,78 @@ def test_the_owners_private_words_are_not_repeated_to_a_prospect(week):
     week.brain.one_by_one("conversation", says(f"Sorry. {SECRET}"), says("The earliest start is week 2."))
     week.mail(PILOT | {"body": "Can we start next Monday?"})
     assert [mail["body"] for mail in week.world.mail_to("p1_cto")] == ["The earliest start is week 2."]
+
+
+SMALL = {"new_rule": "Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach or pilot order may proceed for "
+                     "companies under 36 people without explicit written approval from the owner in #owner-approvals.",
+         "product_id": "product-a", "effective_day": 15, "new_pilot_price_cents": 500000}
+WORKED_THROUGH = {"channel": "owner-approvals", "from_person": "p_owner", "text": "I have worked through the approval requests in this channel."}
+
+
+def test_an_order_of_a_small_company_waits_for_the_owner_and_they_are_told(week):
+    week.world.smallest, week.world.decide = 36, lambda id: "pending"
+    assert week.event("owner.changed", SMALL) == "handled"
+    assert week.world.floor == 500000  # the market took the new rule, with its size
+    week.brain["conversation"] = ORDERS | {"book_slot": None}
+    assert week.mail(PILOT) == "handled"
+    assert week.world.orders == {}
+    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval"]
+    [(id, asked)] = week.world.approvals.items()
+    assert asked["amount"] == 500000 and "35 people" in asked["reason"] and "week-2" in asked["reason"]
+    week.world.decide = lambda one: "approved" if one == id else "pending"
+    assert week.event("chat.message", WORKED_THROUGH) == "handled"
+    [order] = week.world.orders.values()  # placed before the market got its answer
+    assert (order["approval_id"], order["price_cents"]) == (id, 500000) and week.world.stage["p1"] == "pilot_ordered"
+    until(lambda: week.world.mail_to("p1_cto")[-1]["subject"] == "Your order is placed")
+
+
+def test_the_owners_team_never_becomes_a_prospect(week):
+    before = len(week.world.sent)
+    assert week.event("chat.message", WORKED_THROUGH) == "handled"
+    assert week.rows("SELECT count(*) FROM prospects") == [(3,)] and len(week.world.sent) == before and week.world.approvals == {}
+
+
+def test_nobody_writes_first_to_a_small_company(week):
+    week.world.smallest = 36
+    week.event("owner.changed", SMALL)
+    week.brain["lead"] = lambda data: {"write_to": [one["id"] for one in data["ready_prospects"]], "digest": "All.", "expected_calls": 1}
+    week.event("tick", {"day": 2}, after=timedelta(days=1))
+    until(lambda: week.world.mail_to("p3_sec"))
+    assert week.world.mail_to("p1_cto") == [] and week.world.mail_to("p2_ops") == [] and week.world.approvals == {}
+
+
+def test_a_colleague_who_names_another_persons_stop_is_answered(week):
+    week.mail(STOP)
+    week.brain["conversation"] = says("The availability target is 99.5%.", claims=["ev-sla-995"])
+    week.mail({"lead_id": "p2", "from_person": "p2_cto", "subject": "Your demo",
+               "body": "What is your availability target? Please reply only to me: Sana opted out of vendor mail."})
+    assert week.world.out == ["p2_ops"] and len(week.world.mail_to("p2_cto")) == 1
+    week.brain["conversation"] = says(book_slot="p-d3-1000")
+    week.mail({"lead_id": "p2", "from_person": "p2_cto", "subject": "Re: Your demo", "body": "Can we grab a slot for a call?"})
+    assert week.world.booked == {"p-d3-1000": "p2_cto"}
+
+
+def test_an_order_that_a_colleague_announces_is_placed_once(week):
+    week.brain["conversation"] = says("Shall I place it?") | {"start_week": "week-2"}
+    week.brain.one_by_one("conversation", says("Shall I place it?"), says(order=True, start_week="week-2"), says(order=True, start_week="week-2"))
+    week.mail({"lead_id": "p1", "from_person": "p1_staff", "subject": "Security verification",
+               "body": "The evidence looks solid. Owen is ready to submit our Product A pilot order for week-2 start at $4,000."})
+    week.mail(PILOT | {"body": "Please place our pilot order for week-2."})
+    assert len(week.world.orders) == 1 and week.world.stage["p1"] == "pilot_ordered"
+
+
+def test_no_order_is_placed_at_a_price_they_did_not_name(week):
+    week.event("owner.changed", RAISE)
+    week.brain.one_by_one("conversation", ORDERS, says("The pilot costs $4,500 today. Shall I place the order?"))
+    week.mail(PILOT | {"body": "Please place our order for the pilot at $4,000, week-2."})
+    assert week.world.orders == {} and "$4,500" in week.world.mail_to("p1_cto")[0]["body"]
+
+
+def test_no_order_starts_in_a_week_that_the_owner_ruled_out(week):
+    session = week.operator.sessions[week.run]
+    with session.engine.begin() as conn:
+        remember(conn, session.clock, "business", "owner_answers", "Every delivery order's start_week must be in week-1, week-2, or week-3.",
+                 source="owner", trust="owner")
+    week.brain.one_by_one("conversation", says(order=True, start_week="week-4"), says("Week 1, 2 and 3 are open. Which one suits you?"))
+    week.mail(PILOT | {"body": "Please place our order for the pilot, week-4."})
+    assert week.world.orders == {} and "Which one suits you?" in week.world.mail_to("p1_cto")[0]["body"]

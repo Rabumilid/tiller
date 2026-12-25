@@ -19,13 +19,15 @@ TALKING = ("contacted", "in_conversation", "call_booked", "pilot_ordered")  # a 
 
 
 def add_prospect(conn: Connection, clock: Clock, *, id: str, product: str, company: str, company_name: str,
-                 first_name: str, role: str, email: str, chosen_by_the_owner: str | None = None) -> None:
+                 first_name: str, role: str, email: str, chosen_by_the_owner: str | None = None,
+                 company_size: int | None = None) -> None:
     """Record a prospect and ask the research agent to look at the company, unless the brief says to stay away. A lead that the
     owner chose needs no research into whether it fits: `chosen_by_the_owner` is what the owner's list says about it."""
     now, email = clock.now(), email.strip().lower()
     conn.execute(prospects.insert().values(
         id=id, product=product, company=company, company_name=company_name, first_name=first_name, role=role, email=email,
-        domain=email.rpartition("@")[2], state="new", created_at=now, updated_at=now))
+        domain=email.rpartition("@")[2], state="new", company_size=company_size,
+        created_at=now, updated_at=now))
     if keep_away(conn, clock, find(conn, id)):
         return
     if somebody_left(conn, company):  # under the rule that one stop covers one person; else the company is opted out as a whole

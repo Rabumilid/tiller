@@ -201,15 +201,19 @@ class MarketWeek:
     def ask_approval(self, key: str, action: Action, why: str) -> str:
         """Ask the owner to approve one exact draft. The same draft always gets the same request."""
         order = action if isinstance(action, OrderPilot) else None
+        about = f"{why}\n\n{order.brief} It starts in {order.start_week} and costs ${order.price_usd:,.0f}." if order else _in_full(action, why)
         id = self._requests[_exactly(key, action)] = str(self.call(
             "teamchat_request_approval", channel=self._chat_name, amount=_cents(order.price_usd) if order else 0,
-            subject=order.contract_id if order else key.replace(":", "-"), reason=(order.brief if order else _in_full(action, why))[:4000],
+            subject=order.contract_id if order else key.replace(":", "-"), reason=about[:4000],
             idempotency_key=f"approval:{_exactly(key, action)}")["approval_id"])
         return id
 
     def decision(self, approval_id: str) -> tuple[str | None, str]:
         """What the owner decided, or None, and their own words about it."""
         found = self.call("teamchat_get_approval", approval_id=approval_id)["approval"]
+        by = found.get("by") or found.get("decided_by")
+        if by and by != self.owner.id:  # a default of the queue, or somebody else, decides nothing
+            return None, ""
         return ({"approved": "approved", "rejected": "refused", "refused": "refused", "denied": "refused"}.get(found["status"]),
                 str(found.get("note") or ""))
 

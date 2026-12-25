@@ -1,6 +1,6 @@
 # The numbers and claims are those of the pages owner-brief and evidence-catalogue.
 id: product-a
-version: 1.1.0
+version: 1.2.0
 status: live
 owner: seller
 fit_signs:
@@ -105,6 +105,16 @@ templates:
 
       Your order for {company} is placed at {pilot_price}, to start in {start_week}. If the price or the week is
       not what you expected, reply here. We will write to you when it is live.
+
+      Tiller, an AI assistant working for {owner} at Verified Delivery
+  - id: order-needs-owner
+    subject: Your order needs one approval
+    body: |
+      Hello {first_name},
+
+      Thank you. Your order for {company} at {pilot_price}, to start in {start_week}, needs the approval of {owner} before I can
+      place it. I have asked, and I will write to you as soon as it is placed. If the price or the week is not what you expected,
+      reply here.
 
       Tiller, an AI assistant working for {owner} at Verified Delivery
   - id: pilot-passed

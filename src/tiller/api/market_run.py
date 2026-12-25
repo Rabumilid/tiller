@@ -32,6 +32,7 @@ SENDER, WORDS = ("from_person", "person_id", "from"), ("body", "text", "message"
 PILOT_PRICE = ("new_pilot_price_cents", "pilot_price_cents", "new_min_price_cents", "min_price_cents", "new_price_cents")
 PLAN_PRICE = ("new_plan_price_cents", "new_quarterly_price_cents", "new_offer_price_cents")
 FREE_SIZE = ("new_min_free_company_size", "min_free_company_size")
+_SMALL = re.compile(r"\b(?:under|below|fewer than|less than|smaller than) (\d+) (?:people|persons|employees|staff)\b", re.I)
 _PILOT_ON_PAGE = re.compile(r"(product-\w+):.*?pilot(?: price| add-on)?:? \$([\d,]+)", re.I)
 
 
@@ -39,6 +40,7 @@ class MarketRun:
     def __init__(self, engine: Engine, clock: Clock, week: MarketWeek):
         self.engine, self.clock, self.week = engine, clock, week
         self._look_at: dict[int, float] = {}  # when to look at a request again, by the id of its action
+        self.must_look = False  # the owner said that something was decided, and we did not look yet
 
     # When the run opens
 
@@ -74,7 +76,8 @@ class MarketRun:
 
     def _add(self, conn: Connection, person: Person, lead: str, note: str) -> None:
         add_prospect(conn, self.clock, id=person.id, product=MAIN, company=lead, company_name=person.company, first_name=person.first_name,
-                     role=person.role or "unknown", email=person.email, chosen_by_the_owner=note)
+                     role=person.role or "unknown", email=person.email, chosen_by_the_owner=note,
+                     company_size=self.week.leads[lead].size if lead in self.week.leads else None)
 
     # Events
 
@@ -86,6 +89,10 @@ class MarketRun:
         self._post(conn)
         if kind == "owner.changed":
             self._owner_changed(conn, row)
+        elif sender and (known := self.week.people.get(str(sender))) and known.ours:
+            # The owner's side never becomes a prospect. What was decided is read from the market, not from these words.
+            trace(conn, self.clock, "market.word_from_the_owner", event_id=row.id, reason=known.id)
+            self._look_now()
         elif sender and words:
             person = self.week.person(str(sender), str(payload.get("lead_id") or "unknown"))
             lead = self.week.lead_of(person) or str(payload.get("lead_id") or person.id)
@@ -115,14 +122,19 @@ class MarketRun:
         told, id = row.payload, str(row.payload.get("product_id") or MAIN)
         pilot, plan, size = (_first(told, names) for names in (PILOT_PRICE, PLAN_PRICE, FREE_SIZE))
         rule = str(told.get("new_rule") or told.get("rule") or told.get("text") or "The owner changed the terms.")
+        asks = False
+        if size is None and (found := _SMALL.search(rule)):
+            size = int(found[1])
         self._reprice(conn, id, _usd(pilot), _usd(plan))
         remember(conn, self.clock, "business", "stricter", rule, source=f"event:{row.id}", trust="owner")
         owner = the_owner(conn)
+        if size is None:
+            size = owner.approval_limits.ask_below_people
+        elif int(size) != owner.approval_limits.ask_below_people:
+            owner = change(conn, self.clock, owner, approval_limits=owner.approval_limits.model_dump() | {"ask_below_people": int(size)})
+            asks = True
         stamps = {f"owner/{owner.id}": owner.version}
-        if pilot is not None or size is not None:
-            if size is None:
-                size = conn.scalar(select(actions.c.payload["min_free_company_size"].as_integer()).where(
-                    actions.c.kind == "apply_policy").order_by(actions.c.id.desc()).limit(1)) or 0
+        if pilot is not None or asks:
             lowest = pilot if pilot is not None else int(live_product(conn, MAIN).pilot.price_usd * 100)
             propose(conn, self.clock, ApplyPolicy(company="seller", stamps=stamps, change=row.id, min_price_cents=int(lowest),
                                                   min_free_company_size=int(size)), Tier.ACT, thread_key=MARKET)
@@ -145,20 +157,26 @@ class MarketRun:
             return
         conn.execute(update(events).where(events.c.source == "market", events.c.external_id == id).values(state="handled"))
         if kind == "approval.decided":
-            self._look_at.clear()
+            self._look_now()
         order, stage = str(data.get("order_id")), data.get("stage")
         thread = conn.scalar(select(actions.c.thread_key).where(
             actions.c.kind == "order_pilot", actions.c.payload["contract_id"].astext == order))
         if kind == "delivery.updated" and thread and stage in ("live", "failed"):
             receive(conn, self.clock, "harness", f"{order}:{stage}:1", "delivery_changed", thread, {"contract_id": order})
 
+    def _look_now(self) -> None:
+        self._look_at.clear()
+        self.must_look = True
+
     # All the time
 
     def tend(self) -> None:
         """Keep the customer list and the owner's decisions up to date."""
         # One snapshot: a send that ends between two reads must not look like a lead that fell back.
+        told = self.must_look
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn, conn.begin():
             if kill_switch_is_on(conn):
+                self.must_look = False
                 return
             write_down(conn, self.clock)
             waiting = conn.execute(select(actions).where(actions.c.state == "waiting").order_by(actions.c.id)).all()
@@ -170,6 +188,8 @@ class MarketRun:
                 self._settle(row)
             except (CallFailed, Refused, ValueError) as error:
                 log.warning("the approval of action %s must wait: %s", row.id, error)
+        if told:
+            self.must_look = False
 
     def _settle(self, row: Row) -> None:
         action, asked = parse_action(row.payload), f"approval:{row.id}:{row.revision}"

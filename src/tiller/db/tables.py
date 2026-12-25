@@ -117,7 +117,7 @@ prospects = Table(
     "prospects", metadata,
     Column("id", Text, primary_key=True), _text("product"), _text("company"), _text("company_name"), _text("first_name"),
     _text("role"), _text("email"), _text("domain"), _text("state"), _text("reason", True), Column("fit", Integer),
-    _at("created_at"), _at("updated_at"),
+    _at("created_at"), _at("updated_at"), Column("company_size", Integer),
     UniqueConstraint("email", name="one_prospect_per_mailbox"),
 )
 

@@ -38,7 +38,8 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
         return conn.scalar(select(actions.c.id).where(actions.c.intent_key == action.intent_key))
 
     if tier in (Tier.ACT, Tier.ACT_AND_TELL) and row.revision > MAX_FREE_REVISIONS:
-        tier, reason = Tier.WAIT, f"cancelled {row.revision - 1} times"  # so a person should look
+        # A person should look at a draft of an agent. Of code's own notes the owner can decide nothing.
+        tier, reason = Tier.NEVER if action.kind in BY_CODE else Tier.WAIT, f"cancelled {row.revision - 1} times"
         conn.execute(update(actions).values(tier=tier).where(actions.c.id == row.id))
     if tier is Tier.NEVER:
         move(conn, clock, row, "refused", reason or "never allowed")

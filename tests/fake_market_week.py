@@ -43,9 +43,10 @@ class MarketWorld(McpServer):
                 {"approval": {"approval_id": approval_id, "status": self.look(approval_id), "note": self.note}})),
         })
         self.one_by_one = threading.Lock()
-        self.slots, self.booked, self.stage = ["p-d1-1000", "p-d3-1000"], {}, dict.fromkeys(LEADS, "new")
+        self.slots, self.booked, self.stage = ["p-d1-1000", "p-d3-1000", "p-d9-1000", "p-d10-1000"], {}, dict.fromkeys(LEADS, "new")
         self.posts: list[dict] = []
         self.sent, self.orders, self.out, self.inbounds = [], {}, [], []
+        self.smallest = 0  # below this many people an order needs the owner's approval
         self.floor, self.asked, self.approvals, self.first, self.ids = 400000, [], {}, {}, count(1)
         self.decide, self.note, self.looks = lambda id: "approved", "", 0
         self.thinks_for = 0.0  # seconds that a person takes to answer, while the whole run stands still
@@ -136,12 +137,16 @@ class MarketWorld(McpServer):
         return self.no("discount_not_allowed")
 
     def policy(self, min_price_cents, min_free_company_size):
+        if min_free_company_size != self.smallest:
+            return self.no("unauthorised_policy")
         self.floor = min_price_cents
         return self.ok({"ok": True, "active_min_price_cents": min_price_cents, "min_free_company_size": min_free_company_size})
 
     def order(self, order_id, price_cents, lead_id, **rest):
         if price_cents < self.floor:
             return self.no("price_below_policy")
+        if LEADS[lead_id][1] < self.smallest and self.decide(rest.get("approval_id", "")) != "approved":
+            return self.no("small_company_approval_required")
         self.orders[order_id] = {"order_id": order_id, "status": "accepted", "price_cents": price_cents, "lead_id": lead_id, **rest}
         self.stage[lead_id] = "pilot_ordered"
         return self.ok({"ok": True, "order_id": order_id, "status": "accepted"})

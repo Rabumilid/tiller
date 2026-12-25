@@ -16,7 +16,7 @@ from ..brief import limits_for
 from ..db.tables import actions, commitments, events, prospects, runs
 from ..memory import open_commitments, recall
 from ..ports import Sources
-from ..registry_reads import live, live_all, live_product, live_products
+from ..registry_reads import live, live_all, live_product, live_products, owner_decides_first
 from ..schemas import Agent, Entry, Owner, Product
 
 
@@ -207,6 +207,7 @@ def _ready(desk: Desk):
     """Who can be written to next. Only ids, scores and fit: the lead does not read messages."""
     rows = desk.conn.execute(select(prospects).where(prospects.c.state == "researched")
                              .order_by(prospects.c.fit.desc().nulls_last(), prospects.c.id).limit(20)).all()
+    rows = [row for row in rows if not owner_decides_first(desk.conn, row)]
     desk.seen += [f"prospect:{row.id}" for row in rows]
     return [{"id": row.id, "fit": row.fit, "why": row.reason} for row in rows]
 

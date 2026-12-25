@@ -27,6 +27,8 @@ class Goal(Strict):
 
 class ApprovalLimits(Strict):
     max_order_usd: Decimal = Field(ge=0)
+    ask_below_people: int = Field(0, ge=0)
+    """The owner decides first about an order from a company with fewer people than this, and about writing to it first."""
 
 
 class Owner(Entry):

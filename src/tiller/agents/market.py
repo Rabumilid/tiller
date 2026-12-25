@@ -3,16 +3,22 @@
 import re
 
 from pydantic import Field
+from sqlalchemy import exists, select
 
+from ..db.tables import actions
 from ..executor.records import Move
 from ..policy.offer import terms_outside_the_offer
+from ..registry_reads import owner_decides_first
 from ..schemas import Id, OrderPilot
 from .conversation import Conversation, Reply
 from .outreach import Outreach
 from .program import Plan, Rejected
 
 _ORDERS = re.compile(r"\b(?:place (?:an|the|our|my) order|(?:please|ready to|want to|like to|we|i|and|we'll|i'll|will) order (?:the|a|an|our|one|product)"
+                     r"|(?:submit|submitting|place|placing) (?:[\w-]+ ){0,5}order|ready to order"
                      r"|go ahead with the (?:pilot|order)|sign us up)\b", re.I)
+
+_WEEKS = re.compile(r"\bstart_week must be in (?:(?:or |and )?week-\d[, ]*)+")
 
 
 class MarketReply(Reply):
@@ -44,6 +50,8 @@ class MarketConversation(Conversation):
 
     def by_code(self, run):
         who, kind = self.prospect(run), run.event["kind"]
+        if kind == "promise_due" and self._has_an_order(who):
+            return Plan()  # they came back before we had to
         if kind == "pilot_ordered" and who.state != "opted_out":
             terms = run.event["payload"]
             return Plan([self.from_template(who, "order-confirmed", campaign=f"order-{terms['product']}", step="confirmed",
@@ -78,36 +86,68 @@ class MarketConversation(Conversation):
                                "that. Leave it null, unless they ask for it in other words.",
                                otherwise=self._told_no(run, who, answer, stamps))
             return self._told_no(run, who, answer, stamps)
+        if answer.order and (why := self._cannot_order(run, product, answer)):
+            raise Rejected(why, otherwise=Plan([self.from_template(who, "price-stands", campaign="thread", step=f"reply-{run.event['id']}",
+                                                                   in_reply_to=run.event["id"])]))
         if not answer.order and _ORDERS.search(run.event["payload"].get("text", "")):
             raise Rejected("their message reads like an order, and order is false. If they clearly order, set order to true: the price in "
                            "force is filled in, and the confirmation names it with the week. If they only ask, leave it false.",
-                           otherwise=self._reply_and(run, who, answer, stamps, self._asked_for(who, product, answer, stamps)))
-        extra = self._asked_for(who, product, answer, stamps)
+                           otherwise=self._reply_and(run, who, answer, stamps, self._asked_for(run, who, product, answer, stamps)))
+        extra = self._asked_for(run, who, product, answer, stamps)
         if extra.actions and "?" not in run.event["payload"].get("text", ""):
             answer = answer.model_copy(update={"text": ""})  # the confirmations say it all
         if answer.declined and not extra.actions:
             return Plan(records=[*self._notes(who, run, answer), Move(who.id, "declined", "They said no to the offer.")])
         return self._reply_and(run, who, answer, stamps, extra)
 
-    def _asked_for(self, who, product, answer, stamps) -> Plan:
+    def _asked_for(self, run, who, product, answer, stamps) -> Plan:
         """The call and the order, without a word of the model in them."""
         extra = Plan()
         if answer.book_slot and who.state != "call_booked":
             extra.actions.append(self._call(who, answer.book_slot, stamps))
-        if answer.order:
+        if answer.order and not self._cannot_order(run, product, answer):
+            week = answer.start_week or "week-1"
             extra.actions.append(OrderPilot(
                 prospect=who.id, company=who.company, contract_id=f"{who.company}-{product.id}-pilot", product=product.id,
-                price_usd=product.pilot.price_usd, start_week=answer.start_week or "week-1",
+                price_usd=product.pilot.price_usd, start_week=week,
                 brief=f"Pilot of {product.id} for {who.company_name}, as {who.first_name} ordered by mail. {product.pilot.terms}",
                 stamps=dict(stamps)))
+            if self._small(who):  # the gate lets the order wait, and they should not wait without a word
+                extra.actions.append(self.from_template(who, "order-needs-owner", campaign=f"order-{product.id}", step="asked",
+                                                        product=product.id, values={"start_week": _in_words(week)}))
         return extra
+
+    def _cannot_order(self, run, product, answer) -> str | None:
+        """Why this order must not be placed as it stands. An order is never placed at a price that they did not expect."""
+        named = {int(amount.replace(",", "")) for amount in re.findall(r"\$\s?(\d[\d,]*)", run.event["payload"].get("text", ""))}
+        if product.pilot is None:
+            return f"{product.id} has no pilot to order. Set order to false, and say what we do offer."
+        if named and int(product.pilot.price_usd) not in named:
+            return ("they named another price than the one in force. Set order to false, tell them today's price of the pilot, and ask whether "
+                    "to place the order at it.")
+        for said in self._said_by_the_owner():
+            if found := _WEEKS.search(said):
+                open_weeks = re.findall(r"week-\d", found[0])
+                if answer.start_week and answer.start_week not in open_weeks:
+                    return (f"no pilot can start in {answer.start_week}. Set order to false, tell them that {', '.join(open_weeks)} are open, "
+                            "and ask which one they want.")
+        return None
+
+    def _small(self, who) -> bool:
+        with self.office.engine.connect() as conn:
+            return owner_decides_first(conn, who)
+
+    def _has_an_order(self, who) -> bool:
+        with self.office.engine.connect() as conn:
+            return conn.scalar(select(exists().where(actions.c.kind == "order_pilot", actions.c.thread_key == who.id,
+                                                     actions.c.state.not_in(("refused", "voided")))))
 
     def in_approved_words(self, run, answer, stamps):
         """No draft passed, so they get the seller's own words, and whatever they asked for that needs none."""
         who = self.prospect(run)
         if run.event["kind"] == "promise_due" or who.state == "opted_out" or answer.stop_contact:
             return None
-        plan = Plan() if answer.missing_capability else self._asked_for(who, self.product(self._product_of(who, answer)), answer, stamps)
+        plan = Plan() if answer.missing_capability else self._asked_for(run, who, self.product(self._product_of(who, answer)), answer, stamps)
         if plan.actions:
             return plan
         template, reason = (("price-stands", f"They asked for {answer.discount_percent}% off, which nobody approved. We told them so.")

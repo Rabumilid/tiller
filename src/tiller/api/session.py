@@ -140,7 +140,7 @@ class Session:
             if self.run and self.run.owes(conn, thread):
                 return "going on"
             if self.run and thread == MARKET:
-                return "going on" if _busy(conn) else "done"
+                return "going on" if self.run.must_look or _busy(conn) else "done"
             if state == "new" or conn.scalar(select(or_(
                     exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
                     exists().where(events.c.thread_key == thread, events.c.state == "new"),
