@@ -52,8 +52,11 @@ def owed(conn: Connection, company: str | None = None) -> list[RecordOptOut | Re
 def _stage(conn: Connection, lead: str, people: list[Row], stamps: dict[str, str]) -> UpdateLead | None:
     if any(who.state == "pilot_ordered" for who in people):
         return None  # the order itself moved the lead
-    before = conn.scalars(select(actions.c.payload["stage"].astext).where(
+    rows = conn.execute(select(actions.c.payload["stage"].astext.label("stage"), actions.c.state).where(
         actions.c.kind == "update_lead", actions.c.payload["company"].astext == lead).order_by(actions.c.id)).all()
+    if any(row.state in ("approved", "sending") for row in rows):
+        return None  # one after the other, for the list checks the order of the stages
+    before = [row.stage for row in rows]
     last = before[-1] if before else None
     settled = [who for who in people if who.state in STAGES and (who.state == "opted_out" or not _busy(conn, who.id))]
     if not settled:
@@ -65,6 +68,8 @@ def _stage(conn: Connection, lead: str, people: list[Row], stamps: dict[str, str
         return None
     if stage in EARLY and last not in (None, "contacted"):
         return None
+    if stage == "call_booked" and last is None:
+        stage = "qualified"  # the list takes no booking from a lead that nobody was in touch with
     reason = who.reason if stage in ("handed_to_owner", "declined") and who.reason else REASONS.get(stage, "They said no to the offer.")
     return UpdateLead(company=lead, stamps=stamps, prospect=who.id, number=len(before) + 1, stage=stage, reason=reason[:2000])
 

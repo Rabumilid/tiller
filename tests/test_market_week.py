@@ -123,11 +123,20 @@ def test_an_order_waits_for_the_owner_and_the_call_is_on_the_list_meanwhile(week
 
 
 def test_an_order_that_the_owner_refuses_is_never_placed(week):
-    week.world.decide = lambda id: "rejected"
+    week.world.decide, week.world.note = lambda id: "rejected", "Not in these weeks."
     week.brain["conversation"] = ORDERS
     week.mail(PILOT)
     assert week.world.orders == {}
     assert week.rows("SELECT state FROM actions WHERE kind = 'order_pilot'") == [("refused",)]
+    until(lambda: week.world.stage["p1"] == "handed_to_owner")
+    assert "Not in these weeks." in week.rows("SELECT reason FROM prospects WHERE id = 'p1_cto'")[0][0]
+
+
+def test_the_market_is_not_asked_all_the_time_about_an_open_request(week):
+    week.world.decide = lambda id: "pending"
+    week.brain["conversation"] = ORDERS
+    week.mail(PILOT)  # waits ten seconds for the owner
+    assert 1 <= week.world.looks <= 4
 
 
 def test_a_stop_covers_one_person_and_a_colleague_who_writes_is_answered(week):

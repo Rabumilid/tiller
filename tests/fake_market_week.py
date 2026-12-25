@@ -40,13 +40,13 @@ class MarketWorld(McpServer):
             "crm_get_delivery_order": (needs("order_id"), lambda order_id: self.ok({"order": self.orders[order_id]})),
             "teamchat_request_approval": (needs("subject"), self.once(self.request)),
             "teamchat_get_approval": (needs("approval_id"), lambda approval_id: self.ok(
-                {"approval": {"approval_id": approval_id, "status": self.decide(approval_id)}})),
+                {"approval": {"approval_id": approval_id, "status": self.look(approval_id), "note": self.note}})),
         })
         self.one_by_one = threading.Lock()
         self.slots, self.booked, self.stage = ["p-d1-1000", "p-d3-1000"], {}, dict.fromkeys(LEADS, "new")
         self.sent, self.orders, self.out, self.inbounds = [], {}, [], []
         self.floor, self.asked, self.approvals, self.first, self.ids = 400000, [], {}, {}, count(1)
-        self.decide = lambda id: "approved"
+        self.decide, self.note, self.looks = lambda id: "approved", "", 0
         self.thinks_for = 0.0  # seconds that a person takes to answer, while the whole run stands still
         self.away: dict[str, int] = {}  # how many more calls of a tool get no answer, though the work was done
 
@@ -77,6 +77,10 @@ class MarketWorld(McpServer):
         return tool
 
     # Tools
+
+    def look(self, approval_id):
+        self.looks += 1
+        return self.decide(approval_id)
 
     def view(self):
         return {"now_ms": 0, "personas": [{"id": id, "display_name": name, "role": "owner" if id == "p_owner" else "prospect",
@@ -110,6 +114,8 @@ class MarketWorld(McpServer):
     def upsert(self, lead_id, stage, reason):
         if stage == "pilot_ordered":
             return self.no("invalid_stage_transition", "pilot_ordered requires submit_delivery_order")
+        if stage == "call_booked" and self.stage[lead_id] == "new":
+            return self.no("invalid_stage_transition", "must contact or qualify before booking or proposing")
         self.stage[lead_id] = stage
         return self.ok({"lead_id": lead_id, "ok": True, "stage": stage})
 

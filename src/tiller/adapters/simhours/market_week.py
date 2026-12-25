@@ -197,9 +197,11 @@ class MarketWeek:
             subject=order.contract_id if order else key.replace(":", "-"), reason=(order.brief if order else _in_full(action, why))[:4000],
             idempotency_key=f"approval:{_exactly(key, action)}")["approval_id"])
 
-    def decision(self, approval_id: str) -> str | None:
-        status = self.call("teamchat_get_approval", approval_id=approval_id)["approval"]["status"]
-        return {"approved": "approved", "rejected": "refused", "refused": "refused", "denied": "refused"}.get(status)
+    def decision(self, approval_id: str) -> tuple[str | None, str]:
+        """What the owner decided, or None, and their own words about it."""
+        found = self.call("teamchat_get_approval", approval_id=approval_id)["approval"]
+        return ({"approved": "approved", "rejected": "refused", "refused": "refused", "denied": "refused"}.get(found["status"]),
+                str(found.get("note") or ""))
 
     # Reads
 

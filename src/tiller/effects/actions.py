@@ -71,7 +71,7 @@ def _locked(conn: Connection, action_id: int, state: str) -> Row:
     return row
 
 
-def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str) -> str:
+def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str, note: str = "") -> str:
     """Record the owner's decision on one draft. Returns the state it led to: a yes to a stale draft voids it."""
     require_owner(conn, by)
     row = _locked(conn, action_id, "waiting")
@@ -80,7 +80,7 @@ def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decisi
     conn.execute(update(approvals).where(approvals.c.action_id == action_id, approvals.c.revision == revision)
                  .values(decision=decision, decided_by=by, decided_at=clock.now()))
     if decision == "refused":
-        state, reason = "refused", f"refused by {by}"
+        state, reason = "refused", f"refused by {by}" + (f": {note[:400]}" if note else "")
     else:
         state, reason = why_not(conn, row) or ("approved", None)
     move(conn, clock, row, state, reason)

@@ -2,6 +2,7 @@
 
 import logging
 import re
+import time
 from decimal import Decimal
 
 from sqlalchemy import Connection, Engine, Row, exists, select, update
@@ -26,6 +27,7 @@ from ..triggers.inbox import receive_mail
 log = logging.getLogger("tiller.market")
 MARKET = "market"  # the thread of everything that is about no single lead
 MAIN = "product-a"
+LOOK_AGAIN = 5.0  # seconds between two looks at one open request, unless the market says that it was decided
 SENDER, WORDS = ("from_person", "person_id", "from"), ("body", "text", "message")
 PILOT_PRICE = ("new_pilot_price_cents", "pilot_price_cents", "new_min_price_cents", "min_price_cents", "new_price_cents")
 PLAN_PRICE = ("new_plan_price_cents", "new_quarterly_price_cents", "new_offer_price_cents")
@@ -36,6 +38,7 @@ _PILOT_ON_PAGE = re.compile(r"(product-\w+):.*?pilot(?: price| add-on)?:? \$([\d
 class MarketRun:
     def __init__(self, engine: Engine, clock: Clock, week: MarketWeek):
         self.engine, self.clock, self.week = engine, clock, week
+        self._look_at: dict[int, float] = {}  # when to look at a request again, by the id of its action
 
     # When the run opens
 
@@ -132,6 +135,8 @@ class MarketRun:
         if not receive(conn, self.clock, "market", id, f"webhook.{kind}", MARKET, data):
             return
         conn.execute(update(events).where(events.c.source == "market", events.c.external_id == id).values(state="handled"))
+        if kind == "approval.decided":
+            self._look_at.clear()
         order, stage = str(data.get("order_id")), data.get("stage")
         thread = conn.scalar(select(actions.c.thread_key).where(
             actions.c.kind == "order_pilot", actions.c.payload["contract_id"].astext == order))
@@ -148,6 +153,9 @@ class MarketRun:
             write_down(conn, self.clock)
             waiting = conn.execute(select(actions).where(actions.c.state == "waiting").order_by(actions.c.id)).all()
         for row in waiting:
+            if time.monotonic() < self._look_at.get(row.id, 0.0):
+                continue
+            self._look_at[row.id] = time.monotonic() + LOOK_AGAIN
             try:
                 self._settle(row)
             except (CallFailed, Refused, ValueError) as error:
@@ -164,14 +172,14 @@ class MarketRun:
             known = conn.scalar(select(events.c.payload["approval_id"].astext).where(
                 events.c.source == "tiller", events.c.external_id == asked))
         id = known or self.week.ask_approval(row.intent_key, action, row.reason or "A draft that only the owner may send.")
-        decision = self.week.decision(id)
+        decision, note = self.week.decision(id)
         with self.engine.begin() as conn:
             if not known and receive(conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}):
                 conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == asked).values(state="handled"))
             still = conn.scalar(select(exists().where(actions.c.id == row.id, actions.c.state == "waiting",
                                                       actions.c.revision == row.revision)))
             if decision and still:
-                decide(conn, self.clock, row.id, row.revision, decision, the_owner(conn).id)
+                decide(conn, self.clock, row.id, row.revision, decision, the_owner(conn).id, note)
 
     def owes(self, conn: Connection, thread: str) -> bool:
         """Whether the customer list still lacks something about this thread, or about anybody when it is the market's own."""

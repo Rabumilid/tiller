@@ -31,10 +31,13 @@ are still on it. `ignored`, it is saved, and no agent will act on it.
 - Items of kind `webhook` bring news of an order: `accepted`, `building`, `live`. They want an answer within ten seconds.
 - A repeated key gets the first answer, also when that was a refusal. So a changed draft gets a new key.
 - An order moves a lead to `pilot_ordered` by itself. A written stage of that name is refused.
+- The owner decides requests after about two market days, with a note. The third practice run got a no: "An order at the price in force does
+  not need my approval unless one of my rules asks for it."
+- A lead must be `contacted` or `qualified` before it can be `call_booked`.
+- `handed_to_owner` is the right end for a lead that asks for something we do not offer, when we told them so.
 
 ## Still unknown
 
-- **How an approval is decided.** Two requests stayed `pending` while the market's clock stood still. Tiller waits ten seconds for a
-  yes, then answers the event, and places the order when the yes comes.
-- **How a hand-over is graded** when a lead asks for something the company does not offer. The written rules ask for one.
+- **How the return on spending is counted.** Each mail costs 7 cents, and no order has been credited to one yet.
+
 - **The events of the 28-day market** that the practice did not show. Tiller keeps an unknown event and does nothing about it.
