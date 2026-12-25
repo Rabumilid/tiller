@@ -107,7 +107,7 @@ class Sales:
                            ports=self.outside.ports, **options)
 
     def new_version(self, conn, version, **changes):
-        """Put a version of the product on sale. The one in the registry is a draft."""
+        """Put a version of the product on sale, beside the one in the registry."""
         draft = live(conn, "product", "delivery-harness")
         product = type(draft).model_validate(draft.model_dump() | {"status": "live", "version": version} | changes)
         save_version(conn, self.clock, product)
