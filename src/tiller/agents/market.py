@@ -127,7 +127,7 @@ class MarketConversation(Conversation):
         product = self.product(self._product_of(who, answer))
         if other := terms_outside_the_offer(answer.text, product, answer.claims, self.catalogue()):
             raise Rejected(f"the offer does not contain {', '.join(other)}. Name only the prices and terms that the catalogue has.",
-                           otherwise=both(Plan(records=[Move(who.id, "with_owner", "They ask about terms that the offer does not contain.")])))
+                           otherwise=self.in_approved_words(run, answer, stamps))
         only_the_reply = answer.model_copy(update={"ask_the_owner": None, "book_slot": None, "declined": False})
         try:
             return both(super().plan(run, only_the_reply, stamps))

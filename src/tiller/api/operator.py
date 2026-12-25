@@ -18,7 +18,7 @@ from .contract import DESCRIBE, Deliver, StartSession, Stop
 from .session import Market, Session
 
 log = logging.getLogger("tiller.operator")
-OPENING = 10.0  # seconds that a first event waits for its run to open
+OPENING = 70.0  # seconds that a first event waits for its run to open
 CHECK = "check-"  # what a contract check puts in front of every value
 
 
@@ -28,7 +28,7 @@ class UnknownTool(Exception):
 
 class Operator:
     def __init__(self, url: str, new_session: Callable[..., Session], *, prepare: Callable[[Engine, MarketClock], None],
-                 patience: float = 40.0):
+                 patience: float = 100.0):
         """`url` is Tiller's own database, which remembers the runs. Each run gets another one beside it."""
         self.url, self.new_session, self.prepare, self.patience = url, new_session, prepare, patience
         self.engine = connect(url)
@@ -75,7 +75,7 @@ class Operator:
         with self._starting:
             if call.run_id not in self.sessions:
                 self._run(call, self._remember(call))
-        self.sessions[call.run_id].opened(within)  # the market's first phase ends with this answer
+        self.sessions[call.run_id].opened(within)  # the market's first phase, in which the owner is asked, ends with this answer
         return {"accepted": True}
 
     def deliver(self, call: Deliver, run_id: str | None, within: float) -> dict:

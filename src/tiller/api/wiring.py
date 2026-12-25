@@ -75,7 +75,7 @@ def open_market_week(client: McpClient, bindings, tools: list[dict], engine: Eng
     week = MarketWeek(client, day_zero=day_zero, now=clock.now)
     week.open()
     return Market(bindings, tools, [], Sources(calendar=week, companies=week, delivery=week, owner=week), week.ports(), week, week,
-                  tuple({Conversation: MarketConversation, Outreach: MarketOutreach}.get(agent, agent) for agent in AGENTS), timedelta(seconds=45))
+                  tuple({Conversation: MarketConversation, Outreach: MarketOutreach}.get(agent, agent) for agent in AGENTS), timedelta(seconds=120))
 
 
 def open_market(settings: Settings, call: StartSession, engine: Engine, clock: Clock,
@@ -84,7 +84,7 @@ def open_market(settings: Settings, call: StartSession, engine: Engine, clock: C
     token = call.world.token
     client = connect(call.world.mcp_url, headers={"Authorization": f"Bearer {token}"} if token else {})
     try:
-        tools = client.tools(timedelta(seconds=20))
+        tools = client.tools(timedelta(seconds=45))
         bindings = read_bindings(settings.bindings)
         if bindings.world:
             return open_market_week(client, bindings, tools, engine, clock)

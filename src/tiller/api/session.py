@@ -111,44 +111,43 @@ class Session:
 
     def busy(self) -> bool:
         with self.engine.connect() as conn:
-            return conn.scalar(select(or_(
-                exists().where(runs.c.state.in_(ACTIVE)),
-                exists().where(events.c.state == "new", events.c.source != "market"),
-                exists().where(actions.c.state.in_(("approved", "sending"))))))
+            return _busy(conn)
 
     def settled(self, event: int, within: float) -> bool:
         """Wait until the work that this event started has ended. False when it goes on, or when no agent can start yet."""
         if self.market is None or self.market.problems:
             return False
         end, asked = time.monotonic() + within, None
-        while not self._closing.is_set() and time.monotonic() < end:
-            if not self._settled(event):
-                asked = None
-            elif not self.run or not self._waits_for_the_owner(event):
+        while True:
+            state = self._progress(event)
+            if state == "done":
                 return True
+            if state == "going on":
+                asked = None
             else:  # the owner may decide in a moment, or only after the market's clock went on
                 asked = asked or time.monotonic()
                 if time.monotonic() - asked >= FOR_THE_OWNER:
                     return True
+            if time.monotonic() >= end or self._closing.is_set():
+                return False
             time.sleep(0.1)
-        return self._settled(event)
 
-    def _waits_for_the_owner(self, event: int) -> bool:
-        with self.engine.connect() as conn:
-            return conn.scalar(select(exists().where(
-                actions.c.thread_key == events.c.thread_key, events.c.id == event, actions.c.state == "waiting")))
-
-    def _settled(self, event: int) -> bool:
-        with self.engine.connect() as conn:
+    def _progress(self, event: int) -> str:
+        """Everything from one snapshot: between two reads a send can end or the owner can decide, and then neither read shows
+        the work that is left."""
+        with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             thread, state = conn.execute(select(events.c.thread_key, events.c.state).where(events.c.id == event)).one()
             if self.run and self.run.owes(conn, thread):
-                return False
+                return "going on"
             if self.run and thread == MARKET:
-                return not self.busy()
-            return state != "new" and not conn.scalar(select(or_(
-                exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
-                exists().where(events.c.thread_key == thread, events.c.state == "new"),
-                exists().where(actions.c.thread_key == thread, actions.c.state.in_(("approved", "sending"))))))
+                return "going on" if _busy(conn) else "done"
+            if state == "new" or conn.scalar(select(or_(
+                    exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
+                    exists().where(events.c.thread_key == thread, events.c.state == "new"),
+                    exists().where(actions.c.thread_key == thread, actions.c.state.in_(("approved", "sending")))))):
+                return "going on"
+            waits = self.run and conn.scalar(select(exists().where(actions.c.thread_key == thread, actions.c.state == "waiting")))
+            return "waits for the owner" if waits else "done"
 
     # Events of this market
 
@@ -258,3 +257,10 @@ class Session:
     def counts(self) -> dict[str, int]:
         with self.engine.connect() as conn:
             return dict(conn.execute(select(actions.c.state, func.count()).group_by(actions.c.state)).tuples().all())
+
+
+def _busy(conn: Connection) -> bool:
+    return conn.scalar(select(or_(
+        exists().where(runs.c.state.in_(ACTIVE)),
+        exists().where(events.c.state == "new", events.c.source != "market"),
+        exists().where(actions.c.state.in_(("approved", "sending"))))))

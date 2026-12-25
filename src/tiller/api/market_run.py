@@ -40,7 +40,7 @@ class MarketRun:
     # When the run opens
 
     def ask_first(self) -> None:
-        """What only the owner's people know. It is asked before the session is accepted, so that nothing starts without it."""
+        """What only the owner's people know. It is asked before the run is accepted, so that nothing starts without it."""
         with self.engine.connect() as conn:
             if recall(conn, "business", "owner_answers", 1):
                 return

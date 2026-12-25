@@ -1,5 +1,7 @@
 """The Market Week in memory, with the names, answers and refusals that a practice run showed on 2026-12-25."""
 
+import threading
+import time
 from itertools import count
 
 from fake_simhours import McpServer, needs
@@ -40,11 +42,17 @@ class MarketWorld(McpServer):
             "teamchat_get_approval": (needs("approval_id"), lambda approval_id: self.ok(
                 {"approval": {"approval_id": approval_id, "status": self.decide(approval_id)}})),
         })
+        self.one_by_one = threading.Lock()
         self.slots, self.booked, self.stage = ["p-d1-1000", "p-d3-1000"], {}, dict.fromkeys(LEADS, "new")
         self.sent, self.orders, self.out, self.inbounds = [], {}, [], []
         self.floor, self.asked, self.approvals, self.first, self.ids = 400000, [], {}, {}, count(1)
         self.decide = lambda id: "approved"
+        self.thinks_for = 0.0  # seconds that a person takes to answer, while the whole run stands still
         self.away: dict[str, int] = {}  # how many more calls of a tool get no answer, though the work was done
+
+    def handle(self, request):
+        with self.one_by_one:
+            return super().handle(request)
 
     # The wrapping
 
@@ -82,6 +90,7 @@ class MarketWorld(McpServer):
 
     def ask_person(self, persona_id, question):
         self.asked.append((persona_id, question))
+        time.sleep(self.thinks_for)
         return {"ok": True, "error": None, "data": {"persona_id": persona_id, "reply": SECRET}}
 
     def send(self, idempotency_key, **args):

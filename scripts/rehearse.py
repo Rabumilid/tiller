@@ -42,6 +42,7 @@ PRICE = {"new_rule": "Effective now: Product A pilot price is $4,500 (450000 cen
 
 def main() -> None:
     settings, world, run = read_settings(), MarketWorld(), f"rehearse{int(time.time())}"
+    world.thinks_for = 20.0  # as slow as the real market, where everything else waits for the answer
     operator = Operator(settings.db, new_session(settings, world.client), prepare=prepare(settings))
     now = datetime(2026, 12, 22, 9, 0, tzinfo=UTC)
 

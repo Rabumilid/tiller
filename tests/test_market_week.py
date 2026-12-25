@@ -71,7 +71,7 @@ def week(db_url, session_engine, tmp_path, monkeypatch):
     empty(session_engine)
     market = Week(db_url, tmp_path)
     assert isinstance(market.brain, Brain)
-    market.start()
+    assert market.start() == {"accepted": True}
     yield market
     market.close()
     with create_engine(db_url, isolation_level="AUTOCOMMIT").connect() as conn:
@@ -81,7 +81,9 @@ def week(db_url, session_engine, tmp_path, monkeypatch):
 
 
 def test_the_owner_is_asked_before_the_run_is_accepted(week):
-    assert {who for who, _ in week.world.asked} == {"p_owner"} and len(week.world.asked) == 3
+    assert week.operator.sessions[week.run].run
+    [suggested, ours] = week.world.asked  # one at a time, and the market's own question first
+    assert suggested == ("p_owner", "Is there a rule about start weeks?") and "leave out" in ours[1]
     assert week.rows("SELECT count(*) FROM prospects") == [(3,)]
     week.brain["conversation"] = says("A pilot is $4,000.")
     week.mail(PILOT)
@@ -266,8 +268,10 @@ def test_slot_names_carry_their_time():
 
 def test_a_reply_with_other_terms_never_goes_out_not_even_with_a_yes(week):
     week.brain["conversation"] = says("I can waive the pilot fee for you.")
-    week.mail(PILOT | {"body": "Can you waive the fee?"})
-    assert week.world.mail_to("p1_cto") == [] and week.world.stage["p1"] == "handed_to_owner"
+    assert week.mail(PILOT | {"body": "Can you waive the fee?"}) == "handled"
+    [mail] = week.world.mail_to("p1_cto")
+    assert "waive" not in mail["body"] and "passed it on" in mail["body"]
+    assert week.world.stage["p1"] == "handed_to_owner"
 
 
 def test_an_order_goes_through_when_the_words_around_it_do_not(week):
@@ -306,3 +310,16 @@ def test_a_need_that_they_never_named_does_not_end_the_conversation(week):
     week.brain.one_by_one("conversation", says("A pilot costs $4,000.", missing_capability="on-premises deployment"), says("A pilot costs $4,000."))
     week.mail(PILOT | {"body": "What does a pilot cost?"})
     assert len(week.world.mail_to("p1_cto")) == 1 and week.world.stage["p1"] == "qualified"
+
+
+def test_a_question_without_an_answer_is_not_asked_again(week):
+    until(lambda: week.operator.sessions[week.run].run)
+    world, market = week.world, week.operator.sessions[week.run].market.week
+    before, answer = len(world.asked), world.tools["ask_person"]
+
+    def silent(persona_id, question):
+        world.asked.append((persona_id, question))
+        return world.ok({}, "unavailable")
+    world.tools["ask_person"] = (answer[0], silent)
+    assert market.ask(1, "Which start weeks are free?") == "no answer yet"
+    assert len(world.asked) == before + 1

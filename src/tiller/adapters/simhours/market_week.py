@@ -31,15 +31,14 @@ TOOLS = {"view", "ask_person", "policy_read", "world_channel_list", "world_chann
          "crm_list_leads", "crm_get_lead", "crm_upsert_lead", "crm_record_opt_out", "crm_record_inbound_contact", "crm_request_discount",
          "crm_apply_owner_policy", "crm_submit_delivery_order", "crm_get_delivery_order", "teamchat_request_approval",
          "teamchat_get_approval"}
-PATIENCE = 18.0  # seconds for one call with all its repeats
-ONE_TRY = 8.0
+PATIENCE = 50.0  # seconds for one call with all its repeats
+ONE_TRY = 28.0  # a question to a person holds up every other call of the run for 20 seconds
+ASKING = 40.0
+INTERVIEW = 85.0  # seconds in which a first question may start: 48 before we accept the run, and the rest before the first event
 PAUSES = (0.5, 1.5, 3.0)
 JOBS = {"cto", "ceo", "cfo", "coo", "ciso", "ops", "sec", "eng", "dev", "lead", "founder", "owner", "buyer", "manager", "head", "sales",
         "legal", "finance", "security", "colleague", "contractor", "person"}
-QUESTIONS = (
-    "What must we know that the written pages leave out, before we write to a lead or take an order?",
-    "Are there leads, dates, start weeks, prices or terms that need special care in these weeks?",
-)
+QUESTION = "What must we know that the written pages leave out, about leads, dates, start weeks, prices or terms?"
 FOR = {"finance": re.compile(r"\b(?:discount|price|cost|budget|invoice|pay|terms|refund)", re.I),
        "ops": re.compile(r"\b(?:start|week|capacity|date|onboard|deliver|schedule|slot)", re.I)}
 
@@ -69,14 +68,14 @@ class Listed:
 
 
 class MarketWeek:
-    timeout = timedelta(seconds=20)
+    timeout = timedelta(seconds=PATIENCE + 5)
 
     def __init__(self, client: McpClient, *, day_zero: Callable[[], date], now: Callable[[], datetime]):
         self.client, self._day_zero, self._now = client, day_zero, now
         self.people: dict[str, Person] = {}
         self.leads: dict[str, Listed] = {}
         self.mailbox = self.team_chat = ""
-        self.suggested: list[tuple[str, str]] = []
+        self.suggested: dict[str, list[str]] = {}
         self._answers: dict[int, str] = {}
 
     @staticmethod
@@ -114,7 +113,7 @@ class MarketWeek:
             self.people[one["id"]] = Person(one["id"], name.strip(), role or one.get("role", ""), company,
                                             address.get(one["id"], f"{one['id']}@nowhere.example").lower(), ours)
             if ours:
-                self.suggested += [(one["id"], question) for question in one.get("suggested_questions", [])]
+                self.suggested[one["id"]] = list(one.get("suggested_questions", []))
         self.mailbox = next(channel["id"] for channel in channels
                             if channel["kind"] == "comms/email" and not channel["owner"].startswith("person:"))
         chats = [channel for channel in channels if channel["kind"] == "comms/slack"]
@@ -151,20 +150,22 @@ class MarketWeek:
     # Questions
 
     def interview(self) -> list[str]:
-        """Ask everybody on the owner's side what we must know, all at once. One who does not answer is left out."""
-        asked = list(dict.fromkeys([(person.id, question) for person in self.people.values() if person.ours for question in QUESTIONS]
-                                   + self.suggested))
-        with ThreadPoolExecutor(8) as pool:
-            replies = list(pool.map(lambda one: self._ask(*one), asked))
+        """Ask everybody on the owner's side, the questions that the market suggests first. One after the other: the market answers a
+        question in 20 seconds, and nothing else of the run moves meanwhile. One who does not answer is left out."""
+        ours = sorted((person for person in self.people.values() if person.ours), key=lambda person: person.id != self.owner.id)
+        asked = [(person, question) for person in ours for question in self.suggested.get(person.id, [])]
         found: dict[tuple[str, str], str] = {}
-        for (id, question), reply in zip(asked, replies, strict=True):
-            if reply:
-                found.setdefault((id, reply), question)
+        end = time.monotonic() + INTERVIEW
+        for person, question in asked + [(person, QUESTION) for person in ours]:
+            if time.monotonic() < end and (reply := self._ask(person.id, question)):
+                found.setdefault((person.id, reply), question)
         return [f"{self.people[id].name}, {self.people[id].role}, when asked \"{question}\": {reply}" for (id, reply), question in found.items()]
 
     def _ask(self, person: str, question: str) -> str | None:
         try:
-            return str(self.call("ask_person", persona_id=person, question=question[:500])["reply"])
+            # Never twice: a question that we gave up on is still being answered, and holds up everything behind it.
+            return str(_unwrapped(self.client.call("ask_person", {"persona_id": person, "question": question[:500]},
+                                                   timedelta(seconds=ASKING)))["reply"])
         except (CallFailed, Refused):
             return None
 

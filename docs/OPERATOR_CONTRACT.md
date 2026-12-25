@@ -24,7 +24,9 @@ are still on it. `ignored`, it is saved, and no agent will act on it.
 ## What the Market Week does (practice run of 25 December)
 
 - A phase ends when its last event is answered, and a `deferred` event does not come again. So Tiller finishes the work first and
-  answers within 48 seconds.
+  answers before the deadline that the item carries: 60 seconds for `start_session`, 120 for an event.
+- `ask_person` takes 20 seconds, and nothing else of the run moves meanwhile. Everything else takes 0.3. So a question is asked once and
+  waited for. In the second practice run Tiller gave up after 8 seconds and asked again, 26 times in all, and that run stood still.
 - Events: `mail.received`, `owner.changed` (a new price, which the customer list then enforces) and `tick`.
 - Items of kind `webhook` bring news of an order: `accepted`, `building`, `live`. They want an answer within ten seconds.
 - A repeated key gets the first answer, also when that was a refusal. So a changed draft gets a new key.
