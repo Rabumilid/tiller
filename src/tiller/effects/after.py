@@ -8,6 +8,7 @@ from ..clock import Clock
 from ..db.tables import commitments, events, runs
 from ..memory import close_commitment
 from ..prospects import set_state
+from ..registry_reads import live_product
 from ..schemas import KEEPS_A_PROMISE, BookCall, OrderPilot, SendMessage, parse_action
 from ..triggers import receive
 
@@ -34,8 +35,12 @@ def after_sending(conn: Connection, clock: Clock, row: Row) -> None:
                     thread_key=message.prospect, text=promise.text, due_at=due, state="open",
                     event_id=message.in_reply_to, created_at=clock.now()))
         case BookCall() as call:
-            set_state(conn, clock, call.prospect, "call_booked")
+            set_state(conn, clock, call.prospect, "call_booked", not_from=("pilot_ordered",))  # an order is further on
             receive(conn, clock, "tiller", f"booked:{row.id}:{row.revision}", "call_booked", call.prospect,
                     {**whose(conn, row), "starts": call.starts.isoformat()})
         case OrderPilot() as order:
             set_state(conn, clock, order.prospect, "pilot_ordered")
+            product = live_product(conn, order.product) if order.product else None
+            if product and any(template.id == "order-confirmed" for template in product.templates):
+                receive(conn, clock, "tiller", f"ordered:{row.id}:{row.revision}", "pilot_ordered", order.prospect,
+                        {**whose(conn, row), "product": order.product, "start_week": order.start_week})

@@ -1,5 +1,5 @@
 id: pilot
-version: 1.0.0
+version: 1.2.0
 base: base
 goal: Order exactly the pilot that was signed, and tell the customer the truth about how it ended.
 instructions: |
@@ -7,7 +7,7 @@ instructions: |
   If the scope asks for something in the limits, say so in the brief.
 model: writer
 budget: {tokens_per_step: 5000, max_steps: 10, max_cost_usd: 0.10}
-tools: {read_delivery_status: act, order_pilot: wait, send_from_template: act_and_tell}
+tools: {read_delivery_status: act, order_pilot: wait, order_at_another_price: wait, deal_with_small_company: wait, send_from_template: act_and_tell}
 context: [signed_terms, limits]
 memory_scopes: [prospect]
 triggers: [contract_signed, delivery_changed]

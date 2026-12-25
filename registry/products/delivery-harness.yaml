@@ -1,7 +1,7 @@
-# A draft: nothing can be sent for it. The prices are the spec's assumption; the owner sets the real ones, then makes it live.
+# Live since 25 December 2026, at the prices the owner confirmed that day.
 id: delivery-harness
-version: 0.3.0
-status: draft
+version: 0.4.0
+status: live
 owner: meron
 fit_signs:
   - A software company of up to 100 people

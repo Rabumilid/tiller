@@ -7,7 +7,7 @@ from ..clock import Clock
 from ..db.tables import actions, approvals
 from ..policy import require_owner
 from ..policy.checks import CHECKS
-from ..schemas import Action, Tier, parse_action
+from ..schemas import BY_CODE, Action, Tier, parse_action
 from ..trace import trace
 from ..triggers import receive
 from .after import after_sending, whose
@@ -38,7 +38,8 @@ def propose(conn: Connection, clock: Clock, action: Action, tier: Tier, *,
         return conn.scalar(select(actions.c.id).where(actions.c.intent_key == action.intent_key))
 
     if tier in (Tier.ACT, Tier.ACT_AND_TELL) and row.revision > MAX_FREE_REVISIONS:
-        tier, reason = Tier.WAIT, f"cancelled {row.revision - 1} times"  # so a person should look
+        # A person should look at a draft of an agent. Of code's own notes the owner can decide nothing.
+        tier, reason = Tier.NEVER if action.kind in BY_CODE else Tier.WAIT, f"cancelled {row.revision - 1} times"
         conn.execute(update(actions).values(tier=tier).where(actions.c.id == row.id))
     if tier is Tier.NEVER:
         move(conn, clock, row, "refused", reason or "never allowed")
@@ -56,7 +57,7 @@ def move(conn: Connection, clock: Clock, row: Row, state: str, reason: str | Non
     conn.execute(update(actions).where(actions.c.id == row.id).values(
         state=state, reason=reason, receipt=receipt, lease_token=None, lease_until=None, updated_at=clock.now()))
     trace(conn, clock, f"action.{state}", action_id=row.id, run_id=row.run_id, reason=reason)
-    if state in ("voided", "refused"):  # its agent hears about it as an event
+    if state in ("voided", "refused") and row.kind not in BY_CODE:  # its agent hears about it as an event
         receive(conn, clock, "tiller", f"{state}:{row.id}:{row.revision}", f"action_{state}",
                 row.thread_key or row.intent_key,
                 {"action_id": row.id, "intent_key": row.intent_key, "reason": reason, **whose(conn, row)})
@@ -71,7 +72,7 @@ def _locked(conn: Connection, action_id: int, state: str) -> Row:
     return row
 
 
-def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str) -> str:
+def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decision: str, by: str, note: str = "") -> str:
     """Record the owner's decision on one draft. Returns the state it led to: a yes to a stale draft voids it."""
     require_owner(conn, by)
     row = _locked(conn, action_id, "waiting")
@@ -80,7 +81,7 @@ def decide(conn: Connection, clock: Clock, action_id: int, revision: int, decisi
     conn.execute(update(approvals).where(approvals.c.action_id == action_id, approvals.c.revision == revision)
                  .values(decision=decision, decided_by=by, decided_at=clock.now()))
     if decision == "refused":
-        state, reason = "refused", f"refused by {by}"
+        state, reason = "refused", f"refused by {by}" + (f": {note[:400]}" if note else "")
     else:
         state, reason = why_not(conn, row) or ("approved", None)
     move(conn, clock, row, state, reason)

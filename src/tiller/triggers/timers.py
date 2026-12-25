@@ -11,8 +11,8 @@ from sqlalchemy import Connection, Engine, Row, exists, func, select
 from ..clock import Clock
 from ..db.tables import actions, commitments, events, prospects
 from ..memory import open_commitments
-from ..prospects import OPEN, TALKING, set_state
-from ..registry_reads import live_all
+from ..prospects import OPEN, TALKING, set_state, somebody_left
+from ..registry_reads import live_all, owner_decides_first
 from .events import receive
 
 FOLLOW_UP = "follow-up"  # the campaign of the one follow-up that a prospect gets, ever
@@ -34,6 +34,8 @@ def run_timers(engine: Engine, clock: Clock) -> None:
         for who in conn.execute(select(prospects).where(prospects.c.state.in_(("contacted", "in_conversation")))
                                 .order_by(prospects.c.id)).all():
             if not is_quiet(conn, clock, who) or open_commitments(conn, who.id):  # what we promised comes first, on its day
+                continue
+            if somebody_left(conn, who.company) or owner_decides_first(conn, who):
                 continue
             if _followed_up(conn, who):
                 set_state(conn, clock, who.id, "no_answer", "silent after the follow-up")

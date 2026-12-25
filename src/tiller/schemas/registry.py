@@ -27,6 +27,8 @@ class Goal(Strict):
 
 class ApprovalLimits(Strict):
     max_order_usd: Decimal = Field(ge=0)
+    ask_below_people: int = Field(0, ge=0)
+    """The owner decides first about an order from a company with fewer people than this, and about writing to it first."""
 
 
 class Owner(Entry):
@@ -37,6 +39,10 @@ class Owner(Entry):
     approval_limits: ApprovalLimits
     stand_ins: list[Id]
     tone: Text
+    opt_out_covers: Literal["company", "person"] = "company"
+    """Whom one person's stop covers. With `person`, a colleague who writes to us is answered, and nobody else there is written to."""
+    answers_after_handoff: bool = False
+    """Whether an agent still answers somebody whom the owner has taken over, when they write again."""
 
 
 class Offer(Strict):
@@ -66,7 +72,7 @@ class Objection(Strict):
 
 
 PLACEHOLDERS = {"first_name", "company", "owner", "price", "unit", "pilot_price", "pilot_terms",  # read by code
-                "opener", "call_time"}  # carried by the action
+                "opener", "call_time", "start_week"}  # carried by the action
 
 
 class Template(Strict):
@@ -75,6 +81,7 @@ class Template(Strict):
     id: Id
     subject: Text
     body: Text
+    claims: list[Id] = []  # what its words rest on
 
     @model_validator(mode="after")
     def _only_known_placeholders(self):
@@ -82,6 +89,14 @@ class Template(Strict):
         if unknown := used - PLACEHOLDERS:
             raise ValueError(f"template {self.id} has unknown placeholders: {sorted(unknown)}")
         return self
+
+
+class Post(Strict):
+    """Something to publish for everybody, in words that the owner approved by putting them in the registry. No model writes in it."""
+
+    id: Id
+    text: Text = Field(max_length=3000)
+    claims: list[Id] = Field(min_length=1)
 
 
 class Product(Entry):
@@ -98,6 +113,7 @@ class Product(Entry):
     capacity: int = Field(ge=0)
     objections: list[Objection] = []
     templates: list[Template] = []
+    posts: list[Post] = []  # one for each week of a market run
     lineage: list[Text] = []
 
     def template(self, id: str) -> Template:
@@ -110,6 +126,14 @@ class Product(Entry):
     def _live_needs_a_channel(self):
         if self.status == "live" and not self.delivery_channel:
             raise ValueError("a live product needs a delivery channel")
+        return self
+
+    @model_validator(mode="after")
+    def _own_words_rest_on_claims(self):
+        known = {claim.id for claim in self.claims}
+        for text in (*self.templates, *self.posts):
+            if unknown := set(text.claims) - known:
+                raise ValueError(f"{text.id} names claims that do not exist: {sorted(unknown)}")
         return self
 
 

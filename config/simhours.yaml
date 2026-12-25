@@ -1,8 +1,12 @@
 # Which tool of the market's world does what. Tiller checks this against the world's own tool list when a run opens, and no
 # agent works until everything below is bound. The file is read again every few seconds, so it can be filled while a run waits.
 #
-# Not filled in yet: Sim Hours has not shown us the Week 3 market. When its run opens, `python -m tiller world` prints its
-# tools. The shape, with invented names:
+# The Week 3 Market Week has an adapter of its own (src/tiller/adapters/simhours/market_week.py), which knows its tools. `seller` is
+# the folder in sellers/ of the company that Tiller sells for there.
+world: market-week
+seller: verified-delivery
+# For any other world, leave out both and bind its tools by hand. `python -m tiller world` prints them. The shape, with invented
+# names:
 #
 # actions:
 #   send_message:
@@ -20,6 +24,3 @@
 # events:
 #   mail.received: {kind: message_received, fields: {sender: from, subject: subject, body: text}}
 #   prospect.listed: {kind: prospect_added, fields: {id: id, company: company_id, company_name: company, first_name: name, role: role, email: email}}
-actions: {}
-reads: {}
-events: {}

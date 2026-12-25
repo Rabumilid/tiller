@@ -8,14 +8,18 @@ from sqlalchemy import Connection, select
 from ..clock import Clock
 from ..db.tables import prospects
 from ..prospects import at_the_same_company, set_state, stop_contact
+from ..registry_reads import the_owner
 from .events import receive
 
+# "Rachel opted out" is about somebody else, so only a stop of the writer counts here.
 # "Our desk must stop sending refunds twice" is about their work. The agent reads what is not clear here, and can record a stop.
 _THEIR_CUSTOMERS = r"(?! (?:(?:our|the|a|all|any) )?(?:customers?|clients?|members?|subscribers?|buyers?|users?|people)\b)"
 _TO_US = (r"(?=\s*(?:$|[.,;:!?)]|(?:to )?(?:me|us|my|our)\b|(?:this|these|those|here|now|please|and|or|any ?(?:more|thing|one|body)?|e-?mails?"
           r"|mails?|messages?|letters?|newsletters?|offers?|so many|all of|them\s*(?:$|[.!]))))")
 _STOP = re.compile(
-    r"\bunsubscribe\b|\bopt(?:ing|ed)?[- ]?(?:me |us )?out\b|\bremove (?:me|us|my|our)\b|\btake (?:me|us) off\b"
+    r"\bunsubscribe\b|\bopt(?:ing)?[- ]?(?:me |us )?out\b|\b(?:i|we)(?:['’]ve| have| had)?(?: \w+)? opted[- ]out\b"
+    r"|\b(?:me|us|myself|ourselves|my team|our team)(?: as| to be)? opted[- ]out\b|^\s*opted[- ]out\s*[.!]*\s*$|"
+    r"\bremove (?:me|us|my|our)\b|\btake (?:me|us) off\b"
     rf"|\bstop (?:e-?mailing|mailing|contacting|messaging)\b{_THEIR_CUSTOMERS}|\bstop (?:writing|sending)\b{_TO_US}{_THEIR_CUSTOMERS}"
     r"|\bleave (?:me|us) alone\b"
     r"|\b(?:do not|don['’]?t|never) (?:contact|e-?mail|mail|write(?: to)?|message) (?:me|us|anyone|anybody)\b"
@@ -52,5 +56,8 @@ def receive_mail(conn: Connection, clock: Clock, *, id: str, sender: str, subjec
     if asks_to_stop(f"{subject}\n{text}" if not subject.lower().startswith("re:") else text):
         stop_contact(conn, clock, person=sender, source=f"mail:{id}")
     elif prospect:
-        set_state(conn, clock, prospect, "in_conversation", only_from=("new", "researched", "queued", "contacted", "declined", "no_answer"))
+        owner = the_owner(conn)
+        again = ("with_owner",) if owner and owner.answers_after_handoff else ()
+        set_state(conn, clock, prospect, "in_conversation", only_from=(
+            "new", "researched", "queued", "contacted", "declined", "no_answer", "colleague_opted_out", *again))
     return True

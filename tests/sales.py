@@ -53,6 +53,7 @@ class Brain:
             "checker": CLEAN,
             "summary": {"summary": "They asked about refunds and we answered."},
             "brief": SORTED,
+            "owner": {"refuses": False},
             "pilot": {"brief": "A desk for refund and skip requests, and one change."},
         }
 
@@ -71,7 +72,8 @@ class Brain:
     def __call__(self, messages):
         system, data = messages[0]["content"], json.loads(messages[1]["content"])
         who = (system.split()[3] if system.startswith("You are the") else
-               "checker" if system.startswith("You check") else "brief" if system.startswith("You sort") else "summary")
+               "checker" if system.startswith("You check") else "brief" if system.startswith("You sort") else
+               "owner" if system.startswith("You read what the owner") else "summary")
         self.asked.append((who, system, data))
         answer = self.answers[who]
         return json.dumps(answer(data) if callable(answer) else answer)
@@ -107,7 +109,7 @@ class Sales:
                            ports=self.outside.ports, **options)
 
     def new_version(self, conn, version, **changes):
-        """Put a version of the product on sale. The one in the registry is a draft."""
+        """Put a version of the product on sale, beside the one in the registry."""
         draft = live(conn, "product", "delivery-harness")
         product = type(draft).model_validate(draft.model_dump() | {"status": "live", "version": version} | changes)
         save_version(conn, self.clock, product)

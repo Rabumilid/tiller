@@ -80,6 +80,11 @@ class Relay:
         kind, tool = item.get("kind"), item.get("tool") or "describe"
         if kind == "probe":
             return {"output": {"status": 200, "body": self.operator.call("describe", {})}}
+        if kind == "webhook":
+            body = item.get("body") or {}
+            self.operator.webhook(item.get("run_id"), item.get("webhook_id") or item["message_id"],
+                                  str(item.get("type") or body.get("type")), body.get("data") or {})
+            return {"output": {"status": 200}}
         if kind not in ("call", "health"):
             return {"error": {"code": "not_supported", "message": f"no use for {kind}"}}
         try:

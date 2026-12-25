@@ -99,7 +99,8 @@ which those runs replace with one that says yes to everything.
 
 ## What is missing
 
-- The tools of the Sim Hours market are not bound. They are not known before the market opens.
+- In the Market Week, Tiller writes no quotes, and does not poll the market's inbox. It answers what the market delivers.
+- A promise in a thread that the signed terms leave out does not reach the pilot agent.
 - There is no real mail provider.
 - A booked call cannot be moved. The owner does that.
 - A person's data is not deleted when they ask. Their opt-out is kept as a hash, but notes and messages stay.

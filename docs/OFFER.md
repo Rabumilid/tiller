@@ -3,9 +3,7 @@
 
 Built from `registry/products/`, the only place where a price lives. The agents read the same entries.
 
-## delivery-harness 0.3.0
-
-**This product is a draft.** Its prices are not final, and Tiller can send nothing for it.
+## delivery-harness 0.4.0
 
 - **Price:** $750 per accepted change
 - **Pilot:** $1,500. Fixed price. One new desk and one change. One pilot at a time.

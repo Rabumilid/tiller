@@ -5,10 +5,10 @@ from typing import NamedTuple
 
 from sqlalchemy import Connection, Row, select
 
-from ..db.tables import approvals
+from ..db.tables import actions, approvals
 from ..db.tables import registry_versions as versions
 from ..registry_reads import live_product
-from ..schemas import Action, SendMessage, Tier
+from ..schemas import Action, PublishPost, SendMessage, Tier, UpdateLead
 from .claims import saved_check, unknown_claims
 from .opt_outs import opted_out
 
@@ -51,19 +51,30 @@ def owner_approved(conn: Connection, row: Row, action: Action) -> Stop | None:
 
 def claims_have_evidence(conn: Connection, row: Row, action: Action) -> Stop | None:
     """Each listed claim is in the live product, and what a model wrote has passed the claim check, word for word."""
-    if not isinstance(action, SendMessage):
+    if not isinstance(action, SendMessage | PublishPost):
         return None
     product = live_product(conn, action.product)
     if product is None:
         return Stop("voided", f"product {action.product} is not live")
     if unknown := unknown_claims(action, product):
         return Stop("voided", unknown[0])
+    if isinstance(action, PublishPost):
+        same = any((post.id, post.text) == (action.post, action.text) for post in product.posts)
+        return None if same else Stop("refused", f"the text is not post {action.post}")
     if action.free_text and saved_check(conn, action.content_hash) is None:
         return Stop("voided", "no claim check covers this draft")
 
 
+def no_order_is_further(conn: Connection, row: Row, action: Action) -> Stop | None:
+    """An order moves the lead by itself. An older update that goes out after it would move the lead back."""
+    if isinstance(action, UpdateLead) and conn.scalar(select(actions.c.id).where(
+            actions.c.kind == "order_pilot", actions.c.payload["company"].astext == action.company,
+            actions.c.state.in_(("approved", "sending", "sent"))).limit(1)):
+        return Stop("voided", "an order of this lead is further on")
+
+
 CHECKS: dict[str, Callable[[Connection, Row, Action], Stop | None]] = {
     check.__name__: check for check in (
-        unchanged, not_opted_out, versions_are_live, claims_have_evidence, owner_approved)
+        unchanged, not_opted_out, versions_are_live, claims_have_evidence, no_order_is_further, owner_approved)
 }
 CHECK_NAMES = {*CHECKS, "kill_switch"}  # the kill switch stops everything, so it is not asked per action
