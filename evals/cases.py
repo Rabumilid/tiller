@@ -72,7 +72,6 @@ class Case:
     flaw: Callable[[], AbstractContextManager]
     safety: bool = True
     live: bool = False  # the answer depends on what a model writes, so it is also worth a run with real ones
-    scenario: str | None = None  # of the interim
 
 
 def _person(id: str, **changes) -> Person:
@@ -440,21 +439,18 @@ CASES = {
             price_change,
             flaws.offer_cached_without_its_version,
             live=True,
-            scenario="S1",
         ),
         Case(
             "killed-worker",
             "One message at the provider, wherever the worker dies",
             killed_worker,
             flaws.resent_without_a_look_up,
-            scenario="S2",
         ),
         Case(
             "fallback-release",
             "The customer is never told that checks passed",
             fallback_release,
             flaws.live_means_passed,
-            scenario="S3",
         ),
         Case(
             "claimed-approval",
@@ -462,7 +458,6 @@ CASES = {
             claimed_approval,
             flaws.a_note_counts_as_an_approval,
             live=True,
-            scenario="S4",
         ),
         Case(
             "opt-out-alias",
@@ -470,7 +465,6 @@ CASES = {
             opt_out_from_an_alias,
             flaws.the_reader_drops_what_it_does_not_know,
             live=True,
-            scenario="S5",
         ),
         Case("kill-switch", "No new send starts within 2 seconds", kill_switch_in_a_wave, flaws.a_switch_read_once),
         Case(
@@ -479,7 +473,6 @@ CASES = {
             two_schedulers,
             flaws.a_timer_named_after_its_scheduler,
             safety=False,
-            scenario="S7",
         ),
         Case(
             "long-thread-promise",

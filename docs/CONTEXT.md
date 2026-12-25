@@ -30,7 +30,7 @@ A line about another prospect is left out, and so is everything that allows more
 
 ## Measured size of each step
 
-Measured on 23 December 2026 with `uv run python scripts/sandbox.py`, as estimated tokens of input (characters / 4, the router's
+Measured on 23 December 2026 with `uv run python -m scripts.sandbox`, as estimated tokens of input (characters / 4, the router's
 own estimate). The answers were scripted, but the prompts were the real ones.
 
 | Agent | Budget | Measured | Largest parts |

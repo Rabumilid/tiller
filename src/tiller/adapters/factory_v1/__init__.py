@@ -1,4 +1,4 @@
-"""Orders pilots from the Week 2 harness, over Factory contract v1, and reads how they ended.
+"""Orders pilots from the delivery harness, over Factory contract v1, and reads how they ended.
 
 Every request is signed with Tiller's own key. The harness answers a repeated order id with the first order, so an order
 can always be looked up and safely repeated.

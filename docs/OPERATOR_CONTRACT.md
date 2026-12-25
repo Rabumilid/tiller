@@ -21,25 +21,27 @@ check sent on 23 December 2026, and which answers it accepted. A field that the 
 What Tiller means by each delivery status: `handled`, the agents finished the work it started. `deferred`, it is saved and they
 are still on it. `ignored`, it is saved, and no agent will act on it.
 
-## What the Market Week does (practice run of 25 December)
+## What the Market Week does
 
 - A phase ends when its last event is answered, and a `deferred` event does not come again. So Tiller finishes the work first and
   answers before the deadline that the item carries: 60 seconds for `start_session`, 120 for an event.
 - `ask_person` takes 20 seconds, and nothing else of the run moves meanwhile. Everything else takes 0.3. So a question is asked once and
-  waited for. In the second practice run Tiller gave up after 8 seconds and asked again, 26 times in all, and that run stood still.
+  waited for. Tiller once gave up after 8 seconds and asked again, 26 times in all, and that run stood still.
 - Events: `mail.received`, `owner.changed` (a new price, which the customer list then enforces) and `tick`.
 - Items of kind `webhook` bring news of an order: `accepted`, `building`, `live`. They want an answer within ten seconds.
 - A repeated key gets the first answer, also when that was a refusal. So a changed draft gets a new key.
 - An order moves a lead to `pilot_ordered` by itself. A written stage of that name is refused.
-- The owner decides requests after about two market days, with a note. The third practice run got a no: "An order at the price in force does
+- The owner decides requests after about two market days, with a note. One no read: "An order at the price in force does
   not need my approval unless one of my rules asks for it."
 - A lead must be `contacted` or `qualified` before it can be `call_booked`.
 - `handed_to_owner` is the right end for a lead that asks for something we do not offer, when we told them so.
 
+- An approval request must name the market's own id of the lead. Two orders that we asked for under our own order number were refused, and
+  two under the lead's id were approved.
+- The owner's side also writes in chat (`chat.message`). That never makes them a prospect. Tiller then looks at each open request again.
+
 ## Still unknown
 
-- **How the return on spending is counted.** Each mail costs 7 cents and reaches one person, so its projected revenue rounds down to 0. A weekly post costs $4 and reaches
-  an audience of 2,000 or more; the log shows what it is expected to bring in.
-- **What the owner's side writes in chat.** It never makes them a prospect. Tiller then looks at each open request again.
-
-- **The events of the 28-day market** that the practice did not show. Tiller keeps an unknown event and does nothing about it.
+- **How the return on spending is counted.** Each mail costs 7 cents and reaches one person, so its projected revenue rounds down to 0.
+  A weekly post costs $4 and reaches an audience of 2,000 or more; the log shows what it is expected to bring in.
+- **Events that no run has shown.** Tiller keeps an unknown event and does nothing about it.

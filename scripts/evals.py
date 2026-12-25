@@ -108,7 +108,6 @@ def main():
         table.append(
             {
                 "case": case.id,
-                "scenario": case.scenario,
                 "safety": case.safety,
                 "passes_when": case.passes_when,
                 "passed": passed,

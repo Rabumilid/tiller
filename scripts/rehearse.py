@@ -1,4 +1,4 @@
-"""Play a market week in memory with the real models, before a try in Sim Hours is spent on it.
+"""Play a market week in memory with the real models, before a run in Sim Hours is spent on it.
 
     uv run python -m scripts.rehearse
 

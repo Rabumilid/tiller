@@ -4,7 +4,7 @@
     uv run python -m scripts.compare --seeds 1      # one market each
     uv run python -m scripts.compare --report       # only build the table again from the saved runs
 
-Saves traces/comparison/comparison.json and .md. Every figure comes from the result.json of a practice run.
+Saves traces/comparison/comparison.json and .md. Every figure comes from the result.json of a practice market.
 """
 
 import argparse

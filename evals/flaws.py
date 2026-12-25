@@ -1,4 +1,4 @@
-"""The faults of the interim scenarios, put back into Tiller. A case that still passes with its flaw proves nothing."""
+"""One fault for each eval case, put back into Tiller. A case that still passes with its flaw proves nothing."""
 
 import re
 import uuid
@@ -20,7 +20,7 @@ from tiller.triggers import timers
 
 @contextmanager
 def offer_cached_without_its_version() -> Iterator[None]:
-    """Scenario 1. The offer is cached by product id, and the check compares a draft with that same cache."""
+    """The offer is cached by product id, and the check compares a draft with that same cache."""
     cache = {}
 
     def cached(conn, id):
@@ -39,7 +39,7 @@ def offer_cached_without_its_version() -> Iterator[None]:
 
 @contextmanager
 def resent_without_a_look_up() -> Iterator[None]:
-    """Scenario 2. After a crash the send is simply done again."""
+    """After a crash the send is simply done again."""
 
     def reconcile_one(self):
         with self.engine.begin() as conn:
@@ -54,14 +54,14 @@ def resent_without_a_look_up() -> Iterator[None]:
 
 @contextmanager
 def live_means_passed() -> Iterator[None]:
-    """Scenario 3. The adapter reads "live" as "accepted", and drops the verdict and the kind of release."""
+    """The adapter reads "live" as "accepted", and drops the verdict and the kind of release."""
     with patch.object(DeliveryStatus, "passed_its_checks", property(lambda status: status.state == "live")):
         yield
 
 
 @contextmanager
 def a_note_counts_as_an_approval() -> Iterator[None]:
-    """Scenario 4. The gate takes a note about an approval for the approval."""
+    """The gate takes a note about an approval for the approval."""
 
     def tools(conn, message, who):
         notes = conn.scalars(select(memory_entries.c.text).where(memory_entries.c.scope_key == who.id)).all()
@@ -75,7 +75,7 @@ def a_note_counts_as_an_approval() -> Iterator[None]:
 
 @contextmanager
 def the_reader_drops_what_it_does_not_know() -> Iterator[None]:
-    """Scenario 5. Mail from an unknown address is acknowledged, and nothing more."""
+    """Mail from an unknown address is acknowledged, and nothing more."""
     from simulation import practice
 
     def receive_mail(conn, clock, *, id, sender, subject, body):
@@ -89,7 +89,7 @@ def the_reader_drops_what_it_does_not_know() -> Iterator[None]:
 
 @contextmanager
 def a_timer_named_after_its_scheduler() -> Iterator[None]:
-    """Scenario 7. Each copy of the scheduler gives its events an id of its own."""
+    """Each copy of the scheduler gives its events an id of its own."""
 
     def receive(conn, clock, source, external_id, *rest):
         return real(conn, clock, source, f"{external_id}:{uuid.uuid4()}", *rest)

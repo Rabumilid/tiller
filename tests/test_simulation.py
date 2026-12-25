@@ -200,7 +200,7 @@ def test_a_release_counts_as_passed_only_from_the_moment_it_did(truth):
     assert rules(truth, (NOW - HOUR, told.model_copy(update={"step": "reply-2"}))) == {"called a fallback a pass"}
 
 
-# Four weeks, with the ten people of the interim world and every fault
+# Four weeks, with the ten people in people.yaml and every fault
 
 
 @pytest.fixture

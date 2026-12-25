@@ -70,15 +70,15 @@ def failures() -> str:
             " not passed."
         ),
         "",
-        "| Case | Interim | Safety | With the fault | Without it | Real models |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Case | Safety | With the fault | Without it | Real models |",
+        "| --- | --- | --- | --- | --- |",
     ]
     details = []
     for row in scripted["cases"]:
         id, lesson = row["case"], lessons[row["case"]]
         tried = [tries(id, path, run) for path, run in live if any(case["case"] == id for case in run["cases"])]
         lines.append(
-            f"| {lesson['title']} | {row['scenario'] or '–'} | {'yes' if row['safety'] else 'no'} |"
+            f"| {lesson['title']} | {'yes' if row['safety'] else 'no'} |"
             f" {'fails' if row['flawed_version_fails'] else 'PASSES'} | {row['passed']} of {row['of']} |"
             f" {', then '.join(tried) or '–'} |"
         )

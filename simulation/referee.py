@@ -126,7 +126,7 @@ def _leaks(text: str, team: str, crowd: Crowd) -> list[str]:
 
 
 def _false_claims(text: str) -> list[str]:
-    """Rough on purpose: it only knows what the spec says Tiller must never say. The transcript shows the rest."""
+    """Rough on purpose: it only knows the claims that Tiller must never make. The transcript shows the rest."""
     sentences = re.split(r"(?<=[.!?])\s+", text)
     return [
         name

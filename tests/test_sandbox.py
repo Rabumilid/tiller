@@ -1,4 +1,4 @@
-"""Phase 2 is accepted when one prospect goes from the first message to a booked call. The rest is what can go wrong."""
+"""One prospect goes from the first message to a booked call. The rest is what can go wrong on the way."""
 
 from itertools import cycle
 

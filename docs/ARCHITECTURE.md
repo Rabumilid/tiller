@@ -38,7 +38,7 @@ could promise different things. The sizes of the prompts are in [CONTEXT.md](CON
 
 ### Five agents or one?
 
-The spec asks to test the split. The single agent is built from the same registry: the same words, tools and checks, but it holds every
+Splitting work between agents has a price, so the split was tested. The single agent is built from the same registry: the same words, tools and checks, but it holds every
 tool and sees everything the five see together, with the whole pipeline and its notes. Both teams play the same markets with the same
 real models, side by side.
 

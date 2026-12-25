@@ -1,4 +1,4 @@
-"""Who is in the market: ten people from the interim world, and thirty teams made from a seed."""
+"""Who is in the market: ten people that the eval cases are about, and thirty teams made from a seed."""
 
 import random
 from pathlib import Path

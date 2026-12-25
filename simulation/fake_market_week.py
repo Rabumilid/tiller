@@ -1,4 +1,4 @@
-"""The Market Week in memory, with the names, answers and refusals that a practice run showed on 2026-12-25."""
+"""The Market Week in memory, with the names, answers and refusals that the real one showed on 2026-12-25."""
 
 import threading
 import time

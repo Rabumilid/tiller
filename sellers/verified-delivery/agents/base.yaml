@@ -1,5 +1,5 @@
 # The limits of every agent in a market run. They are those of registry/agents/base.yaml, but for one line: this market's owner said
-# that an order at the price in force needs no approval of theirs (practice run of 25 December 2026). Any other price still waits.
+# that an order at the price in force needs no approval of theirs (25 December 2026). Any other price still waits.
 id: base
 version: 2.1.0
 goal: Hold the limits that every agent keeps.

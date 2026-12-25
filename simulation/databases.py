@@ -1,4 +1,4 @@
-"""Databases that tests, evals and practice runs may empty: never Tiller's own."""
+"""Databases that tests, evals and practice markets may empty: never Tiller's own."""
 
 import os
 

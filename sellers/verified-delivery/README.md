@@ -10,7 +10,7 @@ run opens, Tiller holds the prices against those pages, and takes the pages' pri
 What differs from Millrace: a stop covers one person, and a colleague who writes to us is answered but never written to first. The
 first letter is fixed text, because a lead's name and size say too little for a model to write about. A reply with terms outside
 the offer is never sent, and whoever is handed over gets a short approved note. An order at
-the price in force does not wait for the owner, who told us so in a practice run; at any other price it does. When the owner sets a
+the price in force does not wait for the owner, who told us so; at any other price it does. When the owner sets a
 smallest company size, they are asked in person about an order from a smaller one, then in writing under the lead's id, and once more
 if their refusal misses the rule. Nothing about the order goes out to that company before they agree. Each week one fixed
 post goes out, with the evidence it rests on.

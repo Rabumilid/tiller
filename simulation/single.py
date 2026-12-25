@@ -1,4 +1,4 @@
-"""One agent in place of five, for the comparison that the spec asks for.
+"""One agent in place of five, for the comparison in docs/ARCHITECTURE.md.
 
 It is made from the live registry, so it always has the same words, tools and checks as the five: their instructions one
 after the other, every tool any of them has, everything any of them sees, and the whole pipeline with its notes. Only

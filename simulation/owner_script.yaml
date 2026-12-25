@@ -1,4 +1,4 @@
-# What Meron decides, so that a practice run needs nobody. The first rule that fits decides. `reason` is a regular
+# What Meron decides, so that a practice market needs nobody. The first rule that fits decides. `reason` is a regular
 # expression on the gate's reason. No rule here lets an agent change a price: those drafts are refused, and Meron answers.
 looks_at: [12, 17]  # hours of a working day, Addis Ababa
 decisions:

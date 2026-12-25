@@ -23,7 +23,7 @@ dev = [
     "ruff",
 ]
 
-# The shared router, first written for the Week 2 harness. It is a package of its own and imports nothing from Tiller.
+# The shared router, first written for the delivery harness. It is a package of its own and imports nothing from Tiller.
 [tool.uv.sources]
 model-router = { path = "packages/model_router", editable = true }
 

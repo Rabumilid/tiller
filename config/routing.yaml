@@ -44,7 +44,7 @@ changelog:
     reason: the owner chose OpenRouter
   - at: "2026-12-23"
     change: economy starts with Claude Haiku 5.5 instead of DeepSeek V4 Flash
-    reason: in the first live run DeepSeek gave no answer for 40 s, as it did in Week 2; the prices are nearly the same
+    reason: in the first live run DeepSeek gave no answer for 40 s, as it had in an earlier project; the prices are nearly the same
   - at: "2026-12-23"
     change: weekly limit raised from $1.00 to $2.50
-    reason: the owner raised it for phase 5; the first dollar went into the live evals and practice markets of phase 4
+    reason: the owner raised it from $1.00 when the live evals and practice markets had used that
