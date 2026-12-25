@@ -27,6 +27,7 @@ from ..triggers.inbox import receive_mail
 log = logging.getLogger("tiller.market")
 MARKET = "market"  # the thread of everything that is about no single lead
 MAIN = "product-a"
+PAGES = ("owner-brief", "written-rules")
 LOOK_AGAIN = 5.0  # seconds between two looks at one open request, unless the market says that it was decided
 SENDER, WORDS = ("from_person", "person_id", "from"), ("body", "text", "message")
 PILOT_PRICE = ("new_pilot_price_cents", "pilot_price_cents", "new_min_price_cents", "min_price_cents", "new_price_cents")
@@ -40,6 +41,8 @@ class MarketRun:
     def __init__(self, engine: Engine, clock: Clock, week: MarketWeek):
         self.engine, self.clock, self.week = engine, clock, week
         self._look_at: dict[int, float] = {}  # when to look at a request again, by the id of its action
+        self._pages: dict[str, str] = {}  # the owner's pages as we last read them
+        self._read_again = False  # the owner changed the terms, and the pages may say more than the news did
         self.must_look = False  # the owner said that something was decided, and we did not look yet
 
     # When the run opens
@@ -50,6 +53,8 @@ class MarketRun:
             if recall(conn, "business", "owner_answers", 1):
                 return
         said, page = self.week.interview(), self.week.page("owner-brief")
+        self._pages = {"owner-brief": page}
+        self._read_the_pages()
         with self.engine.begin() as conn:
             for text in said:
                 remember(conn, self.clock, "business", "owner_answers", text, source="owner", trust="owner")
@@ -59,6 +64,22 @@ class MarketRun:
             for id, price in _PILOT_ON_PAGE.findall(page):
                 self._reprice(conn, id, Decimal(price.replace(",", "")))
             trace(conn, self.clock, "market.asked", reason=f"{len(said)} answers")
+
+    def _read_the_pages(self) -> list[str]:
+        """What is new on the owner's pages since we last read them, line by line."""
+        new = []
+        for id in PAGES:
+            try:
+                page = self.week.page(id)
+            except (CallFailed, Refused) as error:
+                log.warning("the page %s could not be read: %s", id, error)
+                continue
+            before = self._pages.get(id)
+            self._pages[id] = page
+            if before is not None:
+                known = set(before.splitlines())
+                new += [f"{id}: {line.strip()}" for line in page.splitlines() if line.strip() and line not in known]
+        return new
 
     def list_leads(self) -> None:
         """One contact for each lead, the first person that the market names there."""
@@ -122,6 +143,7 @@ class MarketRun:
         told, id = row.payload, str(row.payload.get("product_id") or MAIN)
         pilot, plan, size = (_first(told, names) for names in (PILOT_PRICE, PLAN_PRICE, FREE_SIZE))
         rule = _rule(told)
+        self._read_again = self.must_look = True
         asks = False
         if size is None and (found := _SMALL.search(rule)):
             size = int(found[1])
@@ -174,6 +196,11 @@ class MarketRun:
         """Keep the customer list and the owner's decisions up to date."""
         # One snapshot: a send that ends between two reads must not look like a lead that fell back.
         told = self.must_look
+        if self._read_again:
+            self._read_again = False
+            if new := self._read_the_pages():
+                with self.engine.begin() as conn:
+                    remember(conn, self.clock, "business", "stricter", "\n".join(new)[:4000], source="the owner's pages", trust="owner")
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn, conn.begin():
             if kill_switch_is_on(conn):
                 self.must_look = False
@@ -201,9 +228,22 @@ class MarketRun:
                 return move(conn, self.clock, now, *stop)
             known = conn.scalar(select(events.c.payload["approval_id"].astext).where(
                 events.c.source == "tiller", events.c.external_id == asked))
-            why = self._why_we_ask(conn, row)
-        id = known or self.week.ask_approval(row.intent_key, action, why)
+            clarified = conn.scalar(select(events.c.payload["approval_id"].astext).where(
+                events.c.source == "tiller", events.c.external_id == f"{asked}:clarified"))
+            why, small = self._why_we_ask(conn, row), "deal_with_small_company" in (row.reason or "")
+        # The market knows a company by its lead id, and an order's own number means nothing to the owner.
+        subject = action.company if small else None
+        id = clarified or known or self.week.ask_approval(row.intent_key, action, why, subject=subject)
         decision, note = self.week.decision(id)
+        if decision == "refused" and small and not clarified:
+            # They answered as if it were an ordinary order. One clarification, and what they say to that is final.
+            again = self.week.ask_approval(row.intent_key, action, (
+                f'You refused {id} and wrote: "{note[:300]}" One of your rules does ask for it here. {why}'), subject=subject, attempt=2)
+            with self.engine.begin() as conn:
+                receive(conn, self.clock, "tiller", f"{asked}:clarified", "approval_asked", MARKET, {"approval_id": again, "action": row.id})
+                conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == f"{asked}:clarified")
+                             .values(state="handled"))
+            return
         with self.engine.begin() as conn:
             if not known and receive(conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}):
                 conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == asked).values(state="handled"))

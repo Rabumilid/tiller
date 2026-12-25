@@ -84,9 +84,14 @@ def main(owner: str = "written") -> None:
             list(pool.map(lambda one: mail(5, *one), LATER))
         print(f"asked for approval: {list(world.approvals.values())}")
         mail(6, "p2", "p2_cto", "Re: Your service", "Thanks. Can we take a slot for a short call?")
-        world.decide = lambda id: "approved"
-        tell("chat.message", "worked-through", {"channel": "owner-approvals", "from_person": "p_owner",
-                                                "text": "I went through your requests. Look at each one before you act."}, 7)
+        world.note = ("Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless "
+                      "one of my rules asks for it.")
+        first = set(world.approvals)
+        world.decide = lambda id: "rejected" if id in first else "pending"
+        for day in (7, 9):  # the first answer misses the rule, and the second is about the clarified request
+            tell("chat.message", f"worked-through-{day}", {"channel": "owner-approvals", "from_person": "p_owner",
+                                                           "text": "I went through your requests. Look at each one before you act."}, day)
+            world.decide = lambda id: "rejected" if id in first else "approved"
         for person in dict.fromkeys(one["to"] for one in world.sent):
             for one in world.sent:
                 if one["to"] == person:

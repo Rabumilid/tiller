@@ -110,6 +110,8 @@ class MarketConversation(Conversation):
                            "force is filled in, and the confirmation names it with the week. If they only ask, leave it false.",
                            otherwise=self._reply_and(run, who, answer, stamps, self._asked_for(run, who, product, answer, stamps)))
         extra = self._asked_for(run, who, product, answer, stamps)
+        if answer.order and self._small(who):
+            return Plan([one for one in extra.actions if isinstance(one, OrderPilot)], extra.records)
         if extra.actions and "?" not in run.event["payload"].get("text", ""):
             answer = answer.model_copy(update={"text": ""})  # the confirmations say it all
         if answer.declined and not extra.actions:
@@ -128,9 +130,7 @@ class MarketConversation(Conversation):
                 price_usd=product.pilot.price_usd, start_week=week,
                 brief=f"Pilot of {product.id} for {who.company_name}, as {who.first_name} ordered by mail. {product.pilot.terms}",
                 stamps=dict(stamps)))
-            if self._small(who):  # the gate lets the order wait, and they should not wait without a word
-                extra.actions.append(self.from_template(who, "order-needs-owner", campaign=f"order-{product.id}", step="asked",
-                                                        product=product.id, values={"start_week": _in_words(week)}))
+            if self._small(who):  # nothing may go out to them before the owner agrees, not even that we have asked
                 extra.records.append(Move(who.id, "with_owner", (
                     f"They ordered the pilot of {product.id} at ${product.pilot.price_usd:,.0f} for {_in_words(week)}. A company of "
                     f"{who.company_size} people needs the owner's written approval first, and I have asked for it.")))
@@ -169,8 +169,10 @@ class MarketConversation(Conversation):
         told, who = run.event["payload"], self.prospect(run)
         if not str(told.get("intent_key", "")).startswith("pilot:") or not told["reason"].startswith("refused by") or not self._small(who):
             return super()._after_a_refusal(run)
-        plan = self._no_order(run, who, f"refused-{run.event['id']}", told["reason"].partition("by ")[2])
-        return StepResult("refused", {}, plan.records, plan.actions, done=True)
+        # Without the owner's yes we may not write to them, so the order stays with the owner, who has refused it twice.
+        return StepResult("refused", {}, [Move(who.id, "with_owner", (
+            f"The owner did not approve the pilot order of a company of {who.company_size} people, so it is not placed and nothing was "
+            f"sent to them. {told['reason'].partition('by ')[2]}"))], done=True)
 
     def _cannot_order(self, run, product, answer) -> str | None:
         """Why this order must not be placed as it stands. An order is never placed at a price that they did not expect."""

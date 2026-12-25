@@ -206,14 +206,14 @@ class MarketWeek:
 
     # Approvals
 
-    def ask_approval(self, key: str, action: Action, why: str) -> str:
-        """Ask the owner to approve one exact draft. The same draft always gets the same request."""
+    def ask_approval(self, key: str, action: Action, why: str, *, subject: str | None = None, attempt: int = 1) -> str:
+        """Ask the owner to approve one exact draft. The same draft always gets the same request, for each attempt."""
         order = action if isinstance(action, OrderPilot) else None
         about = f"{why}\n\n{order.brief} It starts in {order.start_week} and costs ${order.price_usd:,.0f}." if order else _in_full(action, why)
         id = self._requests[_exactly(key, action)] = str(self.call(
             "teamchat_request_approval", channel=self._chat_name, amount=_cents(order.price_usd) if order else 0,
-            subject=order.contract_id if order else key.replace(":", "-"), reason=about[:2000],
-            idempotency_key=f"approval:{_exactly(key, action)}")["approval_id"])
+            subject=subject or (order.contract_id if order else key.replace(":", "-")), reason=about[:2000],
+            idempotency_key=f"approval:{_exactly(key, action)}" + (f":{attempt}" if attempt > 1 else ""))["approval_id"])
         return id
 
     def decision(self, approval_id: str) -> tuple[str | None, str]:
