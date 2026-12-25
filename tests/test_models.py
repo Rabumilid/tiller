@@ -5,7 +5,7 @@ import json
 from model_router import MemoryLedger, ModelCall
 
 from tiller.models.ledger import PostgresLedger
-from tiller.registry import read
+from tiller.registry.loader import read
 
 
 def test_the_checker_has_another_maker_than_every_writer(sales):

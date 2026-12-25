@@ -16,7 +16,7 @@ from ..brief import limits_for
 from ..db.tables import actions, commitments, events, prospects, runs
 from ..memory import open_commitments, recall
 from ..ports import Sources
-from ..registry_reads import live, live_all, live_product, live_products, owner_decides_first
+from ..registry.reads import live, live_all, live_product, live_products, owner_decides_first
 from ..schemas import Agent, Entry, Owner, Product
 
 

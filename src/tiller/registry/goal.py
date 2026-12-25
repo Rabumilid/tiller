@@ -8,9 +8,9 @@ from typing import Any
 from sqlalchemy import Connection
 
 from ..clock import Clock
-from ..registry_reads import live_all
 from ..schemas import Entry
 from .loader import OF_A_RUN, make_live, of_a_run, save_version
+from .reads import live_all
 
 
 def change(conn: Connection, clock: Clock, entry: Entry, **values: Any) -> Entry:

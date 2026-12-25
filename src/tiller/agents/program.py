@@ -22,7 +22,7 @@ from ..policy.claims import look_for_claims, objections, unknown_claims, with_it
 from ..policy.offer import fill
 from ..ports import Sources
 from ..prospects import find
-from ..registry_reads import live, live_product, live_products
+from ..registry.reads import live, live_product, live_products
 from ..schemas import Action, Product, SendMessage, Strict, Text
 
 MAX_DRAFTS = 3

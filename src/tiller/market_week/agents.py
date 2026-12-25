@@ -5,16 +5,16 @@ import re
 from pydantic import Field
 from sqlalchemy import exists, select
 
+from ..agents.conversation import Conversation, Reply
+from ..agents.outreach import Outreach
+from ..agents.program import Plan, Rejected
 from ..context.sections import as_json
 from ..db.tables import actions
 from ..executor import StepResult
 from ..executor.records import Move
 from ..policy.offer import terms_outside_the_offer
-from ..registry_reads import owner_decides_first
+from ..registry.reads import owner_decides_first
 from ..schemas import Id, OrderPilot, Strict
-from .conversation import Conversation, Reply
-from .outreach import Outreach
-from .program import Plan, Rejected
 
 _ORDERS = re.compile(r"\b(?:place (?:an|the|our|my) order|(?:please|ready to|want to|like to|we|i|and|we'll|i'll|will) order (?:the|a|an|our|one|product)"
                      r"|(?:submit|submitting|place|placing) (?:[\w-]+ ){0,5}order|ready to order"

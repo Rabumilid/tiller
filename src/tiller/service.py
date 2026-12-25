@@ -8,7 +8,7 @@ from .executor import Worker
 from .models import Models
 from .policy.gate import gate
 from .ports import EffectPort, Sources
-from .registry_reads import live_all
+from .registry.reads import live_all
 
 
 def make_worker(engine: Engine, *, clock: Clock, models: Models, sources: Sources, ports: dict[str, EffectPort],

@@ -14,15 +14,15 @@ from sales import CLEAN, KEYS, REGISTRY, Brain, reply
 from sqlalchemy import create_engine, text
 from test_operator import Market
 
-from tiller.adapters.simhours.market_week import when
 from tiller.adapters.simhours.relay import Relay
-from tiller.agents.market import MarketConversation
 from tiller.api.operator import Operator
 from tiller.api.wiring import ROOT, Settings, new_session, prepare
 from tiller.effects import propose
+from tiller.market_week.adapter import when
+from tiller.market_week.agents import MarketConversation
 from tiller.memory import remember
 from tiller.prospects import add_prospect, set_state
-from tiller.registry_reads import live, live_product
+from tiller.registry.reads import live, live_product
 from tiller.schemas import PublishPost, Tier, UpdateLead
 
 NOW = datetime(2026, 12, 22, 9, 0, tzinfo=UTC)

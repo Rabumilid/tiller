@@ -8,9 +8,7 @@ from decimal import Decimal
 from sqlalchemy import Connection, Engine, Row, exists, select, update
 
 from ..adapters.mcp import CallFailed, Refused
-from ..adapters.simhours.market_week import MarketWeek, Person
 from ..clock import Clock
-from ..crm import owed, write_down
 from ..db.tables import actions, events, prospects
 from ..effects import decide, propose
 from ..effects.actions import move, why_not
@@ -18,11 +16,13 @@ from ..memory import recall, remember
 from ..policy import kill_switch_is_on
 from ..prospects import add_prospect, find
 from ..registry.goal import change
-from ..registry_reads import live_product, live_products, the_owner
+from ..registry.reads import live_product, live_products, the_owner
 from ..schemas import ApplyPolicy, PublishPost, TellOwner, Tier, parse_action
 from ..trace import trace
 from ..triggers import receive
 from ..triggers.inbox import receive_mail
+from .adapter import MarketWeek, Person
+from .customer_list import owed, write_down
 
 log = logging.getLogger("tiller.market")
 MARKET = "market"  # the thread of everything that is about no single lead

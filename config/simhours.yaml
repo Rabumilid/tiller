@@ -1,7 +1,7 @@
 # Which tool of the market's world does what. Tiller checks this against the world's own tool list when a run opens, and no
 # agent works until everything below is bound. The file is read again every few seconds, so it can be filled while a run waits.
 #
-# The Week 3 Market Week has an adapter of its own (src/tiller/adapters/simhours/market_week.py), which knows its tools. `seller` is
+# The Week 3 Market Week has an adapter of its own (src/tiller/market_week/adapter.py), which knows its tools. `seller` is
 # the folder in sellers/ of the company that Tiller sells for there.
 world: market-week
 seller: verified-delivery

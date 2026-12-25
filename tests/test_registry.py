@@ -7,7 +7,8 @@ import yaml
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from tiller.registry import RegistryError, live, load, make_live, read, save_version
+from tiller.registry.loader import RegistryError, load, make_live, read, save_version
+from tiller.registry.reads import live
 
 SEED = Path(__file__).parent.parent / "registry"
 

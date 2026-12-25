@@ -9,7 +9,7 @@ from support import T0, Provider
 
 from tiller.clock import FixedClock
 from tiller.db import connect, migrate
-from tiller.registry import make_live, save_version
+from tiller.registry.loader import make_live, save_version
 from tiller.schemas import Owner, Product
 
 SERVER = os.environ.get("TILLER_TEST_DB", "postgresql+psycopg://tiller:tiller@127.0.0.1:55432/tiller")

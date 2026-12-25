@@ -16,7 +16,7 @@ from ..db.tables import events, runs, steps
 from ..effects import Dispatcher, propose
 from ..policy.gate import Ruling
 from ..ports import EffectPort
-from ..registry_reads import live
+from ..registry.reads import live
 from ..schemas import Action
 from ..trace import trace
 from .program import Program, Run, SavedStep, StepResult

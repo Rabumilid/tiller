@@ -12,7 +12,7 @@ from ..clock import Clock
 from ..db.tables import actions, commitments, events, prospects
 from ..memory import open_commitments
 from ..prospects import OPEN, TALKING, set_state, somebody_left
-from ..registry_reads import live_all, owner_decides_first
+from ..registry.reads import live_all, owner_decides_first
 from .events import receive
 
 FOLLOW_UP = "follow-up"  # the campaign of the one follow-up that a prospect gets, ever

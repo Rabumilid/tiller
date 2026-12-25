@@ -7,7 +7,7 @@ from sqlalchemy import Connection, Row, select
 
 from ..db.tables import actions, approvals
 from ..db.tables import registry_versions as versions
-from ..registry_reads import live_product
+from ..registry.reads import live_product
 from ..schemas import Action, PublishPost, SendMessage, Tier, UpdateLead
 from .claims import saved_check, unknown_claims
 from .opt_outs import opted_out

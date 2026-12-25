@@ -8,7 +8,7 @@ from ..clock import Clock
 from ..db.tables import commitments, events, runs
 from ..memory import close_commitment
 from ..prospects import set_state
-from ..registry_reads import live_product
+from ..registry.reads import live_product
 from ..schemas import KEEPS_A_PROMISE, BookCall, OrderPilot, SendMessage, parse_action
 from ..triggers import receive
 

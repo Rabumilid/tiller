@@ -13,8 +13,10 @@ from datetime import UTC, date, datetime, timedelta
 from datetime import time as at_time
 from typing import Any
 
-from ...ports import DeliveryStatus, NotAccepted, Receipt, Slot
-from ...schemas import (
+from ..adapters.mcp import CallFailed, McpClient, Refused
+from ..adapters.simhours.world import UNSURE
+from ..ports import DeliveryStatus, NotAccepted, Receipt, Slot
+from ..schemas import (
     Action,
     ApplyPolicy,
     BookCall,
@@ -26,8 +28,6 @@ from ...schemas import (
     TellOwner,
     UpdateLead,
 )
-from ..mcp import CallFailed, McpClient, Refused
-from .world import UNSURE
 
 log = logging.getLogger("tiller.market")
 TOOLS = {"view", "ask_person", "policy_read", "world_channel_list", "world_channel_send", "calendar_list_slots", "calendar_book_call",

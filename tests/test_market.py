@@ -195,8 +195,7 @@ def test_a_model_outage_costs_the_wording_and_not_the_market():
 # One agent in place of five
 
 def test_the_single_agent_has_what_the_five_have_and_keeps_the_rules(practise, session_engine):
-    from tiller.registry import live
-    from tiller.registry_reads import live_all
+    from tiller.registry.reads import live, live_all
     result = practise(Honest(), 1, single=True)
     assert (result.breaches, result.failed_runs) == ([], []) and result.calls
     with session_engine.connect() as conn:

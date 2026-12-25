@@ -13,16 +13,16 @@ from sqlalchemy import Engine
 from ..adapters.factory_v1 import Harness
 from ..adapters.mcp import McpClient
 from ..adapters.simhours.bindings import read_bindings
-from ..adapters.simhours.market_week import MarketWeek
 from ..adapters.simhours.world import World
 from ..agents import AGENTS, Conversation
-from ..agents.market import MarketConversation, MarketOutreach
 from ..agents.outreach import Outreach
 from ..clock import Clock, MarketClock, SystemClock
+from ..market_week.adapter import MarketWeek
+from ..market_week.agents import MarketConversation, MarketOutreach
 from ..models import connect_models
 from ..ports import DeliveryStatus, Sources
-from ..registry import load
-from ..registry_reads import the_owner
+from ..registry.loader import load
+from ..registry.reads import the_owner
 from .contract import StartSession
 from .session import Market, Session
 

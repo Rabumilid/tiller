@@ -8,7 +8,7 @@ from ..clock import Clock
 from ..memory import remember
 from ..policy.claims import Findings, save_check
 from ..prospects import hold_company, set_state, stop_contact
-from ..registry_reads import live
+from ..registry.reads import live
 from ..schemas import SendMessage
 from ..triggers import receive
 from .program import Run

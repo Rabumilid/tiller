@@ -20,7 +20,7 @@ from tiller.db import connect, migrate
 from tiller.models import connect_models
 from tiller.policy.claims import look_for_claims, objections
 from tiller.policy.offer import terms_outside_the_offer
-from tiller.registry import read
+from tiller.registry.loader import read
 from tiller.schemas import SendMessage
 
 ROOT = Path(__file__).parents[1]

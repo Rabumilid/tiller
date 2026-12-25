@@ -13,8 +13,8 @@ from tiller.clock import Clock
 from tiller.db.tables import events
 from tiller.db.tables import registry_versions as versions
 from tiller.executor.records import Handover, Note
-from tiller.registry import make_live, save_version
-from tiller.registry_reads import live, live_all
+from tiller.registry.loader import make_live, save_version
+from tiller.registry.reads import live, live_all
 from tiller.schemas import Agent
 
 ID = "single"

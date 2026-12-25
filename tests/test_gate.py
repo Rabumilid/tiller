@@ -8,7 +8,7 @@ from tiller.policy.claims import Findings, save_check, unknown_claims
 from tiller.policy.gate import gate
 from tiller.policy.offer import terms_outside_the_offer
 from tiller.prospects import add_prospect, find
-from tiller.registry import live
+from tiller.registry.reads import live
 from tiller.schemas import BookCall, OrderPilot
 from tiller.triggers.inbox import receive_mail
 

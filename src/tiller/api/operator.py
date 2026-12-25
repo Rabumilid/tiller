@@ -13,7 +13,7 @@ from sqlalchemy.engine import make_url
 from ..clock import MarketClock, SystemClock
 from ..db import connect, create, migrate
 from ..db.tables import contract_answers, sessions
-from ..registry import take_goal
+from ..registry.goal import take_goal
 from .contract import DESCRIBE, Deliver, StartSession, Stop
 from .session import Market, Session
 

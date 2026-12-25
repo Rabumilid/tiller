@@ -10,12 +10,13 @@ from datetime import timedelta
 from sqlalchemy import Connection, Engine, Row, exists, func, or_, select, update
 
 from ..adapters.simhours.bindings import Bindings, pick
-from ..adapters.simhours.market_week import MarketWeek
 from ..agents import AGENTS, AgentProgram
 from ..brief import read_brief, save_brief, was_read
 from ..clock import Clock, MarketClock, SystemClock
 from ..db.tables import actions, events, runs
 from ..executor import Worker
+from ..market_week.adapter import MarketWeek
+from ..market_week.run import MARKET, MarketRun
 from ..models import Models
 from ..policy import kill_switch_is_on, set_kill_switch
 from ..ports import Delivery, EffectPort, Sources
@@ -26,7 +27,6 @@ from ..triggers import receive
 from ..triggers.deliveries import watch_deliveries
 from ..triggers.inbox import receive_mail
 from ..triggers.timers import run_timers
-from .market_run import MARKET, MarketRun
 
 log = logging.getLogger("tiller.session")
 WATCH_EVERY = 30.0

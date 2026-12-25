@@ -8,7 +8,7 @@ from sqlalchemy import Connection, select
 from ..clock import Clock
 from ..db.tables import prospects
 from ..prospects import at_the_same_company, set_state, stop_contact
-from ..registry_reads import the_owner
+from ..registry.reads import the_owner
 from .events import receive
 
 # "Rachel opted out" is about somebody else, so only a stop of the writer counts here.

@@ -13,7 +13,8 @@ from sqlalchemy import text
 from tiller.adapters.sandbox import Sandbox
 from tiller.models import connect_models
 from tiller.prospects import add_prospect
-from tiller.registry import live, load, make_live, save_version
+from tiller.registry.loader import load, make_live, save_version
+from tiller.registry.reads import live
 from tiller.service import make_worker
 from tiller.triggers import receive
 from tiller.triggers.inbox import receive_mail

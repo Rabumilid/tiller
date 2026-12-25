@@ -16,7 +16,7 @@ sys.path[:0] = [str(ROOT)]
 
 from evals.cases import CASES  # noqa: E402
 from tiller.policy.offer import usd  # noqa: E402
-from tiller.registry import read  # noqa: E402
+from tiller.registry.loader import read  # noqa: E402
 
 DOCS = ROOT / "docs"
 MADE = "<!-- Made by scripts/reports.py. Do not edit. -->"

@@ -2,8 +2,8 @@
 
 from sqlalchemy import Connection, Row, select
 
-from .db.tables import registry_versions as versions
-from .schemas import ENTRIES, Entry, Owner, Product
+from ..db.tables import registry_versions as versions
+from ..schemas import ENTRIES, Entry, Owner, Product
 
 
 def live(conn: Connection, kind: str, id: str) -> Entry | None:

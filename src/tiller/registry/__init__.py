@@ -1,4 +1,4 @@
-from .goal import take_goal
-from .loader import RegistryError, live, load, make_live, read, save_version
+"""Products, agents, rules and owners as versions: `reads` for what is live, `loader` for the files, `goal` for a run's goal.
 
-__all__ = ["RegistryError", "live", "load", "make_live", "read", "save_version", "take_goal"]
+Import from the modules. The loader depends on the policy and the context, and they depend on `reads`.
+"""

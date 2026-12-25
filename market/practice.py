@@ -27,7 +27,8 @@ from tiller.models import Models
 from tiller.policy import set_kill_switch
 from tiller.ports import DeliveryStatus
 from tiller.prospects import add_prospect, find
-from tiller.registry import live, load, make_live, save_version
+from tiller.registry.loader import load, make_live, save_version
+from tiller.registry.reads import live
 from tiller.service import make_worker
 from tiller.triggers import receive
 from tiller.triggers.deliveries import watch_deliveries

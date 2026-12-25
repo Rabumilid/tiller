@@ -109,7 +109,8 @@ def test_nobody_is_followed_up_when_the_end_comes_after_the_timer(quiet):
 
 
 def test_silence_ends_a_thread_before_the_period_does(quiet):
-    from tiller.registry import live, make_live, save_version
+    from tiller.registry.loader import make_live, save_version
+    from tiller.registry.reads import live
     with quiet.engine.begin() as conn:  # a goal that ends long after this
         owner = live(conn, "owner", "meron")
         longer = type(owner).model_validate(owner.model_dump() | {

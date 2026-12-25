@@ -7,7 +7,7 @@ from .clock import Clock
 from .db.tables import commitments, prospects
 from .memory import remember
 from .policy import opt_out
-from .registry_reads import the_owner
+from .registry.reads import the_owner
 from .triggers import receive
 
 # Anyone can have an address here, so a shared domain says nothing about the company.

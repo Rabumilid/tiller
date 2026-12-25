@@ -6,11 +6,11 @@ crash it finds the same difference again.
 
 from sqlalchemy import Connection, Row, exists, select
 
-from .clock import Clock
-from .db.tables import actions, events, prospects, runs
-from .effects import propose
-from .registry_reads import live
-from .schemas import RecordContact, RecordOptOut, Tier, UpdateLead
+from ..clock import Clock
+from ..db.tables import actions, events, prospects, runs
+from ..effects import propose
+from ..registry.reads import live
+from ..schemas import RecordContact, RecordOptOut, Tier, UpdateLead
 
 STAGES = {"contacted": "contacted", "in_conversation": "qualified", "call_booked": "call_booked", "with_owner": "handed_to_owner",
           "declined": "declined", "opted_out": "opted_out"}

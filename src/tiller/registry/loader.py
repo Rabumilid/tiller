@@ -11,8 +11,8 @@ from ..clock import Clock
 from ..context import SECTIONS
 from ..db.tables import registry_versions as versions
 from ..policy.checks import CHECK_NAMES
-from ..registry_reads import live
 from ..schemas import ENTRIES, Agent, Entry, Product, Rule, content_hash
+from .reads import live
 
 OF_A_RUN = 1000  # added to the patch number by a market run, so that its own versions never take the number of a file's
 FOLDERS = {"owner": "owner", "products": "product", "rules": "rule", "agents": "agent"}
