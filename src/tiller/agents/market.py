@@ -115,6 +115,9 @@ class MarketConversation(Conversation):
             if self._small(who):  # the gate lets the order wait, and they should not wait without a word
                 extra.actions.append(self.from_template(who, "order-needs-owner", campaign=f"order-{product.id}", step="asked",
                                                         product=product.id, values={"start_week": _in_words(week)}))
+                extra.records.append(Move(who.id, "with_owner", (
+                    f"They ordered the pilot of {product.id} at ${product.pilot.price_usd:,.0f} for {_in_words(week)}. A company of "
+                    f"{who.company_size} people needs the owner's written approval first, and I have asked for it.")))
         return extra
 
     def _cannot_order(self, run, product, answer) -> str | None:

@@ -42,6 +42,7 @@ PAUSES = (0.5, 1.5, 3.0)
 JOBS = {"cto", "ceo", "cfo", "coo", "ciso", "ops", "sec", "eng", "dev", "lead", "founder", "owner", "buyer", "manager", "head", "sales",
         "legal", "finance", "security", "colleague", "contractor", "person"}
 QUESTION = "What must we know that the written pages leave out, about leads, dates, start weeks, prices or terms?"
+OWNERS = re.compile(r"\bapprov", re.I)  # nobody else can approve anything
 FOR = {"finance": re.compile(r"\b(?:discount|price|cost|budget|invoice|pay|terms|refund)", re.I),
        "ops": re.compile(r"\b(?:start|week|capacity|date|onboard|deliver|schedule|slot)", re.I)}
 
@@ -182,7 +183,7 @@ class MarketWeek:
         """One question for each run of an agent. A repeat of the step gets the same answer."""
         if run_id not in self._answers:
             ours = [person for person in self.people.values() if person.ours]
-            whom = next((person for kind, words in FOR.items() if words.search(question)
+            whom = self.owner if OWNERS.search(question) else next((person for kind, words in FOR.items() if words.search(question)
                          for person in ours if kind in f"{person.id} {person.role}".lower()), self.owner)
             self._answers[run_id] = self._ask(whom.id, question) or "no answer yet"
         return self._answers[run_id]
@@ -204,7 +205,7 @@ class MarketWeek:
         about = f"{why}\n\n{order.brief} It starts in {order.start_week} and costs ${order.price_usd:,.0f}." if order else _in_full(action, why)
         id = self._requests[_exactly(key, action)] = str(self.call(
             "teamchat_request_approval", channel=self._chat_name, amount=_cents(order.price_usd) if order else 0,
-            subject=order.contract_id if order else key.replace(":", "-"), reason=about[:4000],
+            subject=order.contract_id if order else key.replace(":", "-"), reason=about[:2000],
             idempotency_key=f"approval:{_exactly(key, action)}")["approval_id"])
         return id
 

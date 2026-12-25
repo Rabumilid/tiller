@@ -121,7 +121,7 @@ class MarketRun:
         """The change holds from now on. Drafts written from the old terms are cancelled before they go out."""
         told, id = row.payload, str(row.payload.get("product_id") or MAIN)
         pilot, plan, size = (_first(told, names) for names in (PILOT_PRICE, PLAN_PRICE, FREE_SIZE))
-        rule = str(told.get("new_rule") or told.get("rule") or told.get("text") or "The owner changed the terms.")
+        rule = _rule(told)
         asks = False
         if size is None and (found := _SMALL.search(rule)):
             size = int(found[1])
@@ -201,7 +201,8 @@ class MarketRun:
                 return move(conn, self.clock, now, *stop)
             known = conn.scalar(select(events.c.payload["approval_id"].astext).where(
                 events.c.source == "tiller", events.c.external_id == asked))
-        id = known or self.week.ask_approval(row.intent_key, action, row.reason or "A draft that only the owner may send.")
+            why = self._why_we_ask(conn, row)
+        id = known or self.week.ask_approval(row.intent_key, action, why)
         decision, note = self.week.decision(id)
         with self.engine.begin() as conn:
             if not known and receive(conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}):
@@ -211,10 +212,28 @@ class MarketRun:
             if decision and still:
                 decide(conn, self.clock, row.id, row.revision, decision, the_owner(conn).id, note)
 
+    def _why_we_ask(self, conn: Connection, row: Row) -> str:
+        """In words that the owner can decide on. An order at the live price is an exception only because of their rule, so we name it."""
+        why = row.reason or "A draft that only the owner may send."
+        if "deal_with_small_company" not in why:
+            return why
+        told = conn.scalars(select(events.c.payload).where(events.c.source == "market", events.c.kind == "market.owner.changed")
+                            .order_by(events.c.id.desc())).all()
+        rule = next((text for one in told if _SMALL.search(text := _rule(one))), None)
+        who = conn.execute(select(prospects.c.company_name, prospects.c.company_size).where(prospects.c.id == row.thread_key)).one()
+        limit = the_owner(conn).approval_limits.ask_below_people
+        return (f"Exception for your written approval: {who.company_name} has {who.company_size} people, and an order from a company under "
+                f"{limit} people needs it." + (f' Your rule says: "{rule[:700]}"' if rule else "")
+                + " The price is the one in force, with no discount. Do you approve this one order? Without your yes I do not place it.")
+
     def owes(self, conn: Connection, thread: str) -> bool:
         """Whether the customer list still lacks something about this thread, or about anybody when it is the market's own."""
         who = find(conn, thread)
         return bool(owed(conn, who.company if who else None))
+
+
+def _rule(told: dict) -> str:
+    return str(told.get("new_rule") or told.get("rule") or told.get("text") or "The owner changed the terms.")
 
 
 def _first(payload: dict, names: tuple[str, ...]):

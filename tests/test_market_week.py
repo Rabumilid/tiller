@@ -448,11 +448,24 @@ def test_an_order_of_a_small_company_waits_for_the_owner_and_they_are_told(week)
     assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval"]
     [(id, asked)] = week.world.approvals.items()
     assert asked["amount"] == 500000 and "35 people" in asked["reason"] and "week-2" in asked["reason"]
+    assert SMALL["new_rule"] in asked["reason"] and "deal_with" not in asked["reason"]  # the owner decides on their rule, not on our terms
+    assert week.world.stage["p1"] == "handed_to_owner"  # the list says who has it, before the market gets its answer
     week.world.decide = lambda one: "approved" if one == id else "pending"
     assert week.event("chat.message", WORKED_THROUGH) == "handled"
     [order] = week.world.orders.values()  # placed before the market got its answer
     assert (order["approval_id"], order["price_cents"]) == (id, 500000) and week.world.stage["p1"] == "pilot_ordered"
     until(lambda: week.world.mail_to("p1_cto")[-1]["subject"] == "Your order is placed")
+
+
+def test_a_refused_order_of_a_small_company_stays_with_the_owner(week):
+    week.world.smallest, week.world.decide = 36, lambda id: "pending"
+    week.event("owner.changed", SMALL)
+    week.brain["conversation"] = ORDERS | {"book_slot": None}
+    week.mail(PILOT)
+    week.world.decide = lambda id: "rejected"
+    assert week.event("chat.message", WORKED_THROUGH) == "handled"
+    assert week.world.orders == {} and week.world.stage["p1"] == "handed_to_owner"
+    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval"]
 
 
 def test_the_owners_team_never_becomes_a_prospect(week):
