@@ -57,19 +57,25 @@ class Operator:
             case "status":
                 return self.status(run_id)
             case "start_session":
-                return self.start(StartSession.model_validate(args))
+                return self.start(StartSession.model_validate(args), within)
             case "deliver":
                 return self.deliver(Deliver.model_validate(args), run_id, within)
             case "stop":
                 return self.stop(Stop.model_validate(args), run_id)
         raise UnknownTool(tool)
 
-    def start(self, call: StartSession) -> dict:
+    def webhook(self, run_id: str | None, id: str, kind: str, data: dict) -> None:
+        """News from the market's side. A run that is over, or that nobody knows, needs none."""
+        if (session := self.sessions.get(run_id or "")) and not session.stopped:
+            session.webhook(id, kind, data)
+
+    def start(self, call: StartSession, within: float = 0.0) -> dict:
         if call.run_id.startswith(CHECK) or not call.world.mcp_url.startswith("https://"):
             return {"accepted": True}  # a contract check: its world does not exist
         with self._starting:
             if call.run_id not in self.sessions:
                 self._run(call, self._remember(call))
+        self.sessions[call.run_id].opened(within)  # the market's first phase ends with this answer
         return {"accepted": True}
 
     def deliver(self, call: Deliver, run_id: str | None, within: float) -> dict:

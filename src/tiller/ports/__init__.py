@@ -68,8 +68,17 @@ class Delivery(Protocol):
     def status(self, contract_id: str) -> DeliveryStatus: ...
 
 
+class OwnerDesk(Protocol):
+    """Where a market lets us ask its owner. Neither answer can approve a draft; only the approvals table does that."""
+
+    def ask(self, run_id: int, question: str) -> str: ...
+
+    def discount(self, company: str, product: str, percent: int) -> str | None: ...
+
+
 @dataclass(frozen=True)
 class Sources:
     calendar: Calendar
     companies: Companies
     delivery: Delivery
+    owner: OwnerDesk | None = None

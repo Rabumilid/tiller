@@ -83,7 +83,9 @@ def test_agents_read_the_limits_but_not_what_is_looser_or_about_others(briefed):
 
 def test_nobody_is_written_to_until_the_brief_is_read(briefed):
     briefed.brain["brief"] = {"nonsense": True}
-    briefed.start()
+    briefed.close()
+    briefed.open(patience=2)  # the answer waits for the run to open, but not for ever
+    assert briefed.start() == {"accepted": True}
     until(lambda: briefed.brain.count("brief"))
     assert briefed.event("lead.listed", BRAM) == "deferred"
     assert briefed.world.sent == {} and briefed.rows("SELECT count(*) FROM runs") == [(0,)]

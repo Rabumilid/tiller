@@ -37,6 +37,10 @@ class Owner(Entry):
     approval_limits: ApprovalLimits
     stand_ins: list[Id]
     tone: Text
+    opt_out_covers: Literal["company", "person"] = "company"
+    """Whom one person's stop covers. With `person`, a colleague who writes to us is answered, and nobody else there is written to."""
+    answers_after_handoff: bool = False
+    """Whether an agent still answers somebody whom the owner has taken over, when they write again."""
 
 
 class Offer(Strict):
@@ -66,7 +70,7 @@ class Objection(Strict):
 
 
 PLACEHOLDERS = {"first_name", "company", "owner", "price", "unit", "pilot_price", "pilot_terms",  # read by code
-                "opener", "call_time"}  # carried by the action
+                "opener", "call_time", "start_week"}  # carried by the action
 
 
 class Template(Strict):

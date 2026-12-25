@@ -3,7 +3,7 @@
 from sqlalchemy import Connection, select
 
 from .db.tables import registry_versions as versions
-from .schemas import ENTRIES, Entry, Product
+from .schemas import ENTRIES, Entry, Owner, Product
 
 
 def live(conn: Connection, kind: str, id: str) -> Entry | None:
@@ -14,6 +14,14 @@ def live(conn: Connection, kind: str, id: str) -> Entry | None:
 def live_all(conn: Connection, kind: str) -> list[Entry]:
     bodies = conn.scalars(select(versions.c.body).where(versions.c.kind == kind, versions.c.live).order_by(versions.c.id))
     return [ENTRIES[kind].model_validate(body) for body in bodies]
+
+
+def the_owner(conn: Connection) -> Owner | None:
+    return next(iter(live_all(conn, "owner")), None)
+
+
+def live_products(conn: Connection) -> list[Product]:
+    return [product for product in live_all(conn, "product") if product.status == "live"]
 
 
 def live_product(conn: Connection, id: str) -> Product | None:

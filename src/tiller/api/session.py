@@ -10,6 +10,8 @@ from datetime import timedelta
 from sqlalchemy import Connection, Engine, Row, exists, func, or_, select, update
 
 from ..adapters.simhours.bindings import Bindings, pick
+from ..adapters.simhours.market_week import MarketWeek
+from ..agents import AGENTS, AgentProgram
 from ..brief import read_brief, save_brief, was_read
 from ..clock import Clock, MarketClock, SystemClock
 from ..db.tables import actions, events, runs
@@ -24,10 +26,13 @@ from ..triggers import receive
 from ..triggers.deliveries import watch_deliveries
 from ..triggers.inbox import receive_mail
 from ..triggers.timers import run_timers
+from .market_run import MARKET, MarketRun
 
 log = logging.getLogger("tiller.session")
 WATCH_EVERY = 30.0
 ACTIVE = ("queued", "running")
+HELPERS = 2  # more workers in a market that goes on while we work
+FOR_THE_OWNER = 10.0  # seconds that an answer waits for the owner to decide on a draft of its thread
 
 
 @dataclass
@@ -40,6 +45,9 @@ class Market:
     sources: Sources | None = None
     ports: dict[str, EffectPort] | None = None
     delivery: Delivery | None = None
+    week: MarketWeek | None = None
+    agents: tuple[type[AgentProgram], ...] = AGENTS
+    send_lease: timedelta = timedelta(minutes=5)
 
 
 class Session:
@@ -50,6 +58,8 @@ class Session:
         self._open_market, self._models, self._on_market = open_market, models, on_market
         self.brief = brief.strip()
         self.market: Market | None = None
+        self.run: MarketRun | None = None
+        self._others: list[threading.Thread] = []
         self._closing, self._wake, self._opened = threading.Event(), threading.Event(), threading.Event()
         self._thread = threading.Thread(target=self._work, name=f"session-{run_id[:8]}", daemon=True)
 
@@ -59,7 +69,8 @@ class Session:
     def close(self) -> None:
         self._closing.set()
         self._wake.set()
-        self._thread.join(timeout=10)
+        for thread in (self._thread, *self._others):
+            thread.join(timeout=10)
 
     def opened(self, within: float) -> bool:
         """Wait until the world was reached and the brief was read. An event that comes sooner is saved all the same."""
@@ -74,8 +85,18 @@ class Session:
             receive(conn, self.clock, "market", event_id, f"market.{kind}", "market", payload)
             row = conn.execute(select(events).where(events.c.source == "market", events.c.external_id == event_id)).one()
             read = self._read(conn, row)
+        if self.run and row.thread_key == MARKET:
+            run_timers(self.engine, self.clock)  # so that whatever this new day brings is there before we wait for it
         self._wake.set()
         return read
+
+    def webhook(self, id: str, kind: str, data: dict) -> None:
+        with self.engine.begin() as conn:
+            if self.run:
+                self.run.webhook(conn, id, kind, data)
+            else:
+                receive(conn, self.clock, "market", id, f"webhook.{kind}", MARKET, data)
+        self._wake.set()
 
     def stop(self, reason: str) -> None:
         with self.engine.begin() as conn:
@@ -99,16 +120,31 @@ class Session:
         """Wait until the work that this event started has ended. False when it goes on, or when no agent can start yet."""
         if self.market is None or self.market.problems:
             return False
-        end = time.monotonic() + within
-        while not self._settled(event):
-            if time.monotonic() >= end or self._closing.is_set():
-                return False
+        end, asked = time.monotonic() + within, None
+        while not self._closing.is_set() and time.monotonic() < end:
+            if not self._settled(event):
+                asked = None
+            elif not self.run or not self._waits_for_the_owner(event):
+                return True
+            else:  # the owner may decide in a moment, or only after the market's clock went on
+                asked = asked or time.monotonic()
+                if time.monotonic() - asked >= FOR_THE_OWNER:
+                    return True
             time.sleep(0.1)
-        return True
+        return self._settled(event)
+
+    def _waits_for_the_owner(self, event: int) -> bool:
+        with self.engine.connect() as conn:
+            return conn.scalar(select(exists().where(
+                actions.c.thread_key == events.c.thread_key, events.c.id == event, actions.c.state == "waiting")))
 
     def _settled(self, event: int) -> bool:
         with self.engine.connect() as conn:
             thread, state = conn.execute(select(events.c.thread_key, events.c.state).where(events.c.id == event)).one()
+            if self.run and self.run.owes(conn, thread):
+                return False
+            if self.run and thread == MARKET:
+                return not self.busy()
             return state != "new" and not conn.scalar(select(or_(
                 exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
                 exists().where(events.c.thread_key == thread, events.c.state == "new"),
@@ -117,6 +153,8 @@ class Session:
     # Events of this market
 
     def _read(self, conn: Connection, row: Row) -> int | None:
+        if self.run:
+            return self.run.read(conn, row)
         binding = self.market.bindings.events.get(row.kind.removeprefix("market.")) if self.market else None
         if binding is None:
             return None
@@ -138,7 +176,8 @@ class Session:
     def _read_what_waited(self) -> None:
         """Events that came before the world was reached, or before their kind was bound, in the order they came."""
         with self.engine.begin() as conn:
-            for row in conn.execute(select(events).where(events.c.source == "market", events.c.state != "handled")
+            for row in conn.execute(select(events).where(events.c.source == "market", events.c.state != "handled",
+                                                               events.c.kind.like("market.%"))
                                     .order_by(events.c.id)).all():
                 self._read(conn, row)
 
@@ -165,19 +204,46 @@ class Session:
 
     def _open(self) -> Worker | None:
         market = self._open_market(self.clock)
+        run = MarketRun(self.engine, self.clock, market.week) if market.week and not market.problems else None
+        if run:
+            run.ask_first()
         if self.market is None or market.problems != self.market.problems:
             for problem in market.problems:
                 log.error("run %s: agents wait: %s", self.run_id, problem)
         self._on_market(market)
         models = self._models()
         self._learn_the_brief(models)  # before self.market is set, so before any prospect is listed
-        self.market = market
+        if run:
+            run.list_leads()
+        self.market, self.run = market, run
         self._opened.set()
         if market.problems:
             return None
         self._read_what_waited()
-        return make_worker(self.engine, clock=self.clock, lease_clock=SystemClock(), models=models,
-                           sources=market.sources, ports=market.ports, send_lease=timedelta(minutes=5))
+        if run:
+            self._start_helpers(models)
+        return self._worker(models)
+
+    def _worker(self, models: Models) -> Worker:
+        return make_worker(self.engine, clock=self.clock, lease_clock=SystemClock(), models=models, agents=self.market.agents,
+                           sources=self.market.sources, ports=self.market.ports, send_lease=self.market.send_lease)
+
+    def _start_helpers(self, models: Models) -> None:
+        """This market does not wait for us, so one slow draft must not hold up everybody else's mail."""
+        def round_after_round(name: str, one_round: Callable[[], bool | None]) -> None:
+            while not self._closing.is_set():
+                try:
+                    more = not self.stopped and one_round()
+                except Exception:
+                    log.exception("run %s: %s failed", self.run_id, name)
+                    more = False
+                if not more:
+                    self._closing.wait(0.25)
+
+        jobs = [("the owner's desk", self.run.tend)] + [(f"helper {n}", self._worker(models).work_round) for n in range(1, HELPERS + 1)]
+        for name, job in jobs:
+            self._others.append(threading.Thread(target=round_after_round, args=(name, job), name=f"{self.run_id[:8]} {name}", daemon=True))
+            self._others[-1].start()
 
     def _learn_the_brief(self, models: Models) -> None:
         """Raises when no model answers, and then the next round tries again."""

@@ -88,11 +88,76 @@ class OrderPilot(_Action):
     contract_id: Id
     price_usd: Decimal
     brief: Text
+    product: Id | None = None
+    start_week: Id | None = None
 
     @property
     def intent_key(self) -> str:
         return f"pilot:{self.contract_id}"
 
 
-Action = Annotated[SendMessage | BookCall | OrderPilot, Field(discriminator="kind")]
+# What code writes down in the seller's customer list, and tells the owner. No agent proposes these, so the gate never sees them.
+
+Stage = Literal["contacted", "qualified", "call_booked", "handed_to_owner", "declined", "opted_out"]
+
+
+class UpdateLead(_Action):
+    kind: Literal["update_lead"] = "update_lead"
+    prospect: Id
+    number: int  # how many updates this lead had before
+    stage: Stage
+    reason: Annotated[Text, Field(max_length=2000)]
+
+    @property
+    def intent_key(self) -> str:
+        return f"lead:{self.company}:{self.number}"
+
+
+class RecordOptOut(_Action):
+    kind: Literal["record_opt_out"] = "record_opt_out"
+    prospect: Id
+    reason: Annotated[Text, Field(max_length=2000)]
+
+    @property
+    def intent_key(self) -> str:
+        return f"opt-out:{self.prospect}"
+
+
+class RecordContact(_Action):
+    """Somebody wrote to us on their own, although a colleague of theirs opted out."""
+
+    kind: Literal["record_contact"] = "record_contact"
+    prospect: Id
+    note: Annotated[Text, Field(max_length=2000)]
+
+    @property
+    def intent_key(self) -> str:
+        return f"contact:{self.prospect}"
+
+
+class ApplyPolicy(_Action):
+    kind: Literal["apply_policy"] = "apply_policy"
+    change: int  # the event with the owner's change
+    min_price_cents: int = Field(gt=0)
+    min_free_company_size: int = Field(ge=0)
+
+    @property
+    def intent_key(self) -> str:
+        return f"policy:{self.change}"
+
+
+class TellOwner(_Action):
+    kind: Literal["tell_owner"] = "tell_owner"
+    about: int  # the event this is about
+    text: Annotated[Text, Field(max_length=2000)]
+
+    @property
+    def intent_key(self) -> str:
+        return f"tell-owner:{self.about}"
+
+
+BY_CODE = ("update_lead", "record_opt_out", "record_contact", "apply_policy", "tell_owner")
+
+Action = Annotated[SendMessage | BookCall | OrderPilot | UpdateLead | RecordOptOut | RecordContact | ApplyPolicy | TellOwner,
+                   Field(discriminator="kind")]
 parse_action = TypeAdapter(Action).validate_python

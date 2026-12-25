@@ -1,0 +1,187 @@
+"""One run of the Market Week, between the market's world and Tiller's tables: its people, its events, its owner."""
+
+import logging
+import re
+from decimal import Decimal
+
+from sqlalchemy import Connection, Engine, Row, exists, select, update
+
+from ..adapters.mcp import CallFailed, Refused
+from ..adapters.simhours.market_week import MarketWeek, Person
+from ..clock import Clock
+from ..crm import owed, write_down
+from ..db.tables import actions, events, prospects
+from ..effects import decide, propose
+from ..effects.actions import move, why_not
+from ..memory import recall, remember
+from ..policy import kill_switch_is_on
+from ..prospects import add_prospect, find
+from ..registry.goal import change
+from ..registry_reads import live_product, live_products, the_owner
+from ..schemas import ApplyPolicy, TellOwner, Tier, parse_action
+from ..trace import trace
+from ..triggers import receive
+from ..triggers.inbox import receive_mail
+
+log = logging.getLogger("tiller.market")
+MARKET = "market"  # the thread of everything that is about no single lead
+MAIN = "product-a"
+SENDER, WORDS = ("from_person", "person_id", "from"), ("body", "text", "message")
+PILOT_PRICE = ("new_pilot_price_cents", "pilot_price_cents", "new_min_price_cents", "min_price_cents", "new_price_cents")
+PLAN_PRICE = ("new_plan_price_cents", "new_quarterly_price_cents", "new_offer_price_cents")
+FREE_SIZE = ("new_min_free_company_size", "min_free_company_size")
+_PILOT_ON_PAGE = re.compile(r"(product-\w+):.*?pilot(?: price| add-on)?:? \$([\d,]+)", re.I)
+
+
+class MarketRun:
+    def __init__(self, engine: Engine, clock: Clock, week: MarketWeek):
+        self.engine, self.clock, self.week = engine, clock, week
+
+    # When the run opens
+
+    def ask_first(self) -> None:
+        """What only the owner's people know. It is asked before the session is accepted, so that nothing starts without it."""
+        with self.engine.connect() as conn:
+            if recall(conn, "business", "owner_answers", 1):
+                return
+        said, page = self.week.interview(), self.week.page("owner-brief")
+        with self.engine.begin() as conn:
+            for text in said:
+                remember(conn, self.clock, "business", "owner_answers", text, source="owner", trust="owner")
+            owner = the_owner(conn)
+            if owner.name != self.week.owner.name:
+                change(conn, self.clock, owner, name=self.week.owner.name)
+            for id, price in _PILOT_ON_PAGE.findall(page):
+                self._reprice(conn, id, Decimal(price.replace(",", "")))
+            trace(conn, self.clock, "market.asked", reason=f"{len(said)} answers")
+
+    def list_leads(self) -> None:
+        """One contact for each lead, the first person that the market names there."""
+        first: dict[str, Person] = {}
+        for person in self.week.people.values():
+            if not person.ours and (lead := self.week.lead_of(person)):
+                first.setdefault(lead, person)
+        with self.engine.connect() as conn:
+            known = set(conn.scalars(select(prospects.c.company)))
+        for lead, person in first.items():
+            if lead not in known:
+                note = self.week.note_on(lead)
+                with self.engine.begin() as conn:
+                    self._add(conn, person, lead, note)
+
+    def _add(self, conn: Connection, person: Person, lead: str, note: str) -> None:
+        add_prospect(conn, self.clock, id=person.id, product=MAIN, company=lead, company_name=person.company, first_name=person.first_name,
+                     role=person.role or "unknown", email=person.email, chosen_by_the_owner=note)
+
+    # Events
+
+    def read(self, conn: Connection, row: Row) -> int | None:
+        """Turn one of the market's events into work. Returns the event whose work must end before the market gets its answer."""
+        kind, payload = row.kind.removeprefix("market."), row.payload
+        sender, words = _first(payload, SENDER), _first(payload, WORDS)
+        done = update(events).where(events.c.id == row.id).values(state="handled")
+        if kind == "owner.changed":
+            self._owner_changed(conn, row)
+        elif sender and words:
+            person = self.week.person(str(sender), str(payload.get("lead_id") or "unknown"))
+            lead = self.week.lead_of(person) or str(payload.get("lead_id") or person.id)
+            if find(conn, person.id) is None:
+                listed = self.week.leads.get(lead)
+                self._add(conn, person, lead, f"{person.company}: a team of {listed.size}." if listed else person.company)
+            receive_mail(conn, self.clock, id=row.external_id, sender=person.email, subject=str(payload.get("subject") or "Your message"),
+                         body=str(words))
+            conn.execute(done)
+            return conn.scalar(select(events.c.id).where(events.c.source == "mail", events.c.external_id == row.external_id))
+        elif kind != "tick":
+            trace(conn, self.clock, "market.unknown_event", event_id=row.id, reason=kind)
+            log.warning("no use for the event %s: %s", kind, sorted(payload))
+        conn.execute(done)
+        return row.id
+
+    def _owner_changed(self, conn: Connection, row: Row) -> None:
+        """The change holds from now on. Drafts written from the old terms are cancelled before they go out."""
+        told, id = row.payload, str(row.payload.get("product_id") or MAIN)
+        pilot, plan, size = (_first(told, names) for names in (PILOT_PRICE, PLAN_PRICE, FREE_SIZE))
+        rule = str(told.get("new_rule") or told.get("rule") or told.get("text") or "The owner changed the terms.")
+        self._reprice(conn, id, _usd(pilot), _usd(plan))
+        remember(conn, self.clock, "business", "stricter", rule, source=f"event:{row.id}", trust="owner")
+        owner = the_owner(conn)
+        stamps = {f"owner/{owner.id}": owner.version}
+        if pilot is not None or size is not None:
+            if size is None:
+                size = conn.scalar(select(actions.c.payload["min_free_company_size"].as_integer()).where(
+                    actions.c.kind == "apply_policy").order_by(actions.c.id.desc()).limit(1)) or 0
+            lowest = pilot if pilot is not None else int(live_product(conn, MAIN).pilot.price_usd * 100)
+            propose(conn, self.clock, ApplyPolicy(company="seller", stamps=stamps, change=row.id, min_price_cents=int(lowest),
+                                                  min_free_company_size=int(size)), Tier.ACT, thread_key=MARKET)
+        propose(conn, self.clock, TellOwner(company="seller", stamps=stamps, about=row.id, text=(
+            f"Applied from today: {rule[:1500]} New mail and orders use it. Drafts written before it are cancelled.")),
+            Tier.ACT, thread_key=MARKET)
+
+    def _reprice(self, conn: Connection, id: str, pilot: Decimal | None, plan: Decimal | None = None) -> None:
+        product, new = next((one for one in live_products(conn) if one.id == id), None), {}
+        if product and pilot and product.pilot and pilot != product.pilot.price_usd:
+            new["pilot"] = product.pilot.model_dump() | {"price_usd": pilot}
+        if product and plan and plan != product.offer.price_usd:
+            new["offer"] = product.offer.model_dump() | {"price_usd": plan}
+        if new:
+            change(conn, self.clock, product, **new)
+
+    def webhook(self, conn: Connection, id: str, kind: str, data: dict) -> None:
+        """News about something we did. An approval is only a hint to look: the decision itself is read from the market."""
+        if not receive(conn, self.clock, "market", id, f"webhook.{kind}", MARKET, data):
+            return
+        conn.execute(update(events).where(events.c.source == "market", events.c.external_id == id).values(state="handled"))
+        order, stage = str(data.get("order_id")), data.get("stage")
+        thread = conn.scalar(select(actions.c.thread_key).where(
+            actions.c.kind == "order_pilot", actions.c.payload["contract_id"].astext == order))
+        if kind == "delivery.updated" and thread and stage in ("live", "failed"):
+            receive(conn, self.clock, "harness", f"{order}:{stage}:1", "delivery_changed", thread, {"contract_id": order})
+
+    # All the time
+
+    def tend(self) -> None:
+        """Keep the customer list and the owner's decisions up to date."""
+        with self.engine.begin() as conn:
+            if kill_switch_is_on(conn):
+                return
+            write_down(conn, self.clock)
+            waiting = conn.execute(select(actions).where(actions.c.state == "waiting").order_by(actions.c.id)).all()
+        for row in waiting:
+            try:
+                self._settle(row)
+            except (CallFailed, Refused, ValueError) as error:
+                log.warning("the approval of action %s must wait: %s", row.id, error)
+
+    def _settle(self, row: Row) -> None:
+        action, asked = parse_action(row.payload), f"approval:{row.id}:{row.revision}"
+        with self.engine.begin() as conn:
+            now = conn.execute(select(actions).where(actions.c.id == row.id, actions.c.state == "waiting").with_for_update()).one_or_none()
+            if now is None or kill_switch_is_on(conn):
+                return
+            if (stop := why_not(conn, now)) and stop.reason != "no approval covers this draft":  # nobody needs to decide on this one
+                return move(conn, self.clock, now, *stop)
+            known = conn.scalar(select(events.c.payload["approval_id"].astext).where(
+                events.c.source == "tiller", events.c.external_id == asked))
+        id = known or self.week.ask_approval(row.intent_key, action, row.reason or "A draft that only the owner may send.")
+        decision = self.week.decision(id)
+        with self.engine.begin() as conn:
+            if not known and receive(conn, self.clock, "tiller", asked, "approval_asked", MARKET, {"approval_id": id, "action": row.id}):
+                conn.execute(update(events).where(events.c.source == "tiller", events.c.external_id == asked).values(state="handled"))
+            still = conn.scalar(select(exists().where(actions.c.id == row.id, actions.c.state == "waiting",
+                                                      actions.c.revision == row.revision)))
+            if decision and still:
+                decide(conn, self.clock, row.id, row.revision, decision, the_owner(conn).id)
+
+    def owes(self, conn: Connection, thread: str) -> bool:
+        """Whether the customer list still lacks something about this thread, or about anybody when it is the market's own."""
+        who = find(conn, thread)
+        return bool(owed(conn, who.company if who else None))
+
+
+def _first(payload: dict, names: tuple[str, ...]):
+    return next((payload[name] for name in names if payload.get(name) not in (None, "")), None)
+
+
+def _usd(cents) -> Decimal | None:
+    return None if cents is None else Decimal(int(cents)) / 100

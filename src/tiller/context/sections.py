@@ -16,7 +16,7 @@ from ..brief import limits_for
 from ..db.tables import actions, commitments, events, prospects, runs
 from ..memory import open_commitments, recall
 from ..ports import Sources
-from ..registry_reads import live, live_all, live_product
+from ..registry_reads import live, live_all, live_product, live_products
 from ..schemas import Agent, Entry, Owner, Product
 
 
@@ -102,6 +102,27 @@ def _claims(desk: Desk):
 
 def _limits(desk: Desk):
     return desk.the_product().limits
+
+
+def _catalogue(desk: Desk):
+    """Everything this seller sells today, for an agent whose reader may ask for any of it."""
+    desk.the_prospect()
+    return {product.id: {
+        "price": product.offer.model_dump(mode="json"), "pilot": product.pilot.model_dump(mode="json") if product.pilot else None,
+        "claims": {claim.id: claim.text for claim in product.claims}, "limits": product.limits}
+        for product in map(desk.stamped, live_products(desk.conn))}
+
+
+def _owner_answers(desk: Desk):
+    """What the owner's side told us when we asked."""
+    return [note.text for note in recall(desk.conn, "business", "owner_answers", 50)]
+
+
+def _orders(desk: Desk):
+    return [{"product": row.payload["product"], "start_week": row.payload["start_week"],
+             "status": "placed" if row.state == "sent" else "not placed yet"} for row in desk.conn.execute(select(actions).where(
+                 actions.c.thread_key == desk.the_prospect().id, actions.c.kind == "order_pilot",
+                 actions.c.state.not_in(("refused", "voided"))).order_by(actions.c.id))]
 
 
 def _objections(desk: Desk):
@@ -217,7 +238,8 @@ FROM_RECORDS: dict[str, Section] = {
     "company": Section(_company, trusted=False), "prospect": Section(_prospect, trusted=False),
     "prospect_notes": Section(_notes, trusted=False), "own_notes": Section(_own_notes, trusted=False),
     "ready_prospects": Section(_ready, trusted=False), "signed_terms": Section(_signed_terms, trusted=False),
-    "everyone": Section(_everyone, trusted=False),
+    "everyone": Section(_everyone, trusted=False), "catalogue": Section(_catalogue), "owner_answers": Section(_owner_answers),
+    "placed_orders": Section(_orders),
 }
 
 

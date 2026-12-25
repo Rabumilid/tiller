@@ -13,11 +13,15 @@ from sqlalchemy import Engine
 from ..adapters.factory_v1 import Harness
 from ..adapters.mcp import McpClient
 from ..adapters.simhours.bindings import read_bindings
+from ..adapters.simhours.market_week import MarketWeek
 from ..adapters.simhours.world import World
+from ..agents import AGENTS, Conversation
+from ..agents.market import MarketConversation
 from ..clock import Clock, MarketClock, SystemClock
 from ..models import connect_models
 from ..ports import DeliveryStatus, Sources
 from ..registry import load
+from ..registry_reads import the_owner
 from .contract import StartSession
 from .session import Market, Session
 
@@ -36,6 +40,7 @@ class Settings:
     """A JSON file with the world the harness builds a pilot against: mcp_url, factory_token, app_token."""
     bindings: Path = ROOT / "config" / "simhours.yaml"
     registry: Path = ROOT / "registry"
+    sellers: Path = ROOT / "sellers"
 
 
 def read_settings(file: Path = ROOT / ".env") -> Settings:
@@ -57,7 +62,22 @@ def connect_harness(settings: Settings, clock: Clock, namespace: str) -> Harness
                    world=json.loads(Path(settings.harness_world).read_text()))
 
 
-def open_market(settings: Settings, call: StartSession, clock: Clock,
+def open_market_week(client: McpClient, bindings, tools: list[dict], engine: Engine, clock: Clock) -> Market:
+    if problems := MarketWeek.problems(tools):
+        client.close()
+        return Market(bindings, tools, problems)
+
+    def day_zero():
+        with engine.connect() as conn:
+            return the_owner(conn).goal.starts
+
+    week = MarketWeek(client, day_zero=day_zero, now=clock.now)
+    week.open()
+    return Market(bindings, tools, [], Sources(calendar=week, companies=week, delivery=week, owner=week), week.ports(), week, week,
+                  tuple(MarketConversation if agent is Conversation else agent for agent in AGENTS), timedelta(seconds=45))
+
+
+def open_market(settings: Settings, call: StartSession, engine: Engine, clock: Clock,
                 connect: Callable[..., McpClient] = McpClient) -> Market:
     """Reach the run's world and hold the bindings against what it offers."""
     token = call.world.token
@@ -65,6 +85,8 @@ def open_market(settings: Settings, call: StartSession, clock: Clock,
     try:
         tools = client.tools(timedelta(seconds=20))
         bindings = read_bindings(settings.bindings)
+        if bindings.world:
+            return open_market_week(client, bindings, tools, engine, clock)
     except Exception:
         client.close()
         raise
@@ -78,9 +100,10 @@ def open_market(settings: Settings, call: StartSession, clock: Clock,
 
 def new_session(settings: Settings, connect: Callable[..., McpClient] = McpClient, **models) -> Callable[..., Session]:
     def make(call: StartSession, engine: Engine, clock: MarketClock, own: Engine, seen: Callable[[Market], None]) -> Session:
+        product = {"product": "product-a"} if read_bindings(settings.bindings).seller else {}
         return Session(
-            call.run_id, engine, clock, on_market=seen, brief=call.brief,
-            open_market=lambda clock: open_market(settings, call, clock, connect),
+            call.run_id, engine, clock, on_market=seen, brief=call.brief, **product,
+            open_market=lambda clock: open_market(settings, call, engine, clock, connect),
             # One ledger, in real time, for all runs. Four market weeks in an hour are still one week of budget.
             models=lambda: connect_models(own, SystemClock(), scope=f"{call.run_id}:", **models))
     return make
@@ -89,7 +112,8 @@ def new_session(settings: Settings, connect: Callable[..., McpClient] = McpClien
 def prepare(settings: Settings) -> Callable[[Engine, Clock], None]:
     def load_registry(engine: Engine, clock: Clock) -> None:
         with engine.begin() as conn:
-            load(conn, clock, settings.registry)
+            seller = read_bindings(settings.bindings).seller
+            load(conn, clock, settings.registry, settings.sellers / seller if seller else None)
     return load_registry
 
 

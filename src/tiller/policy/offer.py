@@ -1,6 +1,7 @@
 """The offer in words: what a template says at the live price, and which amounts a message may name."""
 
 import re
+from collections.abc import Iterable
 from decimal import Decimal, InvalidOperation
 
 from ..schemas import Product, Template
@@ -44,10 +45,10 @@ def _percents(text: str) -> set[Decimal]:
     return {Decimal(number) for number in _PERCENT.findall(text)}
 
 
-def terms_outside_the_offer(text: str, product: Product, claims: list[str]) -> list[str]:
-    """Every amount, percentage or gift in the text that the live offer and the listed claims do not contain."""
-    known = " ".join(claim.text for claim in product.claims if claim.id in claims)
-    prices = {product.offer.price_usd} | ({product.pilot.price_usd} if product.pilot else set())
+def terms_outside_the_offer(text: str, product: Product, claims: list[str], others: Iterable[Product] = ()) -> list[str]:
+    """Every amount, percentage or gift in the text that the live offers, the limits and the listed claims do not contain."""
+    known = " ".join([*(claim.text for claim in product.claims if claim.id in claims), *product.limits])
+    prices = {price for one in (product, *others) for price in (one.offer.price_usd, one.pilot.price_usd if one.pilot else None)}
     return ([usd(amount) for amount in sorted(_amounts(text) - prices - _amounts(known))]
             + [f"{percent}%" for percent in sorted(_percents(text) - _percents(known))]
             + sorted({match.lower() for match in _FREE.findall(text)}))

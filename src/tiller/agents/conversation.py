@@ -68,7 +68,7 @@ class Conversation(AgentProgram):
         who = self.prospect(run)
         if run.event["kind"] == "promise_due":
             return self._keep(run, who, answer, stamps)
-        records = [Note("prospect", who.id, note, source=f"event:{run.event['id']}") for note in answer.notes]
+        records = self._notes(who, run, answer)
         if answer.stop_contact:
             return Plan(records=[*records, OptOut(who.email, source=f"event:{run.event['id']}")])
         if promises_silence(answer.text):  # words alone stop nothing
@@ -98,6 +98,12 @@ class Conversation(AgentProgram):
                                "promises": [Promise(text=said)]}), stamps)], records))
         return Plan([self._reply(run, who, answer, stamps)], records)
 
+    def _notes(self, who, run, answer) -> list[Note]:
+        return [Note("prospect", who.id, note, source=f"event:{run.event['id']}") for note in answer.notes]
+
+    def _product_of(self, who, answer) -> str:
+        return who.product
+
     def _keep(self, run, who, answer, stamps) -> Plan:
         """Nobody has just written: something we promised is due. A message keeps it, or the owner hears of it today."""
         promise = run.event["payload"]
@@ -112,7 +118,7 @@ class Conversation(AgentProgram):
 
     def _reply(self, run, who, answer, stamps, **changes) -> SendMessage:
         return SendMessage(**{
-            "prospect": who.id, "company": who.company, "to": who.email, "product": who.product, "campaign": "thread",
+            "prospect": who.id, "company": who.company, "to": who.email, "product": self._product_of(who, answer), "campaign": "thread",
             "step": f"reply-{run.event['id']}", "subject": self._subject(run), "body": answer.text, "claims": answer.claims,
             "promises": answer.promises, "in_reply_to": run.event["id"], "stamps": dict(stamps)} | changes)
 

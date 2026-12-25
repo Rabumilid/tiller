@@ -52,11 +52,12 @@ def unknown_claims(message: SendMessage, product: Product) -> list[str]:
     return [f"there is no claim named {id}" for id in message.claims if id not in known]
 
 
-def approved(product: Product, promised: Iterable[date] = ()) -> dict[str, str]:
+def approved(product: Product, promised: Iterable[date] = (), others: Iterable[Product] = (), said: Iterable[str] = ()) -> dict[str, str]:
     """Everything a message may rest on. A draft must list the claims it uses. The offer, the limits, the answers to objections
     and the approved first message need no listing; the slash in their ids keeps them apart from claims.
 
-    The other templates are left out: "it passed its own checks" is true of one release, not of the product.
+    The other templates are left out: "it passed its own checks" is true of one release, not of the product. `others` are the seller's
+    other live products, and `said` is what the owner answered when we asked.
     """
     texts = {f"text/limit-{number}": limit for number, limit in enumerate(product.limits, 1)}
     texts |= {"text/first-message": template.body for template in product.templates if template.id == "first-message"}
@@ -64,14 +65,19 @@ def approved(product: Product, promised: Iterable[date] = ()) -> dict[str, str]:
     texts["text/offer"] = f"The price is {usd(product.offer.price_usd)} per {product.offer.unit}."
     if product.pilot:
         texts["text/pilot"] = f"A pilot is {usd(product.pilot.price_usd)}. {product.pilot.terms}"
+    for other in others:
+        if other.id != product.id:
+            texts[f"text/{other.id}"] = f"{other.id}: {usd(other.offer.price_usd)} per {other.offer.unit}." + (
+                f" A pilot is {usd(other.pilot.price_usd)}. {other.pilot.terms}" if other.pilot else "")
+    texts |= {f"text/owner-said-{number}": text for number, text in enumerate(said, 1)}
     if days := sorted(set(promised)):  # only the dates: nobody checked the words of a promise
         texts["text/promised-dates"] = "We already promised this reader something by " + ", ".join(f"{day:%d %B %Y}" for day in days) + "."
     return {claim.id: claim.text for claim in product.claims} | texts
 
 
 def look_for_claims(models: Models, message: SendMessage, product: Product, *, run_id: int,
-                    promised: Iterable[date] = ()) -> Answer[Findings]:
-    known = approved(product, promised)
+                    promised: Iterable[date] = (), others: Iterable[Product] = (), said: Iterable[str] = ()) -> Answer[Findings]:
+    known = approved(product, promised, others, said)
     schema = json.dumps(Findings.model_json_schema(), separators=(",", ":"))
     answer = models.ask("checker", [
         {"role": "system", "content": f"{INSTRUCTIONS}\n\nWhat is approved:\n{json.dumps(known, ensure_ascii=False)}\n\n"

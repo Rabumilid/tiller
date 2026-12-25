@@ -1,6 +1,22 @@
-from .actions import KEEPS_A_PROMISE, Action, BookCall, OrderPilot, Promise, SendMessage, Tier, parse_action
+from .actions import (
+    BY_CODE,
+    KEEPS_A_PROMISE,
+    Action,
+    ApplyPolicy,
+    BookCall,
+    OrderPilot,
+    Promise,
+    RecordContact,
+    RecordOptOut,
+    SendMessage,
+    TellOwner,
+    Tier,
+    UpdateLead,
+    parse_action,
+)
 from .base import Id, Strict, Text, content_hash
 from .registry import ENTRIES, Agent, Entry, Owner, Product, Rule, Template
 
-__all__ = ["ENTRIES", "KEEPS_A_PROMISE", "Action", "Agent", "BookCall", "Entry", "Id", "OrderPilot", "Owner", "Product", "Promise", "Rule",
-           "SendMessage", "Strict", "Template", "Text", "Tier", "content_hash", "parse_action"]
+__all__ = ["BY_CODE", "ENTRIES", "KEEPS_A_PROMISE", "Action", "Agent", "ApplyPolicy", "BookCall", "Entry", "Id", "OrderPilot", "Owner",
+           "Product", "Promise", "RecordContact", "RecordOptOut", "Rule", "SendMessage", "Strict", "TellOwner", "Template", "Text",
+           "Tier", "UpdateLead", "content_hash", "parse_action"]

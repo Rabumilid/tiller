@@ -7,7 +7,7 @@ from ..clock import Clock
 from ..db.tables import actions, approvals
 from ..policy import require_owner
 from ..policy.checks import CHECKS
-from ..schemas import Action, Tier, parse_action
+from ..schemas import BY_CODE, Action, Tier, parse_action
 from ..trace import trace
 from ..triggers import receive
 from .after import after_sending, whose
@@ -56,7 +56,7 @@ def move(conn: Connection, clock: Clock, row: Row, state: str, reason: str | Non
     conn.execute(update(actions).where(actions.c.id == row.id).values(
         state=state, reason=reason, receipt=receipt, lease_token=None, lease_until=None, updated_at=clock.now()))
     trace(conn, clock, f"action.{state}", action_id=row.id, run_id=row.run_id, reason=reason)
-    if state in ("voided", "refused"):  # its agent hears about it as an event
+    if state in ("voided", "refused") and row.kind not in BY_CODE:  # its agent hears about it as an event
         receive(conn, clock, "tiller", f"{state}:{row.id}:{row.revision}", f"action_{state}",
                 row.thread_key or row.intent_key,
                 {"action_id": row.id, "intent_key": row.intent_key, "reason": reason, **whose(conn, row)})

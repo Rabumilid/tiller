@@ -45,6 +45,10 @@ class Bindings(Strict):
     actions: dict[str, ActionBinding] = {}
     reads: dict[str, ReadBinding] = {}
     events: dict[str, EventBinding] = {}
+    world: Literal["", "market-week"] = ""
+    """A world with an adapter of its own, which knows the tools. Then nothing is bound by hand."""
+    seller: str = ""
+    """The folder in sellers/ of the company that Tiller sells for in this world."""
 
     def problems(self, tools: list[dict]) -> list[str]:
         """What stands between these bindings and this world. Empty when agents may start."""

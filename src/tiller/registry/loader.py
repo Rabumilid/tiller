@@ -14,6 +14,7 @@ from ..policy.checks import CHECK_NAMES
 from ..registry_reads import live
 from ..schemas import ENTRIES, Agent, Entry, Product, Rule, content_hash
 
+OF_A_RUN = 1000  # added to the patch number by a market run, so that its own versions never take the number of a file's
 FOLDERS = {"owner": "owner", "products": "product", "rules": "rule", "agents": "agent"}
 
 
@@ -21,8 +22,34 @@ class RegistryError(ValueError):
     pass
 
 
-def read(folder: Path) -> list[Entry]:
-    """Every entry in the folder, checked on its own and against the others. One bad entry refuses them all."""
+def of_a_run(version: str) -> bool:
+    return int(version.split(".")[2]) >= OF_A_RUN
+
+
+def read(folder: Path, seller: Path | None = None) -> list[Entry]:
+    """Every entry in the folder, checked on its own and against the others. One bad entry refuses them all.
+
+    `seller` is a folder for another company that Tiller sells for. It brings its own owner and products, and may replace a rule
+    or an agent. Everything else stays as it is.
+    """
+    found = _read_files(folder)
+    if seller:
+        theirs = _read_files(seller)
+        owner = next(id for kind, id in theirs if kind == "owner")
+        kept = {key: value for key, value in found.items() if key[0] not in ("owner", "product")}
+        found = {key: (path, entry.model_copy(update={"owner": owner}) if isinstance(entry, Rule) else entry)
+                 for key, (path, entry) in kept.items()} | theirs
+
+    entries = []
+    for path, entry in found.values():
+        try:
+            entries.append(_check_against_the_rest(entry, seller or folder, {key: value[1] for key, value in found.items()}))
+        except ValueError as error:
+            raise RegistryError(f"{path}: {error}") from error
+    return entries
+
+
+def _read_files(folder: Path) -> dict[tuple[str, str], tuple[Path, Entry]]:
     found: dict[tuple[str, str], tuple[Path, Entry]] = {}
     for name, kind in FOLDERS.items():
         for path in sorted((folder / name).glob("*.yaml")):
@@ -33,14 +60,7 @@ def read(folder: Path) -> list[Entry]:
             if (kind, entry.id) in found:
                 raise RegistryError(f"{path}: {kind} {entry.id} is already in {found[kind, entry.id][0]}")
             found[kind, entry.id] = (path, entry)
-
-    entries = []
-    for path, entry in found.values():
-        try:
-            entries.append(_check_against_the_rest(entry, folder, {key: value[1] for key, value in found.items()}))
-        except ValueError as error:
-            raise RegistryError(f"{path}: {error}") from error
-    return entries
+    return found
 
 
 def _check_against_the_rest(entry: Entry, folder: Path, found: dict[tuple[str, str], Entry]) -> Entry:
@@ -71,12 +91,14 @@ def _check_against_the_rest(entry: Entry, folder: Path, found: dict[tuple[str, s
     return entry
 
 
-def load(conn: Connection, clock: Clock, folder: Path) -> list[Entry]:
+def load(conn: Connection, clock: Clock, folder: Path, seller: Path | None = None) -> list[Entry]:
     """Store the folder's entries and make them live. Returns those that were not live before."""
     changed = []
-    for entry in read(folder):
+    for entry in read(folder, seller):
         save_version(conn, clock, entry)
         current = live(conn, entry.kind, entry.id)
+        if current and of_a_run(current.version):
+            continue  # what a run's owner changed holds for the whole run, also after a restart
         if current is None or current.version != entry.version:
             make_live(conn, entry)
             changed.append(entry)

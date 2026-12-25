@@ -8,6 +8,7 @@ from sqlalchemy import Connection, select
 from ..clock import Clock
 from ..db.tables import prospects
 from ..prospects import at_the_same_company, set_state, stop_contact
+from ..registry_reads import the_owner
 from .events import receive
 
 # "Our desk must stop sending refunds twice" is about their work. The agent reads what is not clear here, and can record a stop.
@@ -52,5 +53,8 @@ def receive_mail(conn: Connection, clock: Clock, *, id: str, sender: str, subjec
     if asks_to_stop(f"{subject}\n{text}" if not subject.lower().startswith("re:") else text):
         stop_contact(conn, clock, person=sender, source=f"mail:{id}")
     elif prospect:
-        set_state(conn, clock, prospect, "in_conversation", only_from=("new", "researched", "queued", "contacted", "declined", "no_answer"))
+        owner = the_owner(conn)
+        again = ("with_owner",) if owner and owner.answers_after_handoff else ()
+        set_state(conn, clock, prospect, "in_conversation", only_from=(
+            "new", "researched", "queued", "contacted", "declined", "no_answer", "colleague_opted_out", *again))
     return True

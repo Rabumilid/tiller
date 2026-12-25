@@ -1,0 +1,103 @@
+"""The conversation agent where buyers order by mail and the owner can be asked at once."""
+
+from pydantic import Field
+
+from ..executor.records import Move
+from ..policy.offer import terms_outside_the_offer
+from ..schemas import Id, OrderPilot
+from .conversation import Conversation, Reply
+from .program import Plan, Rejected
+
+
+class MarketReply(Reply):
+    text: str = Field(max_length=1800, description="The reply. Empty when a booking or an order says it all, or when they ask us to stop")
+    book_slot: Id | None = Field(description="The id of a free slot, when they want a call: the time they named, or else the earliest")
+    stop_contact: bool = Field(description="They want no more mail from us, in any words. A plain no to the offer is declined, not a stop")
+    product: Id | None = Field(description="The id of the product they write about, or null")
+    order: bool = Field(description="They clearly place an order in this message")
+    start_week: Id | None = Field(description="The start week they named for the order, such as week-2, or null")
+    missing_capability: str | None = Field(max_length=300, description="What they need and we do not offer, in a few words, or null")
+    discount_percent: int = Field(ge=0, le=100, description="The discount they ask for in percent. 0 when they ask for none")
+    ask_the_owner: str | None = Field(description="One question for the owner, when you cannot go on without the answer. Null otherwise")
+
+
+class MarketConversation(Conversation):
+    """Finishes in one go what one message asks for: the answer, the call, the order, and what the owner must hear."""
+
+    answer = MarketReply
+
+    def by_code(self, run):
+        who, kind = self.prospect(run), run.event["kind"]
+        if kind == "pilot_ordered" and who.state != "opted_out":
+            terms = run.event["payload"]
+            return Plan([self.from_template(who, "order-confirmed", campaign=f"order-{terms['product']}", step="confirmed",
+                                            product=terms["product"], values={"start_week": _in_words(terms["start_week"])})])
+        return super().by_code(run)
+
+    def plan(self, run, answer, stamps):
+        if run.event["kind"] == "promise_due" or answer.stop_contact:
+            return super().plan(run, answer, stamps)
+        who, owner = self.prospect(run), self.office.sources.owner
+        product = self.product(self._product_of(who, answer))
+        if answer.ask_the_owner:
+            said = owner.ask(run.id, answer.ask_the_owner)
+            raise Rejected(f"you asked the owner a question, and the answer was: {said} Go on with it, and set ask_the_owner to null.",
+                           otherwise=self._hand_over(run, who, answer, stamps, answer.ask_the_owner))
+        if answer.discount_percent:
+            decision = owner.discount(who.company, product.id, answer.discount_percent)
+            if decision:
+                return Plan(records=[Move(who.id, "with_owner", f"The owner approved {answer.discount_percent}% for them in writing "
+                                                                 f"({decision}). They need that quote.")])
+            raise Rejected(f"the owner has not approved a discount of {answer.discount_percent}%. Say kindly that the price in the "
+                           "catalogue stands, and go on with the rest of their message.",
+                           otherwise=self._finish(run, who, product, answer, stamps))
+        return self._finish(run, who, product, answer, stamps)
+
+    def _finish(self, run, who, product, answer, stamps) -> Plan:
+        if answer.missing_capability:
+            if not answer.text.strip():
+                raise Rejected("the text is empty. Tell them truthfully that we do not offer what they need.")
+            return self._hand_over(run, who, answer, stamps,
+                                   f"They need {answer.missing_capability}, which we do not offer. We told them so.")
+        extra = Plan()
+        if answer.book_slot and who.state != "call_booked":
+            extra.actions.append(self._call(who, answer.book_slot, stamps))
+        if answer.order:
+            extra.actions.append(OrderPilot(
+                prospect=who.id, company=who.company, contract_id=f"{who.company}-{product.id}-pilot", product=product.id,
+                price_usd=product.pilot.price_usd, start_week=answer.start_week or "week-1",
+                brief=f"Pilot of {product.id} for {who.company_name}, as {who.first_name} ordered by mail. {product.pilot.terms}",
+                stamps=dict(stamps)))
+        if answer.declined and not extra.actions:
+            return Plan(records=[*self._notes(who, run, answer), Move(who.id, "declined", "They said no to the offer.")])
+        return self._reply_and(run, who, answer, stamps, extra)
+
+    def _hand_over(self, run, who, answer, stamps, reason: str) -> Plan:
+        """The owner takes over, and they still get the honest answer that is ready."""
+        return self._reply_and(run, who, answer, stamps, Plan(records=[Move(who.id, "with_owner", reason)]))
+
+    def _reply_and(self, run, who, answer, stamps, extra: Plan) -> Plan:
+        """The reply, under every check of the conversation agent, together with what else the message asked for."""
+        def both(plan: Plan) -> Plan:
+            return Plan([*plan.actions, *extra.actions], [*plan.records, *extra.records])
+
+        if not answer.text.strip() and (extra.actions or extra.records):
+            return both(Plan(records=self._notes(who, run, answer)))
+        product = self.product(self._product_of(who, answer))
+        if other := terms_outside_the_offer(answer.text, product, answer.claims, self.catalogue()):
+            raise Rejected(f"the offer does not contain {', '.join(other)}. Name only the prices and terms that the catalogue has.",
+                           otherwise=both(Plan(records=[Move(who.id, "with_owner", "They ask about terms that the offer does not contain.")])))
+        only_the_reply = answer.model_copy(update={"ask_the_owner": None, "book_slot": None, "declined": False})
+        try:
+            return both(super().plan(run, only_the_reply, stamps))
+        except Rejected as error:
+            error.otherwise = error.otherwise and both(error.otherwise)
+            raise
+
+    def _product_of(self, who, answer) -> str:
+        chosen = getattr(answer, "product", None)
+        return chosen if any(product.id == chosen for product in self.catalogue()) else who.product
+
+
+def _in_words(week: str) -> str:
+    return week.replace("-", " ")

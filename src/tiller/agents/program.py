@@ -16,13 +16,13 @@ from ..context.sections import as_json
 from ..db.tables import events
 from ..executor.program import Record, Run, SavedStep, StepResult
 from ..executor.records import ClaimCheck, Move
-from ..memory import open_commitments
+from ..memory import open_commitments, recall
 from ..models import Models
 from ..policy.claims import look_for_claims, objections, unknown_claims, with_its_claims
 from ..policy.offer import fill
 from ..ports import Sources
 from ..prospects import find
-from ..registry_reads import live, live_product
+from ..registry_reads import live, live_product, live_products
 from ..schemas import Action, Product, SendMessage, Strict, Text
 
 MAX_DRAFTS = 3
@@ -136,7 +136,8 @@ class AgentProgram:
             if unknown := unknown_claims(message, product):
                 reasons += unknown
                 continue
-            found = look_for_claims(self.office.models, message, product, run_id=run.id, promised=self._promised_dates(run))
+            found = look_for_claims(self.office.models, message, product, run_id=run.id, promised=self._promised_dates(run),
+                                    others=self.catalogue(), said=self._said_by_the_owner())
             message = plan.actions[number] = with_its_claims(message, found.value, product)
             tokens, cost, model = tokens + found.tokens, cost + found.cost_usd, found.model
             checks.append(ClaimCheck(message, found.value, found.model))
@@ -160,6 +161,10 @@ class AgentProgram:
     def _promised_dates(self, run: Run) -> list[date]:
         return [promise.due_at.date() for promise in self._promises(run) if promise.due_at]
 
+    def _said_by_the_owner(self) -> list[str]:
+        with self.office.engine.connect() as conn:
+            return [note.text for note in recall(conn, "business", "owner_answers", 50)]
+
     def give_up(self, run: Run, reasons: list[str]) -> list[Record]:
         return [Move(run.thread_key, "with_owner", f"{MAX_DRAFTS} drafts did not pass their checks")]
 
@@ -177,6 +182,10 @@ class AgentProgram:
 
     # Shared by the agents
 
+    def catalogue(self) -> list[Product]:
+        with self.office.engine.connect() as conn:
+            return live_products(conn)
+
     def product(self, id: str) -> Product:
         with self.office.engine.connect() as conn:
             product = live_product(conn, id)
@@ -192,12 +201,12 @@ class AgentProgram:
         return who
 
     def from_template(self, who: Row, template: str, *, campaign: str, step: str, values: dict[str, str] | None = None,
-                      stamps: Mapping[str, str] | None = None, **fields) -> SendMessage:
+                      stamps: Mapping[str, str] | None = None, product: str | None = None, **fields) -> SendMessage:
         """An approved template with the live price and the names filled in."""
         with self.office.engine.connect() as conn:
-            product = live_product(conn, who.product)
+            id, product = product or who.product, live_product(conn, product or who.product)
             if product is None:
-                raise LookupError(f"product {who.product} is not live")
+                raise LookupError(f"product {id} is not live")
             owner = live(conn, "owner", product.owner)
         subject, body = fill(product.template(template), product=product, owner_name=owner.name, first_name=who.first_name,
                              company=who.company_name, values=values or {})

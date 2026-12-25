@@ -6,7 +6,7 @@ from typing import NamedTuple
 from sqlalchemy import Connection, Row, select
 
 from ..db.tables import events, prospects
-from ..registry_reads import live, live_product
+from ..registry_reads import live, live_product, live_products
 from ..schemas import Action, Agent, BookCall, OrderPilot, Product, SendMessage, Tier
 from .claims import saved_check, unknown_claims
 from .offer import fill, terms_outside_the_offer, usd
@@ -38,7 +38,7 @@ def _tools(conn: Connection, action: Action) -> Iterator[tuple[str, str]]:
         case BookCall():
             yield "book_call", f"a call on {action.starts:%a %d %b %H:%M}"
         case OrderPilot():
-            product = live_product(conn, who.product)
+            product = live_product(conn, action.product or who.product)
             usual = product and product.pilot and action.price_usd == product.pilot.price_usd
             yield "order_pilot", f"pilot {action.contract_id} at {usd(action.price_usd)}" + (
                 "" if usual else ", which is not the live pilot price")
@@ -66,7 +66,7 @@ def _message_tools(conn: Connection, message: SendMessage, who: Row) -> Iterator
     else:
         yield "send_new_template", "not a reply, and not an approved template"
 
-    if other := terms_outside_the_offer(message.free_text, product, message.claims):
+    if other := terms_outside_the_offer(message.free_text, product, message.claims, live_products(conn)):
         yield "offer_other_terms", f"not in the offer: {', '.join(other)}"
     if findings and findings.other_terms:  # no quotes: a reason ends up in the trace, which holds nobody's words
         yield "offer_other_terms", "the claim check found terms that are not in the offer"
