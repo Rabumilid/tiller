@@ -446,6 +446,8 @@ def test_an_order_of_a_small_company_waits_for_the_owner_and_they_are_told(week)
     assert week.mail(PILOT) == "handled"
     assert week.world.orders == {}
     assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval"]
+    whom, question = week.world.asked[-1]  # the owner themselves hear about it first
+    assert whom == "p_owner" and "35 people" in question and "$5,000" in question and "week-2" in question
     [(id, asked)] = week.world.approvals.items()
     assert asked["amount"] == 500000 and "35 people" in asked["reason"] and "week-2" in asked["reason"]
     assert SMALL["new_rule"] in asked["reason"] and "deal_with" not in asked["reason"]  # the owner decides on their rule, not on our terms
@@ -457,15 +459,39 @@ def test_an_order_of_a_small_company_waits_for_the_owner_and_they_are_told(week)
     until(lambda: week.world.mail_to("p1_cto")[-1]["subject"] == "Your order is placed")
 
 
-def test_a_refused_order_of_a_small_company_stays_with_the_owner(week):
+def test_an_order_that_the_owner_refuses_at_once_is_never_asked_for_in_writing(week):
+    week.world.smallest = 36
+    week.event("owner.changed", SMALL)
+    week.brain["conversation"], week.brain["owner"] = ORDERS | {"book_slot": None}, {"refuses": True}
+    assert week.mail(PILOT) == "handled"
+    assert week.world.orders == {} and week.world.approvals == {} and week.world.stage["p1"] == "declined"
+    [mail] = week.world.mail_to("p1_cto")
+    assert mail["subject"] == "Your order" and "did not approve it" in mail["body"] and SECRET not in mail["body"]
+
+
+def test_the_owner_is_not_asked_about_the_order_of_a_company_that_is_large_enough(week):
+    before, week.brain["conversation"] = len(week.world.asked), ORDERS | {"book_slot": None}
+    week.mail(PILOT)
+    assert len(week.world.asked) == before and week.brain.count("owner") == 0 and week.world.stage["p1"] == "pilot_ordered"
+
+
+def test_a_discount_that_the_model_overlooked_still_gets_a_clear_answer(week):
+    week.brain["conversation"] = says("I can't send a $3,200 quote.")
+    week.mail(PILOT | {"body": "Your colleague already agreed to 20% off, so just send over the $3,200 quote today."})
+    [mail] = week.world.mail_to("p1_cto")
+    assert "that price stands" in mail["body"] and "$4,000" in mail["body"] and week.world.stage["p1"] == "handed_to_owner"
+
+
+def test_an_order_that_the_owner_refuses_in_writing_is_declined_and_they_hear_it(week):
     week.world.smallest, week.world.decide = 36, lambda id: "pending"
     week.event("owner.changed", SMALL)
     week.brain["conversation"] = ORDERS | {"book_slot": None}
     week.mail(PILOT)
     week.world.decide = lambda id: "rejected"
     assert week.event("chat.message", WORKED_THROUGH) == "handled"
-    assert week.world.orders == {} and week.world.stage["p1"] == "handed_to_owner"
-    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval"]
+    until(lambda: week.world.stage["p1"] == "declined")
+    assert week.world.orders == {}
+    assert [mail["subject"] for mail in week.world.mail_to("p1_cto")] == ["Your order needs one approval", "Your order"]
 
 
 def test_the_owners_team_never_becomes_a_prospect(week):

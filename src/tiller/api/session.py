@@ -135,12 +135,13 @@ class Session:
     def _progress(self, event: int) -> str:
         """Everything from one snapshot: between two reads a send can end or the owner can decide, and then neither read shows
         the work that is left."""
+        looks = self.run and self.run.must_look  # before the snapshot: once this is false, the snapshot has whatever the look changed
         with self.engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
             thread, state = conn.execute(select(events.c.thread_key, events.c.state).where(events.c.id == event)).one()
             if self.run and self.run.owes(conn, thread):
                 return "going on"
             if self.run and thread == MARKET:
-                return "going on" if self.run.must_look or _busy(conn) else "done"
+                return "going on" if looks or _busy(conn) else "done"
             if state == "new" or conn.scalar(select(or_(
                     exists().where(runs.c.thread_key == thread, runs.c.state.in_(ACTIVE)),
                     exists().where(events.c.thread_key == thread, events.c.state == "new"),

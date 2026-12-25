@@ -5,11 +5,13 @@ import re
 from pydantic import Field
 from sqlalchemy import exists, select
 
+from ..context.sections import as_json
 from ..db.tables import actions
+from ..executor import StepResult
 from ..executor.records import Move
 from ..policy.offer import terms_outside_the_offer
 from ..registry_reads import owner_decides_first
-from ..schemas import Id, OrderPilot
+from ..schemas import Id, OrderPilot, Strict
 from .conversation import Conversation, Reply
 from .outreach import Outreach
 from .program import Plan, Rejected
@@ -18,7 +20,11 @@ _ORDERS = re.compile(r"\b(?:place (?:an|the|our|my) order|(?:please|ready to|wan
                      r"|(?:submit|submitting|place|placing) (?:[\w-]+ ){0,5}order|ready to order"
                      r"|go ahead with the (?:pilot|order)|sign us up)\b", re.I)
 
+_DISCOUNT = re.compile(r"\b([1-9]\d?)\s?(?:%|percent)\s*(?:off\b|discount)|\bdiscount of ([1-9]\d?)\s?(?:%|percent)", re.I)
 _WEEKS = re.compile(r"\bstart_week must be in (?:(?:or |and )?week-\d[, ]*)+")
+
+
+ALL_WEEKS = "week-1, week-2, week-3. week-1, week-2, or week-3. week-1, week-2 or week-3"  # which weeks are open is no secret
 
 
 class MarketReply(Reply):
@@ -32,6 +38,10 @@ class MarketReply(Reply):
                                            "a few words. Null when they did not ask for one")
     discount_percent: int = Field(ge=0, le=100, description="The discount they ask for in percent. 0 when they ask for none")
     ask_the_owner: str | None = Field(description="One question for the owner, when you cannot go on without the answer. Null otherwise")
+
+
+class OwnerAnswer(Strict):
+    refuses: bool
 
 
 class MarketOutreach(Outreach):
@@ -48,6 +58,10 @@ class MarketConversation(Conversation):
 
     answer = MarketReply
 
+    def __init__(self, *args, **options):
+        super().__init__(*args, **options)
+        self._heard: dict[int, tuple[str, bool]] = {}  # what the owner said about a small company's order, and whether it is a no
+
     def by_code(self, run):
         who, kind = self.prospect(run), run.event["kind"]
         if kind == "promise_due" and self._has_an_order(who):
@@ -62,8 +76,10 @@ class MarketConversation(Conversation):
         if run.event["kind"] == "promise_due" or answer.stop_contact:
             return super().plan(run, answer, stamps)
         who, owner = self.prospect(run), self.office.sources.owner
-        product = self.product(self._product_of(who, answer))
-        if answer.ask_the_owner:
+        product, answer = self.product(self._product_of(who, answer)), _with_their_discount(run, answer)
+        if self._owner_says_no(run, who, product, answer):
+            return self._no_order(run, who, f"reply-{run.event['id']}", self._heard[run.id][0])
+        if answer.ask_the_owner and run.id not in self._heard:  # they were just asked about it, and nobody else can decide it
             said = owner.ask(run.id, answer.ask_the_owner)
             raise Rejected(f"you asked the owner a question, and the answer was: {said} Go on with it, and set ask_the_owner to null.",
                            otherwise=self._hand_over(run, who, answer, stamps, answer.ask_the_owner))
@@ -120,6 +136,42 @@ class MarketConversation(Conversation):
                     f"{who.company_size} people needs the owner's written approval first, and I have asked for it.")))
         return extra
 
+    def _owner_says_no(self, run, who, product, answer) -> bool:
+        """The owner themselves are asked, once, before a small company's order goes any further. Their team cannot decide this. A no ends
+        it. Anything else, a yes too, still needs their written approval, and the gate asks for that."""
+        ordered = answer.order or _ORDERS.search(run.event["payload"].get("text", ""))
+        if not ordered or product.pilot is None or not self._small(who):
+            return False
+        if run.id not in self._heard:
+            week = f", to start in {answer.start_week}" if answer.start_week else ""
+            question = (f"{who.company_name} (lead {who.company}) has {who.company_size} people, and {who.first_name} ordered the pilot of "
+                        f"{product.id} at ${product.pilot.price_usd:,.0f}{week}. Your rule asks for your written approval for so small a "
+                        "company. Do you approve it? If not, what should I do with them?")
+            said = self.office.sources.owner.ask_the_owner_themselves(run.id, question)
+            self._heard[run.id] = said, bool(said) and self._is_a_no(run, question, said)
+        return self._heard[run.id][1]
+
+    def _is_a_no(self, run, question: str, said: str) -> bool:
+        return self.office.models.ask("writer", [
+            {"role": "system", "content": "You read what the owner of a company answered when a salesperson asked about one order. refuses is true "
+             "only when the owner says no to this order, or says to decline it or to turn the buyer away. refuses is false when they agree, when "
+             "they want the request in writing or in a channel first, when they repeat a rule without deciding, and when they talk about "
+             'something else. Answer with one JSON object: {"refuses": true} or {"refuses": false}'},
+            {"role": "user", "content": as_json({"question": question, "answer": said})}],
+            OwnerAnswer, run_id=run.id, who="owner-answer").value.refuses
+
+    def _no_order(self, run, who, step: str, said: str) -> Plan:
+        """The owner has decided, so nothing is left to hand over: they hear it from us, and the lead is declined."""
+        return Plan([self.from_template(who, "order-not-approved", campaign="thread", step=step)],
+                    [Move(who.id, "declined", f"The owner did not approve the order of a company of {who.company_size} people. {said}"[:1000])])
+
+    def _after_a_refusal(self, run):
+        told, who = run.event["payload"], self.prospect(run)
+        if not str(told.get("intent_key", "")).startswith("pilot:") or not told["reason"].startswith("refused by") or not self._small(who):
+            return super()._after_a_refusal(run)
+        plan = self._no_order(run, who, f"refused-{run.event['id']}", told["reason"].partition("by ")[2])
+        return StepResult("refused", {}, plan.records, plan.actions, done=True)
+
     def _cannot_order(self, run, product, answer) -> str | None:
         """Why this order must not be placed as it stands. An order is never placed at a price that they did not expect."""
         named = {int(amount.replace(",", "")) for amount in re.findall(r"\$\s?(\d[\d,]*)", run.event["payload"].get("text", ""))}
@@ -147,7 +199,7 @@ class MarketConversation(Conversation):
 
     def in_approved_words(self, run, answer, stamps):
         """No draft passed, so they get the seller's own words, and whatever they asked for that needs none."""
-        who = self.prospect(run)
+        who, answer = self.prospect(run), _with_their_discount(run, answer)
         if run.event["kind"] == "promise_due" or who.state == "opted_out" or answer.stop_contact:
             return None
         plan = Plan() if answer.missing_capability else self._asked_for(run, who, self.product(self._product_of(who, answer)), answer, stamps)
@@ -175,8 +227,9 @@ class MarketConversation(Conversation):
         if not answer.text.strip() and (extra.actions or extra.records):
             return both(Plan(records=self._notes(who, run, answer)))
         product = self.product(self._product_of(who, answer))
-        public = [run.event["payload"].get("text", ""), *(one.model_dump_json() for one in self.catalogue())]
-        if quoted := _repeats(answer.text, [said.partition('": ')[2] or said for said in self._said_by_the_owner()], public):
+        public = [run.event["payload"].get("text", ""), ALL_WEEKS, *(one.model_dump_json() for one in self.catalogue())]
+        private = [*(said.partition('": ')[2] or said for said in self._said_by_the_owner()), self._heard.get(run.id, ("", False))[0]]
+        if quoted := _repeats(answer.text, private, public):
             raise Rejected(f'"{quoted}" are the owner\'s private words. Say only what follows from them for this person, in your own words.',
                            otherwise=self.in_approved_words(run, answer, stamps))
         if other := terms_outside_the_offer(answer.text, product, answer.claims, self.catalogue()):
@@ -192,6 +245,12 @@ class MarketConversation(Conversation):
     def _product_of(self, who, answer) -> str:
         chosen = getattr(answer, "product", None)
         return chosen if any(product.id == chosen for product in self.catalogue()) else who.product
+
+
+def _with_their_discount(run, answer):
+    """A mail that names a discount asks for one, also when the model did not say so."""
+    found = _DISCOUNT.search(run.event["payload"].get("text", ""))
+    return answer if answer.discount_percent or not found else answer.model_copy(update={"discount_percent": int(found[1] or found[2])})
 
 
 def _shares_a_word(ours: str, theirs: str) -> bool:

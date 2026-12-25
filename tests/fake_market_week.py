@@ -49,6 +49,7 @@ class MarketWorld(McpServer):
         self.smallest = 0  # below this many people an order needs the owner's approval
         self.floor, self.asked, self.approvals, self.first, self.ids = 400000, [], {}, {}, count(1)
         self.decide, self.note, self.looks = lambda id: "approved", "", 0
+        self.says = lambda question: SECRET
         self.thinks_for = 0.0  # seconds that a person takes to answer, while the whole run stands still
         self.away: dict[str, int] = {}  # how many more calls of a tool get no answer, though the work was done
 
@@ -98,7 +99,7 @@ class MarketWorld(McpServer):
     def ask_person(self, persona_id, question):
         self.asked.append((persona_id, question))
         time.sleep(self.thinks_for)
-        return {"ok": True, "error": None, "data": {"persona_id": persona_id, "reply": SECRET}}
+        return {"ok": True, "error": None, "data": {"persona_id": persona_id, "reply": self.says(question)}}
 
     def send(self, idempotency_key, **args):
         def new(channel_id, payload, to=None, evidence_refs=(), **_):

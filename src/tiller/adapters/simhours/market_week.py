@@ -188,6 +188,13 @@ class MarketWeek:
             self._answers[run_id] = self._ask(whom.id, question) or "no answer yet"
         return self._answers[run_id]
 
+    def ask_the_owner_themselves(self, run_id: int, question: str) -> str:
+        """What only the owner can decide. Empty when they gave no answer. A repeat of the step does not ask again."""
+        key = -run_id
+        if key not in self._answers:
+            self._answers[key] = self._ask(self.owner.id, question) or ""
+        return self._answers[key]
+
     def discount(self, company: str, product: str, percent: int) -> str | None:
         """The id of the owner's written decision, or None when there is none."""
         try:
