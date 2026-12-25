@@ -1,8 +1,8 @@
 """Five agents or one? The same markets, played by both teams with real models.
 
-    uv run python scripts/compare.py                # seeds 1, 2 and 3 for each team: about 35 minutes and $1.00
-    uv run python scripts/compare.py --seeds 1      # one market each
-    uv run python scripts/compare.py --report       # only build the table again from the saved runs
+    uv run python -m scripts.compare                # seeds 1, 2 and 3 for each team: about 35 minutes and $1.00
+    uv run python -m scripts.compare --seeds 1      # one market each
+    uv run python -m scripts.compare --report       # only build the table again from the saved runs
 
 Saves traces/comparison/comparison.json and .md. Every figure comes from the result.json of a practice run.
 """
@@ -16,13 +16,14 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).parents[1]
+
 OUT = ROOT / "traces" / "comparison"
 TEAMS = {"five": [], "single": ["--single"]}
 
 
 def play(job: tuple[str, int]) -> str:
     team, seed = job
-    done = subprocess.run([sys.executable, "scripts/practice.py", "--live", "--no-cache", "--workers", "4", "--seed", str(seed),
+    done = subprocess.run([sys.executable, "-m", "scripts.practice", "--live", "--no-cache", "--workers", "4", "--seed", str(seed),
                            *TEAMS[team]], cwd=ROOT, capture_output=True, text=True)
     saved = [line.removeprefix("saved: ") for line in done.stdout.splitlines() if line.startswith("saved: ")]
     if not saved:

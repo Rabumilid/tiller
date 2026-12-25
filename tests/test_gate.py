@@ -1,8 +1,8 @@
 """The gate decides the tier from the action itself. What the agent says about it does not matter."""
 
 import pytest
-from support import T0, message
 
+from support import T0, message
 from tiller.policy import opt_out
 from tiller.policy.claims import Findings, save_check, unknown_claims
 from tiller.policy.gate import gate

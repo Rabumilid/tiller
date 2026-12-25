@@ -1,8 +1,8 @@
 """A clear stop works at once, whoever writes it and whatever else is going on."""
 
 import pytest
-from sales import reply
 
+from simulation.sales import reply
 from tiller.triggers.inbox import asks_to_stop, new_text
 
 

@@ -2,8 +2,8 @@
 
 import pytest
 from sqlalchemy import text
-from support import PAST_THE_LEASE, T0, ask_the_owner, make_worker, message, propose_checked, run_and_kill
 
+from support import PAST_THE_LEASE, T0, ask_the_owner, make_worker, message, propose_checked, run_and_kill
 from tiller.clock import FixedClock
 from tiller.effects import decide, resolve_unknown
 from tiller.policy import opt_out

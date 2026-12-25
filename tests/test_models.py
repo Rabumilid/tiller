@@ -9,7 +9,7 @@ from tiller.registry.loader import read
 
 
 def test_the_checker_has_another_maker_than_every_writer(sales):
-    from sales import REGISTRY
+    from simulation.sales import REGISTRY
     router = sales.worker.programs["lead"].office.models.router
 
     def makers(route):

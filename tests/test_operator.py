@@ -6,13 +6,14 @@ from datetime import UTC, datetime, timedelta
 from itertools import count
 
 import pytest
-from conftest import empty
-from fake_simhours import BINDINGS, Inbox, World, until
 from model_router import ScriptedProvider
-from sales import FACTS, KEYS, REGISTRY, SLOTS, Brain, Sales, reply
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
+from simulation.databases import empty
+from simulation.fake_simhours import BINDINGS, Inbox, World, until
+from simulation.sales import FACTS, REGISTRY, SLOTS, Brain, Sales, reply
+from simulation.scripted import KEYS
 from tiller.adapters.simhours.relay import Relay
 from tiller.api.operator import Operator
 from tiller.api.wiring import Settings, new_session, prepare

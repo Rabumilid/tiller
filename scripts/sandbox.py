@@ -1,42 +1,25 @@
 """One prospect in the sandbox, from the first message to a booked call and a signed pilot. Nobody real is written to.
 
-    uv run python scripts/sandbox.py            # scripted answers, no model calls
-    uv run python scripts/sandbox.py --live     # the models in config/, with the key in .env; about a cent
+    uv run python -m scripts.sandbox            # scripted answers, no model calls
+    uv run python -m scripts.sandbox --live     # the models in config/, with the key in .env; about a cent
 
 It uses a database of its own, tiller_sandbox unless you name another, and empties it first.
 """
 
 import argparse
 import os
-import sys
-from pathlib import Path
+from datetime import UTC, datetime
 
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from simulation.databases import database, empty
+from simulation.sales import Sales, reply
+from simulation.scripted import KEYS
+from tiller.clock import FixedClock
+from tiller.db import connect
+from tiller.models import connect_models
 
-ROOT = Path(__file__).parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-
-from conftest import SERVER, empty  # noqa: E402
-from sales import KEYS, Sales, reply  # noqa: E402
-from support import T0  # noqa: E402
-
-from tiller.clock import FixedClock  # noqa: E402
-from tiller.db import connect, migrate  # noqa: E402
-from tiller.models import connect_models  # noqa: E402
-
+MORNING = datetime(2026, 12, 24, 6, 12, tzinfo=UTC)  # Thursday 09:12 in Addis Ababa
 LINES = ["What does it cost, and has it worked for a real customer? We also need an Android app.",
          "Fair enough. Monday 28 December at 10:00 works for me."]
-
-
-def database(name: str) -> str:
-    with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
-        if not conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": name}):
-            conn.execute(text(f'CREATE DATABASE "{name}"'))
-        conn.execute(text(f'ALTER DATABASE "{name}" SET synchronous_commit = off'))  # nothing here outlives a power cut
-    url = make_url(SERVER).set(database=name).render_as_string(hide_password=False)
-    migrate(url)
-    return url
 
 
 def main():
@@ -51,7 +34,7 @@ def main():
         os.environ.update(KEYS)
     engine = connect(database(options.database))
     empty(engine)
-    sales = Sales(engine, FixedClock(T0))
+    sales = Sales(engine, FixedClock(MORNING))
     if live:
         for program in sales.worker.programs.values():
             program.office.models.router = connect_models(engine, sales.clock).router

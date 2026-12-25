@@ -4,8 +4,8 @@ from datetime import timedelta
 
 import pytest
 from sqlalchemy import text
-from support import PAST_THE_LEASE, Outreach, make_worker
 
+from support import PAST_THE_LEASE, Outreach, make_worker
 from tiller.executor import StepResult
 from tiller.triggers import receive
 

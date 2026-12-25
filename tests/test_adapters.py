@@ -7,10 +7,10 @@ from datetime import timedelta
 import httpx
 import pytest
 import yaml
-from fake_simhours import BINDINGS, McpServer, ToolError, World, needs
 from standardwebhooks.webhooks import Webhook
-from support import T0, message
 
+from simulation.fake_simhours import BINDINGS, McpServer, ToolError, World, needs
+from support import T0, message
 from tiller.adapters.factory_v1 import Harness
 from tiller.adapters.mcp import CallFailed, McpClient, Refused
 from tiller.adapters.simhours.bindings import Bindings

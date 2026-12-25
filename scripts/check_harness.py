@@ -1,6 +1,6 @@
 """Order one pilot from the real harness, twice, and read how it ended. Nothing is built by a model, and nothing is spent.
 
-    uv run python scripts/check_harness.py ../Delivery-harness-w6
+    uv run python -m scripts.check_harness ../Delivery-harness-w6
 
 It starts the harness on a free port with a folder of its own, so the harness's own data is not touched. The pilot's world
 does not exist, so the harness ships its minimal app without checks, and Tiller must not call that passed.

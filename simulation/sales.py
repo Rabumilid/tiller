@@ -28,7 +28,6 @@ FACTS = {
                   "Its public changelog lists nine fixes to refund and skip rules this quarter."],
     "oriel": ["Oriel Ledger makes invoicing for freelancers."],
 }
-KEYS = {"OPENROUTER_BASE_URL": "http://models.test", "OPENROUTER_API_KEY": "none"}
 
 CLEAN = {"claims": [], "other_terms": [], "apology_or_correction": False}
 SORTED = {"do_not_contact": [], "stricter": [], "promises": [], "looser": []}

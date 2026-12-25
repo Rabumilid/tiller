@@ -1,37 +1,29 @@
 import os
 
 import pytest
-from sales import KEYS, Sales
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
-from support import T0, Provider
 
+from simulation.databases import database, drop, empty
+from simulation.sales import Sales
+from simulation.scripted import KEYS
+from support import T0, Provider
 from tiller.clock import FixedClock
-from tiller.db import connect, migrate
+from tiller.db import connect
 from tiller.registry.loader import make_live, save_version
 from tiller.schemas import Owner, Product
-
-SERVER = os.environ.get("TILLER_TEST_DB", "postgresql+psycopg://tiller:tiller@127.0.0.1:55432/tiller")
 
 
 @pytest.fixture(scope="session")
 def db_url():
     """A database of its own for this test session, dropped afterwards."""
     name = f"tiller_test_{os.getpid()}"
-    admin = create_engine(SERVER, isolation_level="AUTOCOMMIT")
     try:
-        with admin.connect() as conn:
-            conn.execute(text(f"CREATE DATABASE {name}"))
-            # Do not wait for the disk. These tests kill workers, never Postgres, so nothing they check depends on it.
-            conn.execute(text(f"ALTER DATABASE {name} SET synchronous_commit = off"))
+        url = database(name)
     except OperationalError as error:
         pytest.exit(f"Postgres is not running. Start it with: docker compose up -d --wait\n{error}", returncode=3)
-    url = make_url(SERVER).set(database=name).render_as_string(hide_password=False)
-    migrate(url)
     yield url
-    with admin.connect() as conn:
-        conn.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
+    drop(name)
 
 
 @pytest.fixture(scope="session")
@@ -54,14 +46,6 @@ OWNER = Owner.model_validate({
     "goal": {"text": "Book calls", "measure": "calls booked", "target": 6, "starts": "2026-12-07", "ends": "2027-01-03"},
     "approval_limits": {"max_order_usd": "1500"}, "tone": "Plain",
 })
-
-
-def empty(engine):
-    """No rows at all."""
-    with engine.begin() as conn:
-        names = conn.scalars(text(
-            "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'alembic_version'")).all()
-        conn.execute(text(f"TRUNCATE {', '.join(names)} RESTART IDENTITY CASCADE"))
 
 
 def seed(engine):

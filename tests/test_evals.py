@@ -1,9 +1,9 @@
 """Every eval case passes, and fails on the version with its flaw. `scripts/evals.py` runs each five times."""
 
 import pytest
-from conftest import empty
 
 from evals.cases import CASES, Try, play
+from simulation.databases import empty
 
 
 @pytest.fixture

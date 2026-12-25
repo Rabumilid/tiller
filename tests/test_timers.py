@@ -3,8 +3,8 @@
 from datetime import timedelta
 
 import pytest
-from sales import reply
 
+from simulation.sales import reply
 from tiller.triggers.timers import run_timers
 
 DAY = timedelta(days=1)

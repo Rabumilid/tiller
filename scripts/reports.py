@@ -1,7 +1,7 @@
 """The reports, built from saved runs and the registry. No figure is typed by hand.
 
-    uv run python scripts/reports.py           # writes docs/FAILURES.md, docs/OFFER.md and the figures in docs/ARCHITECTURE.md
-    uv run python scripts/reports.py --check   # only says which of them are out of date
+    uv run python -m scripts.reports           # writes docs/FAILURES.md, docs/OFFER.md and the figures in docs/ARCHITECTURE.md
+    uv run python -m scripts.reports --check   # only says which of them are out of date
 """
 
 import json
@@ -11,12 +11,11 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT)]
+from evals.cases import CASES
+from tiller.policy.offer import usd
+from tiller.registry.loader import read
 
-from evals.cases import CASES  # noqa: E402
-from tiller.policy.offer import usd  # noqa: E402
-from tiller.registry.loader import read  # noqa: E402
+ROOT = Path(__file__).parents[1]
 
 DOCS = ROOT / "docs"
 MADE = "<!-- Made by scripts/reports.py. Do not edit. -->"

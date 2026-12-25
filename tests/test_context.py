@@ -3,9 +3,9 @@
 import json
 
 import pytest
-from sales import CLEAN, reply
 from sqlalchemy import text
 
+from simulation.sales import CLEAN, reply
 from tiller.context import ContextTooBig, assemble
 from tiller.schemas import Strict
 

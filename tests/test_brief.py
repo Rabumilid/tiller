@@ -4,10 +4,10 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
-from fake_simhours import BINDINGS, until
-from sales import SORTED, reply
-from test_operator import NOW, PRIYA, market  # noqa: F401  (a fixture)
 
+from simulation.fake_simhours import BINDINGS, until
+from simulation.sales import SORTED, reply
+from test_operator import NOW, PRIYA, market  # noqa: F401  (a fixture)
 from tiller import __main__ as command
 from tiller.brief import OPEN_QUESTIONS, Away, _is_named
 

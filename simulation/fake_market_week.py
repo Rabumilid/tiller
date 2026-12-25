@@ -4,7 +4,7 @@ import threading
 import time
 from itertools import count
 
-from fake_simhours import McpServer, needs
+from .fake_simhours import McpServer, needs
 
 PAGES = {"owner-brief": """PRODUCTS:
   - product-a: Verified Change Delivery (spec in -> verified, tested release out). Pilot price: $4,000 (400000 cents). Full quarterly plan: $18,000 (1800000 cents).

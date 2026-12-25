@@ -17,12 +17,12 @@ from time import monotonic, sleep
 
 from sqlalchemy import Engine, text
 
-from market.brains import Honest
-from market.outside import Mail
-from market.people import STOPS, Crowd, Fact, Line, Person, crowd
-from market.practice import Practice
-from market.referee import DENIAL
-from market.scripted import scripted_models
+from simulation.brains import Honest
+from simulation.outside import Mail
+from simulation.people import STOPS, Crowd, Fact, Line, Person, crowd
+from simulation.practice import Practice
+from simulation.referee import DENIAL
+from simulation.scripted import scripted_models
 from tiller.db.tables import commitments
 from tiller.effects import propose
 from tiller.executor import Worker

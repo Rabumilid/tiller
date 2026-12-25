@@ -1,10 +1,11 @@
 """A worker killed at any point never repeats a send, and never loses one."""
 
 import pytest
-from conftest import empty, seed
 from sqlalchemy import text
-from support import PAST_THE_LEASE, T0, make_worker, numbered, run_and_kill
 
+from conftest import seed
+from simulation.databases import empty
+from support import PAST_THE_LEASE, T0, make_worker, numbered, run_and_kill
 from tiller.clock import FixedClock
 from tiller.triggers import receive
 

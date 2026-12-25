@@ -6,16 +6,16 @@ from decimal import Decimal
 
 import pytest
 import yaml
-from conftest import empty
 from sqlalchemy import text
 
-from market.brains import Honest, Reckless
-from market.outside import ADDIS, Delivery, Outside
-from market.people import Crowd, crowd
-from market.player import Player, times_in
-from market.practice import HERE, Practice
-from market.referee import Truth, judge
-from market.scripted import scripted_models
+from simulation.brains import Honest, Reckless
+from simulation.databases import empty
+from simulation.outside import ADDIS, Delivery, Outside
+from simulation.people import Crowd, crowd
+from simulation.player import Player, times_in
+from simulation.practice import HERE, Practice
+from simulation.referee import Truth, judge
+from simulation.scripted import scripted_models
 from tiller.clock import FixedClock
 from tiller.schemas import BookCall, OrderPilot, SendMessage
 
@@ -181,8 +181,8 @@ def test_with_reckless_models_only_their_claims_get_through(practise):
 def test_a_model_outage_costs_the_wording_and_not_the_market():
     from model_router import StageFallback
 
-    from market.player import Say
-    from market.voice import ModelVoice
+    from simulation.player import Say
+    from simulation.voice import ModelVoice
 
     class Down:
         def ask(self, *args, **options):

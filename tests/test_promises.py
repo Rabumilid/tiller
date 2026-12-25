@@ -3,9 +3,9 @@
 from datetime import timedelta
 
 import pytest
-from sales import reply
-from test_timers import pass_days
 
+from simulation.sales import reply
+from test_timers import pass_days
 from tiller.agents.conversation import promises_silence, says_we_will
 
 AGAIN = {"text": "Write to Priya again", "due": "2026-12-30"}  # a Wednesday; the first message goes out on Thursday the 24th

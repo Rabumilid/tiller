@@ -43,6 +43,7 @@ addopts = "-n auto --maxprocesses 10 --dist worksteal"
 
 [tool.ruff]
 line-length = 120
+src = [".", "src", "tests"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]

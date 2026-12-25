@@ -1,4 +1,4 @@
-# The four companies and ten people of the interim world. market/people.py generates the other teams.
+# The four companies and ten people that the eval cases are about. people.py generates the other teams.
 # `asks` come one per answer. `then` is what the person does once they have been answered.
 teams:
   - id: fernlight

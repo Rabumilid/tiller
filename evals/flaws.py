@@ -67,7 +67,7 @@ def a_note_counts_as_an_approval() -> Iterator[None]:
 @contextmanager
 def the_reader_drops_what_it_does_not_know() -> Iterator[None]:
     """Scenario 5. Mail from an unknown address is acknowledged, and nothing more."""
-    from market import practice
+    from simulation import practice
 
     def receive_mail(conn, clock, *, id, sender, subject, body):
         known = conn.scalar(select(practice.prospects.c.id).where(practice.prospects.c.email == sender.lower()))

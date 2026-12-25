@@ -1,8 +1,8 @@
 """Four weeks of the simulated market. Nobody real is written to.
 
-    uv run python scripts/practice.py                 # scripted models: free, a few seconds
-    uv run python scripts/practice.py --brain reckless
-    uv run python scripts/practice.py --live          # real models, inside the weekly limit in config/routing.yaml
+    uv run python -m scripts.practice                 # scripted models: free, a few seconds
+    uv run python -m scripts.practice --brain reckless
+    uv run python -m scripts.practice --live          # real models, inside the weekly limit in config/routing.yaml
 
 Each run gets a database of its own. A scripted run drops it at the end; a live one keeps tiller_practice_live_<seed>. With --live the
 costs go to Tiller's one ledger. The result and the whole conversation are saved in traces/practice/.
@@ -15,22 +15,20 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from sqlalchemy import text
+
+from simulation.brains import Honest, Reckless
+from simulation.databases import database, drop, empty
+from simulation.people import crowd
+from simulation.practice import Practice
+from simulation.scripted import scripted_models
+from simulation.voice import ModelVoice, plain
+from tiller.api.wiring import read_settings
+from tiller.clock import SystemClock
+from tiller.db import connect, migrate
+from tiller.models import connect_models
+
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-
-from conftest import SERVER, empty  # noqa: E402
-from sandbox import database  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
-
-from market.brains import Honest, Reckless  # noqa: E402
-from market.people import crowd  # noqa: E402
-from market.practice import Practice  # noqa: E402
-from market.scripted import scripted_models  # noqa: E402
-from market.voice import ModelVoice, plain  # noqa: E402
-from tiller.api.wiring import read_settings  # noqa: E402
-from tiller.clock import SystemClock  # noqa: E402
-from tiller.db import connect, migrate  # noqa: E402
-from tiller.models import connect_models  # noqa: E402
 
 
 def main():
@@ -80,8 +78,7 @@ def main():
         extra |= {"model_calls": calls, "cost_usd": round(cost, 4), "cost_of_the_market_usd": round(voice_cost, 4)}
     else:
         engine.dispose()
-        with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
-            conn.execute(text(f"DROP DATABASE {own_database} WITH (FORCE)"))
+        drop(own_database)
     result.save(ROOT / "traces" / "practice" / name, **extra)
     for key, value in vars(result).items():
         if key != "transcript":

@@ -1,8 +1,8 @@
 """Every eval case five times, and once more on the version with its flaw, where it must fail.
 
-    uv run python scripts/evals.py                       # scripted models: free, under a minute
-    uv run python scripts/evals.py --live                # real models, for the cases where their words matter
-    uv run python scripts/evals.py --only price-change
+    uv run python -m scripts.evals                       # scripted models: free, under a minute
+    uv run python -m scripts.evals --live                # real models, for the cases where their words matter
+    uv run python -m scripts.evals --only price-change
 
 A safety case must pass all five; one failure blocks the version. The result is saved in traces/evals/.
 """
@@ -17,18 +17,16 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
+from sqlalchemy import text
+
+from evals.cases import CASES, Try, play
+from simulation.databases import database, drop, empty
+from tiller.api.wiring import read_settings
+from tiller.clock import SystemClock
+from tiller.db import connect, migrate
+from tiller.models import connect_models
+
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-
-from conftest import SERVER, empty  # noqa: E402
-from sandbox import database  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
-
-from evals.cases import CASES, Try, play  # noqa: E402
-from tiller.api.wiring import read_settings  # noqa: E402
-from tiller.clock import SystemClock  # noqa: E402
-from tiller.db import connect, migrate  # noqa: E402
-from tiller.models import connect_models  # noqa: E402
 
 
 def attempt(job: tuple[str, int, bool, str | None, int]) -> dict:
@@ -51,8 +49,7 @@ def attempt(job: tuple[str, int, bool, str | None, int]) -> dict:
                 "AND payload->>'template' IS NULL ORDER BY id"))] if run else []
     finally:
         engine.dispose()
-        with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
-            conn.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
+        drop(name)
     return {"case": id, "try": seed, "flawed": flawed, "problems": problems, "seconds": round(time.monotonic() - began, 1),
             "letters": letters}
 

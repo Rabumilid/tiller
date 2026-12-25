@@ -1,6 +1,6 @@
 """Play a market week in memory with the real models, before a try in Sim Hours is spent on it.
 
-    uv run python scripts/rehearse.py
+    uv run python -m scripts.rehearse
 
 It uses the fake market of the tests and a database of its own, and it costs a few cents. The spend counts in the weekly limit.
 """
@@ -9,18 +9,15 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "tests"))
-from fake_market_week import LEADS, PEOPLE, SECRET, MarketWorld  # noqa: E402
-
-from tiller.api.contract import StartSession  # noqa: E402
-from tiller.api.operator import Operator  # noqa: E402
-from tiller.api.wiring import new_session, prepare, read_settings  # noqa: E402
-from tiller.db.tables import model_calls  # noqa: E402
+from simulation.fake_market_week import LEADS, PEOPLE, SECRET, MarketWorld
+from tiller.api.contract import StartSession
+from tiller.api.operator import Operator
+from tiller.api.wiring import new_session, prepare, read_settings
+from tiller.db.tables import model_calls
 
 LEADS |= {"p4": ("Fenwick Health", 90), "p5": ("Marlow Payments", 60), "p6": ("Tern Robotics", 25), "p7": ("Quill Labs", 7),
           "p8": ("Osprey Cloud", 45)}

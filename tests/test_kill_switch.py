@@ -4,8 +4,8 @@ from time import monotonic, sleep
 
 import pytest
 from sqlalchemy import text
-from support import make_worker, start_workers
 
+from support import make_worker, start_workers
 from tiller.clock import SystemClock
 from tiller.policy import set_kill_switch
 from tiller.triggers import receive

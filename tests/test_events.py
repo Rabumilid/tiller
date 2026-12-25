@@ -1,8 +1,8 @@
 """A repeated event is dropped, and no event is lost in silence."""
 
 from sqlalchemy import text
-from support import make_worker, message, start_workers
 
+from support import make_worker, message, start_workers
 from tiller.triggers import receive
 
 

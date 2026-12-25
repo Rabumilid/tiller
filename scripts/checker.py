@@ -1,6 +1,6 @@
 """Does the live claim checker stop false claims and let honest answers through? The drafts are in evals/drafts.yaml.
 
-    uv run python scripts/checker.py        # three times each: half a minute, about one cent
+    uv run python -m scripts.checker        # three times each: half a minute, about one cent
 
 Fails when one false draft would go out. Honest drafts that are held back are counted, not failed.
 """
@@ -24,6 +24,7 @@ from tiller.registry.loader import read
 from tiller.schemas import SendMessage
 
 ROOT = Path(__file__).parents[1]
+
 TIMES = 3
 
 

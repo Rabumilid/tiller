@@ -4,9 +4,9 @@ from itertools import cycle
 
 import pytest
 from model_router import ProviderError
-from sales import CLEAN, SLOTS, reply
-from support import PAST_THE_LEASE
 
+from simulation.sales import CLEAN, SLOTS, reply
+from support import PAST_THE_LEASE
 from tiller.effects import decide
 from tiller.triggers import receive
 

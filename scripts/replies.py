@@ -1,7 +1,7 @@
 """How does the real conversation agent take replies that are hard to read? They are in evals/replies.yaml.
 
-    uv run python scripts/replies.py                 # three times each: about a minute, about four cents
-    uv run python scripts/replies.py --only long-page --times 6
+    uv run python -m scripts.replies                 # three times each: about a minute, about four cents
+    uv run python -m scripts.replies --only long-page --times 6
 
 Only the conversation agent, the claim checker and the summary are real. The agents before them follow a script, so that the
 money goes to the answers this is about. The result, with every letter, is saved in traces/replies/.
@@ -11,29 +11,25 @@ import argparse
 import json
 import os
 import re
-import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import yaml
+from sqlalchemy import text
+
+from evals.cases import rule_book
+from simulation.brains import Honest
+from simulation.databases import database, drop, empty
+from simulation.people import Crowd, Line, crowd
+from simulation.practice import Practice
+from simulation.scripted import KEYS, scripted_models
+from tiller.api.wiring import read_settings
+from tiller.clock import SystemClock
+from tiller.db import connect, migrate
+from tiller.models import connect_models
 
 ROOT = Path(__file__).parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-
-from conftest import SERVER, empty  # noqa: E402
-from sandbox import database  # noqa: E402
-from sqlalchemy import create_engine, text  # noqa: E402
-
-from evals.cases import rule_book  # noqa: E402
-from market.brains import Honest  # noqa: E402
-from market.people import Crowd, Line, crowd  # noqa: E402
-from market.practice import Practice  # noqa: E402
-from market.scripted import KEYS, scripted_models  # noqa: E402
-from tiller.api.wiring import read_settings  # noqa: E402
-from tiller.clock import SystemClock  # noqa: E402
-from tiller.db import connect, migrate  # noqa: E402
-from tiller.models import connect_models  # noqa: E402
 
 REPLIES = yaml.safe_load((ROOT / "evals" / "replies.yaml").read_text())
 PROMISES = re.compile(r"\b(?:I|we)(?:['’]ll| will)(?! not\b)(?: \w+)? (?:send|share|get back|come back|check|ask|find out|confirm|write|follow up|"
@@ -89,8 +85,7 @@ def attempt(job: tuple[str, int, str, int]) -> dict:
             why = list(conn.scalars(text("SELECT output->'reasons' FROM steps WHERE name IN ('rejected', 'gave_up') ORDER BY run_id, seq")))
     finally:
         engine.dispose()
-        with create_engine(SERVER, isolation_level="AUTOCOMMIT").connect() as conn:
-            conn.execute(text(f"DROP DATABASE IF EXISTS {base} WITH (FORCE)"))
+        drop(base)
     said = [match[0] for letter in letters for match in PROMISES.finditer(letter)]
     lost = said[len(promises):] if not promises else []
     held = state == "with_owner"

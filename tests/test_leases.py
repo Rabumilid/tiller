@@ -7,8 +7,8 @@ from time import sleep
 
 import pytest
 from sqlalchemy import text
-from support import PAST_THE_LEASE, Outreach, make_worker, numbered
 
+from support import PAST_THE_LEASE, Outreach, make_worker, numbered
 from tiller.clock import FixedClock, SystemClock
 from tiller.executor import StepResult
 from tiller.triggers import receive

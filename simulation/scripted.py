@@ -10,7 +10,7 @@ from sqlalchemy import Engine
 from tiller.clock import FixedClock
 from tiller.models import Models, connect_models
 
-KEYS = {"OPENROUTER_BASE_URL": "http://models.test", "OPENROUTER_API_KEY": "none"}
+KEYS = {"OPENROUTER_BASE_URL": "http://models.test", "OPENROUTER_API_KEY": "none"}  # they open nothing
 
 
 def scripted_models(engine: Engine, brain: Callable[[list[dict[str, str]]], str]) -> Callable[[], Models]:
