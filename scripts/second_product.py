@@ -89,7 +89,7 @@ def main():
     if live:
         models = connect_models(own, SystemClock(), scope=f"second-{name}:")
         for program in sales.worker.programs.values():
-            program.office.models.router = models.router
+            program.office.models.router, program.office.models.scope = models.router, models.scope
     else:
 
         def words(data):

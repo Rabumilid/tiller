@@ -1,37 +1,43 @@
 {
- "at": "2026-12-26T13:23:03+00:00",
+ "at": "2026-12-26T18:39:37+00:00",
  "first_call": "2026-12-23T15:40:47+00:00",
- "last_call": "2026-12-26T13:16:06+00:00",
+ "last_call": "2026-12-26T18:39:29+00:00",
  "total": {
-  "calls": 7833,
+  "calls": 7928,
   "failed_calls": 150,
   "from_cache": 450,
-  "tokens_in": 17476056,
-  "tokens_out": 1674381,
-  "cost_usd": 2.4427
+  "tokens_in": 17617548,
+  "tokens_out": 1693387,
+  "cost_usd": 2.465307
  },
  "openrouter_counts_for_the_key": {
-  "usage_weekly": 2.494608802,
+  "usage_weekly": 2.513516294,
   "limit": 3,
   "limit_reset": "weekly"
+ },
+ "reconciled": {
+  "sum_of_every_day_and_agent_usd": 2.465308,
+  "ledger_usd": 2.465307,
+  "openrouter_this_week_usd": 2.513516294,
+  "not_in_the_ledger_usd": 0.048209
  },
  "calls_with_an_estimated_cost": 0,
  "by_purpose": {
   "live evals": {
-   "calls": 2426,
+   "calls": 2505,
    "failed_calls": 41,
    "from_cache": 206,
-   "tokens_in": 4396987,
-   "tokens_out": 580123,
-   "cost_usd": 0.6885
+   "tokens_in": 4512779,
+   "tokens_out": 595179,
+   "cost_usd": 0.706761
   },
   "debugging and single checks": {
-   "calls": 234,
+   "calls": 250,
    "failed_calls": 0,
    "from_cache": 53,
-   "tokens_in": 253814,
-   "tokens_out": 37379,
-   "cost_usd": 0.0432
+   "tokens_in": 279514,
+   "tokens_out": 41329,
+   "cost_usd": 0.047613
   },
   "practice markets, five agents": {
    "calls": 2526,
@@ -39,7 +45,7 @@
    "from_cache": 97,
    "tokens_in": 3922311,
    "tokens_out": 510960,
-   "cost_usd": 0.6106
+   "cost_usd": 0.610571
   },
   "claim checker": {
    "calls": 489,
@@ -47,7 +53,7 @@
    "from_cache": 0,
    "tokens_in": 549936,
    "tokens_out": 45003,
-   "cost_usd": 0.0484
+   "cost_usd": 0.048404
   },
   "practice markets, one agent": {
    "calls": 1184,
@@ -55,7 +61,7 @@
    "from_cache": 0,
    "tokens_in": 6097274,
    "tokens_out": 244411,
-   "cost_usd": 0.7183
+   "cost_usd": 0.718322
   },
   "hard replies": {
    "calls": 351,
@@ -63,7 +69,7 @@
    "from_cache": 0,
    "tokens_in": 715282,
    "tokens_out": 84108,
-   "cost_usd": 0.1019
+   "cost_usd": 0.101863
   },
   "Market Week in Sim Hours": {
    "calls": 226,
@@ -71,7 +77,7 @@
    "from_cache": 35,
    "tokens_in": 556344,
    "tokens_out": 68146,
-   "cost_usd": 0.086
+   "cost_usd": 0.085988
   },
   "rehearsals of the Market Week": {
    "calls": 397,
@@ -79,25 +85,25 @@
    "from_cache": 59,
    "tokens_in": 984108,
    "tokens_out": 104251,
-   "cost_usd": 0.1458
+   "cost_usd": 0.145786
   }
  },
  "by_model": {
   "claude-haiku-5.5": {
-   "calls": 5246,
+   "calls": 5324,
    "failed_calls": 90,
    "from_cache": 356,
-   "tokens_in": 14308729,
-   "tokens_out": 1075210,
-   "cost_usd": 1.9685
+   "tokens_in": 14430656,
+   "tokens_out": 1089552,
+   "cost_usd": 1.987842
   },
   "glm-5.3-flash": {
-   "calls": 2341,
+   "calls": 2358,
    "failed_calls": 52,
    "from_cache": 88,
-   "tokens_in": 2679504,
-   "tokens_out": 575831,
-   "cost_usd": 0.4463
+   "tokens_in": 2699069,
+   "tokens_out": 580495,
+   "cost_usd": 0.449569
   },
   "deepseek-v4-flash": {
    "calls": 113,
@@ -105,7 +111,7 @@
    "from_cache": 6,
    "tokens_in": 330300,
    "tokens_out": 7809,
-   "cost_usd": 0.0228
+   "cost_usd": 0.02276
   },
   "qwen3.7-flash": {
    "calls": 133,
@@ -113,7 +119,89 @@
    "from_cache": 0,
    "tokens_in": 157523,
    "tokens_out": 15531,
-   "cost_usd": 0.0051
+   "cost_usd": 0.005137
+  }
+ },
+ "by_agent": {
+  "research": {
+   "calls": 564,
+   "failed_calls": 2,
+   "from_cache": 84,
+   "tokens_in": 480604,
+   "tokens_out": 90175,
+   "cost_usd": 0.093088
+  },
+  "lead": {
+   "calls": 1322,
+   "failed_calls": 15,
+   "from_cache": 86,
+   "tokens_in": 1856979,
+   "tokens_out": 256209,
+   "cost_usd": 0.313704
+  },
+  "outreach": {
+   "calls": 650,
+   "failed_calls": 39,
+   "from_cache": 56,
+   "tokens_in": 880947,
+   "tokens_out": 59175,
+   "cost_usd": 0.116066
+  },
+  "claim-checker": {
+   "calls": 2491,
+   "failed_calls": 53,
+   "from_cache": 88,
+   "tokens_in": 2856592,
+   "tokens_out": 596026,
+   "cost_usd": 0.454705
+  },
+  "conversation": {
+   "calls": 1558,
+   "failed_calls": 10,
+   "from_cache": 49,
+   "tokens_in": 5718427,
+   "tokens_out": 503613,
+   "cost_usd": 0.812551
+  },
+  "market-voice": {
+   "calls": 552,
+   "failed_calls": 11,
+   "from_cache": 59,
+   "tokens_in": 69977,
+   "tokens_out": 14301,
+   "cost_usd": 0.01408
+  },
+  "pilot": {
+   "calls": 18,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 12749,
+   "tokens_out": 4722,
+   "cost_usd": 0.003636
+  },
+  "single": {
+   "calls": 704,
+   "failed_calls": 13,
+   "from_cache": 0,
+   "tokens_in": 5716309,
+   "tokens_out": 165226,
+   "cost_usd": 0.653051
+  },
+  "brief": {
+   "calls": 48,
+   "failed_calls": 7,
+   "from_cache": 20,
+   "tokens_in": 21581,
+   "tokens_out": 3810,
+   "cost_usd": 0.004023
+  },
+  "owner-answer": {
+   "calls": 21,
+   "failed_calls": 0,
+   "from_cache": 8,
+   "tokens_in": 3383,
+   "tokens_out": 130,
+   "cost_usd": 0.000403
   }
  },
  "by_day": {
@@ -123,7 +211,7 @@
    "from_cache": 318,
    "tokens_in": 14206804,
    "tokens_out": 1314597,
-   "cost_usd": 1.9856
+   "cost_usd": 1.985572
   },
   "2026-12-24": {
    "calls": 245,
@@ -131,7 +219,7 @@
    "from_cache": 0,
    "tokens_in": 490111,
    "tokens_out": 53908,
-   "cost_usd": 0.069
+   "cost_usd": 0.069032
   },
   "2026-12-25": {
    "calls": 818,
@@ -139,15 +227,225 @@
    "from_cache": 100,
    "tokens_in": 1844152,
    "tokens_out": 209861,
-   "cost_usd": 0.2719
+   "cost_usd": 0.271927
   },
   "2026-12-26": {
-   "calls": 688,
+   "calls": 783,
    "failed_calls": 15,
    "from_cache": 32,
-   "tokens_in": 934989,
-   "tokens_out": 96015,
-   "cost_usd": 0.1162
+   "tokens_in": 1076481,
+   "tokens_out": 115021,
+   "cost_usd": 0.138776
+  }
+ },
+ "by_day_and_agent": {
+  "2026-12-23": {
+   "brief": {
+    "calls": 16,
+    "failed_calls": 0,
+    "from_cache": 0,
+    "tokens_in": 13072,
+    "tokens_out": 1897,
+    "cost_usd": 0.002256
+   },
+   "claim-checker": {
+    "calls": 1620,
+    "failed_calls": 35,
+    "from_cache": 68,
+    "tokens_in": 1846652,
+    "tokens_out": 437569,
+    "cost_usd": 0.324699
+   },
+   "conversation": {
+    "calls": 1010,
+    "failed_calls": 7,
+    "from_cache": 24,
+    "tokens_in": 3745549,
+    "tokens_out": 338370,
+    "cost_usd": 0.532849
+   },
+   "lead": {
+    "calls": 1128,
+    "failed_calls": 15,
+    "from_cache": 62,
+    "tokens_in": 1589395,
+    "tokens_out": 218796,
+    "cost_usd": 0.268239
+   },
+   "market-voice": {
+    "calls": 500,
+    "failed_calls": 11,
+    "from_cache": 43,
+    "tokens_in": 64845,
+    "tokens_out": 13329,
+    "cost_usd": 0.013081
+   },
+   "outreach": {
+    "calls": 578,
+    "failed_calls": 31,
+    "from_cache": 53,
+    "tokens_in": 777044,
+    "tokens_out": 52329,
+    "cost_usd": 0.102523
+   },
+   "pilot": {
+    "calls": 13,
+    "failed_calls": 0,
+    "from_cache": 0,
+    "tokens_in": 9210,
+    "tokens_out": 3501,
+    "cost_usd": 0.002671
+   },
+   "research": {
+    "calls": 513,
+    "failed_calls": 2,
+    "from_cache": 68,
+    "tokens_in": 444728,
+    "tokens_out": 83580,
+    "cost_usd": 0.086203
+   },
+   "single": {
+    "calls": 704,
+    "failed_calls": 13,
+    "from_cache": 0,
+    "tokens_in": 5716309,
+    "tokens_out": 165226,
+    "cost_usd": 0.653051
+   }
+  },
+  "2026-12-24": {
+   "claim-checker": {
+    "calls": 133,
+    "failed_calls": 6,
+    "from_cache": 0,
+    "tokens_in": 149407,
+    "tokens_out": 24761,
+    "cost_usd": 0.020596
+   },
+   "conversation": {
+    "calls": 112,
+    "failed_calls": 3,
+    "from_cache": 0,
+    "tokens_in": 340704,
+    "tokens_out": 29147,
+    "cost_usd": 0.048437
+   }
+  },
+  "2026-12-25": {
+   "brief": {
+    "calls": 30,
+    "failed_calls": 6,
+    "from_cache": 20,
+    "tokens_in": 7236,
+    "tokens_out": 1695,
+    "cost_usd": 0.001558
+   },
+   "claim-checker": {
+    "calls": 306,
+    "failed_calls": 6,
+    "from_cache": 20,
+    "tokens_in": 367114,
+    "tokens_out": 78372,
+    "cost_usd": 0.058492
+   },
+   "conversation": {
+    "calls": 358,
+    "failed_calls": 0,
+    "from_cache": 25,
+    "tokens_in": 1349425,
+    "tokens_out": 112592,
+    "cost_usd": 0.191239
+   },
+   "lead": {
+    "calls": 97,
+    "failed_calls": 0,
+    "from_cache": 24,
+    "tokens_in": 112256,
+    "tokens_out": 16752,
+    "cost_usd": 0.019602
+   },
+   "outreach": {
+    "calls": 6,
+    "failed_calls": 0,
+    "from_cache": 3,
+    "tokens_in": 4738,
+    "tokens_out": 320,
+    "cost_usd": 0.000634
+   },
+   "owner-answer": {
+    "calls": 21,
+    "failed_calls": 0,
+    "from_cache": 8,
+    "tokens_in": 3383,
+    "tokens_out": 130,
+    "cost_usd": 0.000403
+   }
+  },
+  "2026-12-26": {
+   "brief": {
+    "calls": 2,
+    "failed_calls": 1,
+    "from_cache": 0,
+    "tokens_in": 1273,
+    "tokens_out": 218,
+    "cost_usd": 0.000209
+   },
+   "claim-checker": {
+    "calls": 432,
+    "failed_calls": 6,
+    "from_cache": 0,
+    "tokens_in": 493419,
+    "tokens_out": 55324,
+    "cost_usd": 0.050919
+   },
+   "conversation": {
+    "calls": 78,
+    "failed_calls": 0,
+    "from_cache": 0,
+    "tokens_in": 282749,
+    "tokens_out": 23504,
+    "cost_usd": 0.040027
+   },
+   "lead": {
+    "calls": 97,
+    "failed_calls": 0,
+    "from_cache": 0,
+    "tokens_in": 155328,
+    "tokens_out": 20661,
+    "cost_usd": 0.025863
+   },
+   "market-voice": {
+    "calls": 52,
+    "failed_calls": 0,
+    "from_cache": 16,
+    "tokens_in": 5132,
+    "tokens_out": 972,
+    "cost_usd": 0.000999
+   },
+   "outreach": {
+    "calls": 66,
+    "failed_calls": 8,
+    "from_cache": 0,
+    "tokens_in": 99165,
+    "tokens_out": 6526,
+    "cost_usd": 0.012909
+   },
+   "pilot": {
+    "calls": 5,
+    "failed_calls": 0,
+    "from_cache": 0,
+    "tokens_in": 3539,
+    "tokens_out": 1221,
+    "cost_usd": 0.000964
+   },
+   "research": {
+    "calls": 51,
+    "failed_calls": 0,
+    "from_cache": 16,
+    "tokens_in": 35876,
+    "tokens_out": 6595,
+    "cost_usd": 0.006885
+   }
   }
  },
  "by_run": {
@@ -158,7 +456,7 @@
    "from_cache": 1,
    "tokens_in": 13908,
    "tokens_out": 2191,
-   "cost_usd": 0.0025,
+   "cost_usd": 0.002486,
    "answered_by": {
     "claude-haiku-5.5": 13
    }
@@ -182,7 +480,7 @@
    "from_cache": 7,
    "tokens_in": 23882,
    "tokens_out": 3485,
-   "cost_usd": 0.0043,
+   "cost_usd": 0.00426,
    "answered_by": {
     "claude-haiku-5.5": 19,
     "glm-5.3-flash": 4
@@ -195,7 +493,7 @@
    "from_cache": 0,
    "tokens_in": 963,
    "tokens_out": 169,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000181,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -231,7 +529,7 @@
    "from_cache": 0,
    "tokens_in": 963,
    "tokens_out": 191,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000192,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -243,7 +541,7 @@
    "from_cache": 0,
    "tokens_in": 965,
    "tokens_out": 175,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000184,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -255,7 +553,7 @@
    "from_cache": 0,
    "tokens_in": 998,
    "tokens_out": 240,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.00022,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -267,7 +565,7 @@
    "from_cache": 0,
    "tokens_in": 965,
    "tokens_out": 210,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000201,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -279,7 +577,7 @@
    "from_cache": 0,
    "tokens_in": 998,
    "tokens_out": 240,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.00022,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -291,7 +589,7 @@
    "from_cache": 0,
    "tokens_in": 963,
    "tokens_out": 200,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000196,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -303,7 +601,7 @@
    "from_cache": 0,
    "tokens_in": 975,
    "tokens_out": 249,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000222,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -315,7 +613,7 @@
    "from_cache": 0,
    "tokens_in": 963,
    "tokens_out": 156,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000174,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -327,7 +625,7 @@
    "from_cache": 0,
    "tokens_in": 966,
    "tokens_out": 268,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000231,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -339,7 +637,7 @@
    "from_cache": 0,
    "tokens_in": 965,
    "tokens_out": 205,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000199,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -351,7 +649,7 @@
    "from_cache": 0,
    "tokens_in": 966,
    "tokens_out": 224,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000209,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -363,7 +661,7 @@
    "from_cache": 0,
    "tokens_in": 966,
    "tokens_out": 241,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000217,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -375,7 +673,7 @@
    "from_cache": 0,
    "tokens_in": 975,
    "tokens_out": 274,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000235,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -387,7 +685,7 @@
    "from_cache": 0,
    "tokens_in": 963,
    "tokens_out": 155,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000174,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -399,7 +697,7 @@
    "from_cache": 0,
    "tokens_in": 959,
    "tokens_out": 198,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000195,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -411,7 +709,7 @@
    "from_cache": 0,
    "tokens_in": 959,
    "tokens_out": 190,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000191,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -423,7 +721,7 @@
    "from_cache": 0,
    "tokens_in": 975,
    "tokens_out": 241,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000218,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -435,7 +733,7 @@
    "from_cache": 0,
    "tokens_in": 959,
    "tokens_out": 203,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000197,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -447,7 +745,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 157,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000175,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -459,7 +757,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 167,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.00018,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -471,7 +769,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 161,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000177,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -483,7 +781,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 231,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000212,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -495,7 +793,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 181,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000187,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -507,7 +805,7 @@
    "from_cache": 0,
    "tokens_in": 966,
    "tokens_out": 216,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000205,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -519,7 +817,7 @@
    "from_cache": 0,
    "tokens_in": 966,
    "tokens_out": 224,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000209,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -531,7 +829,7 @@
    "from_cache": 0,
    "tokens_in": 964,
    "tokens_out": 176,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000184,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -543,7 +841,7 @@
    "from_cache": 0,
    "tokens_in": 949,
    "tokens_out": 146,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000168,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -555,7 +853,7 @@
    "from_cache": 0,
    "tokens_in": 949,
    "tokens_out": 153,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000171,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -567,7 +865,7 @@
    "from_cache": 0,
    "tokens_in": 957,
    "tokens_out": 151,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000171,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -591,7 +889,7 @@
    "from_cache": 0,
    "tokens_in": 943,
    "tokens_out": 128,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000158,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -603,7 +901,7 @@
    "from_cache": 0,
    "tokens_in": 949,
    "tokens_out": 200,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000195,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -615,7 +913,7 @@
    "from_cache": 0,
    "tokens_in": 957,
    "tokens_out": 153,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000172,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -627,7 +925,7 @@
    "from_cache": 0,
    "tokens_in": 957,
    "tokens_out": 172,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000182,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -639,7 +937,7 @@
    "from_cache": 0,
    "tokens_in": 943,
    "tokens_out": 121,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000155,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -651,7 +949,7 @@
    "from_cache": 0,
    "tokens_in": 943,
    "tokens_out": 159,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000174,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -663,7 +961,7 @@
    "from_cache": 11,
    "tokens_in": 449149,
    "tokens_out": 67977,
-   "cost_usd": 0.0738,
+   "cost_usd": 0.073756,
    "answered_by": {
     "claude-haiku-5.5": 215,
     "glm-5.3-flash": 79,
@@ -678,7 +976,7 @@
    "from_cache": 205,
    "tokens_in": 842709,
    "tokens_out": 125152,
-   "cost_usd": 0.1439,
+   "cost_usd": 0.14393,
    "answered_by": {
     "claude-haiku-5.5": 466,
     "deepseek-v4-flash": 5,
@@ -693,7 +991,7 @@
    "from_cache": 2,
    "tokens_in": 45418,
    "tokens_out": 8337,
-   "cost_usd": 0.0079,
+   "cost_usd": 0.007879,
    "answered_by": {
     "claude-haiku-5.5": 19,
     "glm-5.3-flash": 10
@@ -706,7 +1004,7 @@
    "from_cache": 32,
    "tokens_in": 14133,
    "tokens_out": 1703,
-   "cost_usd": 0.0023,
+   "cost_usd": 0.002265,
    "answered_by": {
     "claude-haiku-5.5": 34,
     "glm-5.3-flash": 8
@@ -719,7 +1017,7 @@
    "from_cache": 0,
    "tokens_in": 310432,
    "tokens_out": 36141,
-   "cost_usd": 0.0444,
+   "cost_usd": 0.04445,
    "answered_by": {
     "claude-haiku-5.5": 102,
     "glm-5.3-flash": 29,
@@ -733,7 +1031,7 @@
    "from_cache": 0,
    "tokens_in": 96110,
    "tokens_out": 12701,
-   "cost_usd": 0.0158,
+   "cost_usd": 0.015819,
    "answered_by": {
     "claude-haiku-5.5": 48,
     "glm-5.3-flash": 11
@@ -746,7 +1044,7 @@
    "from_cache": 8,
    "tokens_in": 525214,
    "tokens_out": 75153,
-   "cost_usd": 0.0841,
+   "cost_usd": 0.084129,
    "answered_by": {
     "claude-haiku-5.5": 259,
     "glm-5.3-flash": 84,
@@ -761,7 +1059,7 @@
    "from_cache": 0,
    "tokens_in": 626791,
    "tokens_out": 76259,
-   "cost_usd": 0.097,
+   "cost_usd": 0.096986,
    "answered_by": {
     "claude-haiku-5.5": 233,
     "deepseek-v4-flash": 8,
@@ -775,7 +1073,7 @@
    "from_cache": 0,
    "tokens_in": 1567023,
    "tokens_out": 189188,
-   "cost_usd": 0.2292,
+   "cost_usd": 0.22918,
    "answered_by": {
     "claude-haiku-5.5": 480,
     "glm-5.3-flash": 191,
@@ -790,7 +1088,7 @@
    "from_cache": 0,
    "tokens_in": 90099,
    "tokens_out": 8598,
-   "cost_usd": 0.0088,
+   "cost_usd": 0.00878,
    "answered_by": {
     "glm-5.3-flash": 81
    }
@@ -802,7 +1100,7 @@
    "from_cache": 0,
    "tokens_in": 752578,
    "tokens_out": 107288,
-   "cost_usd": 0.1232,
+   "cost_usd": 0.123247,
    "answered_by": {
     "claude-haiku-5.5": 313,
     "glm-5.3-flash": 107,
@@ -817,7 +1115,7 @@
    "from_cache": 46,
    "tokens_in": 582641,
    "tokens_out": 75274,
-   "cost_usd": 0.0902,
+   "cost_usd": 0.090164,
    "answered_by": {
     "claude-haiku-5.5": 269,
     "glm-5.3-flash": 91,
@@ -832,7 +1130,7 @@
    "from_cache": 0,
    "tokens_in": 283546,
    "tokens_out": 43904,
-   "cost_usd": 0.0482,
+   "cost_usd": 0.048248,
    "answered_by": {
     "claude-haiku-5.5": 90,
     "glm-5.3-flash": 48,
@@ -847,7 +1145,7 @@
    "from_cache": 0,
    "tokens_in": 22045,
    "tokens_out": 1824,
-   "cost_usd": 0.0031,
+   "cost_usd": 0.003116,
    "answered_by": {
     "claude-haiku-5.5": 5
    }
@@ -859,7 +1157,7 @@
    "from_cache": 0,
    "tokens_in": 2093080,
    "tokens_out": 79222,
-   "cost_usd": 0.2464,
+   "cost_usd": 0.246358,
    "answered_by": {
     "claude-haiku-5.5": 286,
     "glm-5.3-flash": 99,
@@ -874,7 +1172,7 @@
    "from_cache": 0,
    "tokens_in": 531757,
    "tokens_out": 71088,
-   "cost_usd": 0.0851,
+   "cost_usd": 0.085064,
    "answered_by": {
     "claude-haiku-5.5": 247,
     "glm-5.3-flash": 82,
@@ -889,7 +1187,7 @@
    "from_cache": 0,
    "tokens_in": 13072,
    "tokens_out": 1897,
-   "cost_usd": 0.0023,
+   "cost_usd": 0.002256,
    "answered_by": {
     "claude-haiku-5.5": 16
    }
@@ -901,7 +1199,7 @@
    "from_cache": 0,
    "tokens_in": 2012922,
    "tokens_out": 79928,
-   "cost_usd": 0.2359,
+   "cost_usd": 0.235866,
    "answered_by": {
     "claude-haiku-5.5": 285,
     "glm-5.3-flash": 88,
@@ -916,7 +1214,7 @@
    "from_cache": 0,
    "tokens_in": 634537,
    "tokens_out": 76532,
-   "cost_usd": 0.0962,
+   "cost_usd": 0.096205,
    "answered_by": {
     "claude-haiku-5.5": 284,
     "glm-5.3-flash": 96,
@@ -930,7 +1228,7 @@
    "from_cache": 0,
    "tokens_in": 647853,
    "tokens_out": 78162,
-   "cost_usd": 0.0977,
+   "cost_usd": 0.097702,
    "answered_by": {
     "claude-haiku-5.5": 283,
     "glm-5.3-flash": 96,
@@ -945,7 +1243,7 @@
    "from_cache": 0,
    "tokens_in": 1991272,
    "tokens_out": 85261,
-   "cost_usd": 0.2361,
+   "cost_usd": 0.236098,
    "answered_by": {
     "claude-haiku-5.5": 285,
     "glm-5.3-flash": 95,
@@ -960,7 +1258,7 @@
    "from_cache": 0,
    "tokens_in": 10982,
    "tokens_out": 917,
-   "cost_usd": 0.0016,
+   "cost_usd": 0.001622,
    "answered_by": {
     "glm-5.3-flash": 3,
     "claude-haiku-5.5": 2
@@ -973,7 +1271,7 @@
    "from_cache": 0,
    "tokens_in": 239477,
    "tokens_out": 28354,
-   "cost_usd": 0.034,
+   "cost_usd": 0.034046,
    "answered_by": {
     "glm-5.3-flash": 60,
     "claude-haiku-5.5": 50,
@@ -988,7 +1286,7 @@
    "from_cache": 0,
    "tokens_in": 239652,
    "tokens_out": 24637,
-   "cost_usd": 0.0334,
+   "cost_usd": 0.033364,
    "answered_by": {
     "glm-5.3-flash": 58,
     "claude-haiku-5.5": 54,
@@ -1002,7 +1300,7 @@
    "from_cache": 0,
    "tokens_in": 175267,
    "tokens_out": 22749,
-   "cost_usd": 0.0252,
+   "cost_usd": 0.025152,
    "answered_by": {
     "glm-5.3-flash": 42,
     "claude-haiku-5.5": 38,
@@ -1016,7 +1314,7 @@
    "from_cache": 0,
    "tokens_in": 49904,
    "tokens_out": 7451,
-   "cost_usd": 0.0077,
+   "cost_usd": 0.007679,
    "answered_by": {
     "glm-5.3-flash": 14,
     "claude-haiku-5.5": 10
@@ -1029,7 +1327,7 @@
    "from_cache": 0,
    "tokens_in": 90823,
    "tokens_out": 9305,
-   "cost_usd": 0.0095,
+   "cost_usd": 0.009549,
    "answered_by": {
     "glm-5.3-flash": 81
    }
@@ -1041,7 +1339,7 @@
    "from_cache": 0,
    "tokens_in": 1273,
    "tokens_out": 195,
-   "cost_usd": 0.0002,
+   "cost_usd": 0.000198,
    "answered_by": {
     "claude-haiku-5.5": 0,
     "deepseek-v4-flash": 1
@@ -1054,7 +1352,7 @@
    "from_cache": 0,
    "tokens_in": 73463,
    "tokens_out": 11717,
-   "cost_usd": 0.0119,
+   "cost_usd": 0.011911,
    "answered_by": {
     "claude-haiku-5.5": 18,
     "glm-5.3-flash": 10,
@@ -1068,7 +1366,7 @@
    "from_cache": 16,
    "tokens_in": 49916,
    "tokens_out": 6116,
-   "cost_usd": 0.0075,
+   "cost_usd": 0.007498,
    "answered_by": {
     "claude-haiku-5.5": 20,
     "glm-5.3-flash": 12
@@ -1081,7 +1379,7 @@
    "from_cache": 2,
    "tokens_in": 47649,
    "tokens_out": 5467,
-   "cost_usd": 0.0073,
+   "cost_usd": 0.007269,
    "answered_by": {
     "claude-haiku-5.5": 13,
     "glm-5.3-flash": 4
@@ -1094,7 +1392,7 @@
    "from_cache": 5,
    "tokens_in": 40460,
    "tokens_out": 4654,
-   "cost_usd": 0.0059,
+   "cost_usd": 0.005873,
    "answered_by": {
     "claude-haiku-5.5": 13,
     "glm-5.3-flash": 5
@@ -1107,7 +1405,7 @@
    "from_cache": 2,
    "tokens_in": 39696,
    "tokens_out": 6175,
-   "cost_usd": 0.0062,
+   "cost_usd": 0.006247,
    "answered_by": {
     "claude-haiku-5.5": 11,
     "glm-5.3-flash": 4
@@ -1120,7 +1418,7 @@
    "from_cache": 2,
    "tokens_in": 45121,
    "tokens_out": 4240,
-   "cost_usd": 0.0068,
+   "cost_usd": 0.00678,
    "answered_by": {
     "claude-haiku-5.5": 12,
     "glm-5.3-flash": 5
@@ -1133,7 +1431,7 @@
    "from_cache": 0,
    "tokens_in": 14122,
    "tokens_out": 1795,
-   "cost_usd": 0.0023,
+   "cost_usd": 0.002256,
    "answered_by": {
     "claude-haiku-5.5": 6,
     "glm-5.3-flash": 1
@@ -1146,7 +1444,7 @@
    "from_cache": 7,
    "tokens_in": 41910,
    "tokens_out": 7287,
-   "cost_usd": 0.0072,
+   "cost_usd": 0.007167,
    "answered_by": {
     "claude-haiku-5.5": 14,
     "glm-5.3-flash": 7,
@@ -1160,7 +1458,7 @@
    "from_cache": 1,
    "tokens_in": 47572,
    "tokens_out": 4972,
-   "cost_usd": 0.0067,
+   "cost_usd": 0.006746,
    "answered_by": {
     "claude-haiku-5.5": 14,
     "glm-5.3-flash": 2,
@@ -1174,7 +1472,7 @@
    "from_cache": 1,
    "tokens_in": 16387,
    "tokens_out": 2131,
-   "cost_usd": 0.0028,
+   "cost_usd": 0.002777,
    "answered_by": {
     "claude-haiku-5.5": 8,
     "glm-5.3-flash": 1
@@ -1187,7 +1485,7 @@
    "from_cache": 0,
    "tokens_in": 112890,
    "tokens_out": 12409,
-   "cost_usd": 0.0176,
+   "cost_usd": 0.017628,
    "answered_by": {
     "claude-haiku-5.5": 26,
     "deepseek-v4-flash": 1,
@@ -1201,7 +1499,7 @@
    "from_cache": 1,
    "tokens_in": 98595,
    "tokens_out": 9037,
-   "cost_usd": 0.0142,
+   "cost_usd": 0.014185,
    "answered_by": {
     "claude-haiku-5.5": 25,
     "glm-5.3-flash": 9,
@@ -1215,7 +1513,7 @@
    "from_cache": 3,
    "tokens_in": 115768,
    "tokens_out": 12673,
-   "cost_usd": 0.0176,
+   "cost_usd": 0.017551,
    "answered_by": {
     "claude-haiku-5.5": 27,
     "deepseek-v4-flash": 1,
@@ -1230,7 +1528,7 @@
    "from_cache": 8,
    "tokens_in": 74263,
    "tokens_out": 6612,
-   "cost_usd": 0.0108,
+   "cost_usd": 0.010827,
    "answered_by": {
     "claude-haiku-5.5": 25,
     "glm-5.3-flash": 7
@@ -1243,7 +1541,7 @@
    "from_cache": 18,
    "tokens_in": 63244,
    "tokens_out": 8804,
-   "cost_usd": 0.0097,
+   "cost_usd": 0.009676,
    "answered_by": {
     "claude-haiku-5.5": 25,
     "deepseek-v4-flash": 1,
@@ -1257,7 +1555,7 @@
    "from_cache": 1,
    "tokens_in": 90617,
    "tokens_out": 8169,
-   "cost_usd": 0.0133,
+   "cost_usd": 0.013255,
    "answered_by": {
     "claude-haiku-5.5": 25,
     "glm-5.3-flash": 7
@@ -1270,7 +1568,7 @@
    "from_cache": 2,
    "tokens_in": 88036,
    "tokens_out": 7494,
-   "cost_usd": 0.0125,
+   "cost_usd": 0.012543,
    "answered_by": {
     "claude-haiku-5.5": 23,
     "glm-5.3-flash": 8
@@ -1283,7 +1581,7 @@
    "from_cache": 0,
    "tokens_in": 243,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 2.9e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1295,7 +1593,7 @@
    "from_cache": 0,
    "tokens_in": 247,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1307,7 +1605,7 @@
    "from_cache": 0,
    "tokens_in": 251,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1319,7 +1617,7 @@
    "from_cache": 0,
    "tokens_in": 250,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1331,7 +1629,7 @@
    "from_cache": 0,
    "tokens_in": 241,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 2.9e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1403,7 +1701,7 @@
    "from_cache": 0,
    "tokens_in": 259,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3.1e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1427,7 +1725,7 @@
    "from_cache": 0,
    "tokens_in": 267,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3.2e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1439,7 +1737,7 @@
    "from_cache": 0,
    "tokens_in": 248,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1451,7 +1749,7 @@
    "from_cache": 0,
    "tokens_in": 267,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3.2e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1463,7 +1761,7 @@
    "from_cache": 0,
    "tokens_in": 248,
    "tokens_out": 10,
-   "cost_usd": 0.0,
+   "cost_usd": 3e-05,
    "answered_by": {
     "claude-haiku-5.5": 1
    }
@@ -1475,7 +1773,7 @@
    "from_cache": 2,
    "tokens_in": 99025,
    "tokens_out": 8916,
-   "cost_usd": 0.0141,
+   "cost_usd": 0.014126,
    "answered_by": {
     "claude-haiku-5.5": 26,
     "glm-5.3-flash": 9
@@ -1488,7 +1786,7 @@
    "from_cache": 2,
    "tokens_in": 87361,
    "tokens_out": 8460,
-   "cost_usd": 0.0128,
+   "cost_usd": 0.012848,
    "answered_by": {
     "claude-haiku-5.5": 24,
     "glm-5.3-flash": 9
@@ -1501,7 +1799,7 @@
    "from_cache": 8,
    "tokens_in": 60424,
    "tokens_out": 4935,
-   "cost_usd": 0.0085,
+   "cost_usd": 0.00851,
    "answered_by": {
     "claude-haiku-5.5": 22,
     "glm-5.3-flash": 6
@@ -1514,7 +1812,7 @@
    "from_cache": 2,
    "tokens_in": 14386,
    "tokens_out": 1659,
-   "cost_usd": 0.0023,
+   "cost_usd": 0.002252,
    "answered_by": {
     "claude-haiku-5.5": 7,
     "glm-5.3-flash": 1
@@ -1527,7 +1825,7 @@
    "from_cache": 4,
    "tokens_in": 102150,
    "tokens_out": 16126,
-   "cost_usd": 0.0161,
+   "cost_usd": 0.016114,
    "answered_by": {
     "claude-haiku-5.5": 25,
     "deepseek-v4-flash": 1,
@@ -1541,7 +1839,7 @@
    "from_cache": 7,
    "tokens_in": 101309,
    "tokens_out": 10213,
-   "cost_usd": 0.015,
+   "cost_usd": 0.015008,
    "answered_by": {
     "claude-haiku-5.5": 27,
     "deepseek-v4-flash": 1,
@@ -1555,7 +1853,7 @@
    "from_cache": 32,
    "tokens_in": 551160,
    "tokens_out": 66774,
-   "cost_usd": 0.0836,
+   "cost_usd": 0.083553,
    "answered_by": {
     "claude-haiku-5.5": 250,
     "deepseek-v4-flash": 8,
@@ -1570,7 +1868,7 @@
    "from_cache": 0,
    "tokens_in": 91986,
    "tokens_out": 7705,
-   "cost_usd": 0.01,
+   "cost_usd": 0.009975,
    "answered_by": {
     "glm-5.3-flash": 80,
     "qwen3.7-flash": 1
@@ -1583,7 +1881,7 @@
    "from_cache": 0,
    "tokens_in": 93128,
    "tokens_out": 7851,
-   "cost_usd": 0.0094,
+   "cost_usd": 0.009364,
    "answered_by": {
     "glm-5.3-flash": 79,
     "qwen3.7-flash": 2
@@ -1596,7 +1894,7 @@
    "from_cache": 0,
    "tokens_in": 90834,
    "tokens_out": 6149,
-   "cost_usd": 0.0084,
+   "cost_usd": 0.00839,
    "answered_by": {
     "glm-5.3-flash": 81
    }
@@ -1608,7 +1906,7 @@
    "from_cache": 0,
    "tokens_in": 93066,
    "tokens_out": 5395,
-   "cost_usd": 0.0023,
+   "cost_usd": 0.002346,
    "answered_by": {
     "qwen3.7-flash": 81
    }
@@ -1620,11 +1918,172 @@
    "from_cache": 0,
    "tokens_in": 14815,
    "tokens_out": 2141,
-   "cost_usd": 0.0025,
+   "cost_usd": 0.002527,
    "answered_by": {
     "claude-haiku-5.5": 5,
     "deepseek-v4-flash": 1,
     "glm-5.3-flash": 1
+   }
+  },
+  "1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 1056,
+   "tokens_out": 224,
+   "cost_usd": 0.000218,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 1185,
+   "tokens_out": 236,
+   "cost_usd": 0.000237,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "3": {
+   "purpose": "debugging and single checks",
+   "calls": 2,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 2745,
+   "tokens_out": 198,
+   "cost_usd": 0.000358,
+   "answered_by": {
+    "claude-haiku-5.5": 1,
+    "glm-5.3-flash": 1
+   }
+  },
+  "4": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 998,
+   "tokens_out": 218,
+   "cost_usd": 0.000209,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "5": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 1406,
+   "tokens_out": 341,
+   "cost_usd": 0.000311,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "6": {
+   "purpose": "debugging and single checks",
+   "calls": 2,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 2222,
+   "tokens_out": 308,
+   "cost_usd": 0.000375,
+   "answered_by": {
+    "claude-haiku-5.5": 1,
+    "glm-5.3-flash": 1
+   }
+  },
+  "7": {
+   "purpose": "debugging and single checks",
+   "calls": 2,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 4441,
+   "tokens_out": 975,
+   "cost_usd": 0.000738,
+   "answered_by": {
+    "claude-haiku-5.5": 1,
+    "glm-5.3-flash": 1
+   }
+  },
+  "8": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 3496,
+   "tokens_out": 223,
+   "cost_usd": 0.000461,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "10": {
+   "purpose": "debugging and single checks",
+   "calls": 2,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 3721,
+   "tokens_out": 575,
+   "cost_usd": 0.000711,
+   "answered_by": {
+    "claude-haiku-5.5": 1,
+    "glm-5.3-flash": 1
+   }
+  },
+  "11": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 3050,
+   "tokens_out": 213,
+   "cost_usd": 0.000411,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "13": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 711,
+   "tokens_out": 233,
+   "cost_usd": 0.000188,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "14": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 669,
+   "tokens_out": 206,
+   "cost_usd": 0.00017,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "evals-1226T1838": {
+   "purpose": "live evals",
+   "calls": 79,
+   "failed_calls": 0,
+   "from_cache": 0,
+   "tokens_in": 115792,
+   "tokens_out": 15056,
+   "cost_usd": 0.018234,
+   "answered_by": {
+    "claude-haiku-5.5": 66,
+    "glm-5.3-flash": 13
    }
   }
  }
