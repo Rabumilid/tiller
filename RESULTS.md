@@ -208,7 +208,7 @@ The same file shows a worker that dies in a conversation, and a new process that
 
 ## Tests
 
-505 of 506 tests passed at commit `e3044df` ([latest.json](traces/tests/latest.json)).
+506 of 506 tests passed at commit `6a3d1aa` ([latest.json](traces/tests/latest.json)).
 
 ## What it all cost
 

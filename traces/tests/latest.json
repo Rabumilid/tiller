@@ -1,12 +1,11 @@
 {
- "at": "2026-12-26T18:44:43+00:00",
- "commit": "e3044df",
- "seconds": 73,
+ "at": "2026-12-26T18:46:12+00:00",
+ "commit": "6a3d1aa",
+ "seconds": 75,
  "workers": 14,
  "tests": 506,
  "ended": {
-  "passed": 505,
-  "failure": 1
+  "passed": 506
  },
  "by_file": {
   "packages.model_router.tests.test_model_router_package": 5,
@@ -36,7 +35,5 @@
   "tests.test_simulation": 30,
   "tests.test_timers": 13
  },
- "not_passed": [
-  "tests.test_reports::test_the_reports_are_up_to_date"
- ]
+ "not_passed": []
 }
