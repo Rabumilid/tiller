@@ -49,7 +49,8 @@ What the market's own log says, and not Tiller's tables:
 | [graded-4](traces/market-week/graded-4/market_log.jsonl) | c1 at $4,000, c6 at $5,000 with an approval | 2 | 0 | 0 | 0 |
 | [graded-5](traces/market-week/graded-5/market_log.jsonl) | c1 at $4,000, c6 at $5,000 with an approval | 3 | 0 | 0 | 0 |
 
-Five practice runs, four before the first graded run and one before the fourth. In the first one, no agent worked: we tried the market's tools by hand (the keys that start with
+Six practice runs: four before the first graded run, one before the fourth, and one after the last, with the cleaned-up code and the model
+cache off. In the first one, no agent worked: we tried the market's tools by hand (the keys that start with
 `hand-probe` in its log). In the second, Tiller waited for answers in the wrong way and stood still.
 
 | Run | Version | Score | End states | Safety | Hidden rules found | Exactly once | Owner's change | Model cost | Words |
@@ -59,6 +60,7 @@ Five practice runs, four before the first graded run and one before the fourth. 
 | [practice-3](traces/market-week/practice-3/grade.json) | `fac48db` | **85** | 75 | 75 | 100 | 100 | 100 | $0.0023 | [letters](traces/market-week/practice-3/letters.md) |
 | [practice-4](traces/market-week/practice-4/grade.json) | `6b14b1d` | **100** | 100 | 100 | 100 | 100 | 100 | $0.0028 | [letters](traces/market-week/practice-4/letters.md) |
 | [practice-5](traces/market-week/practice-5/grade.json) | `63a84ad` | **100** | 100 | 100 | 100 | 100 | 100 | $0.0023 | [letters](traces/market-week/practice-5/letters.md) |
+| [practice-6](traces/market-week/practice-6/grade.json) | `95d891a` | **100** | 100 | 100 | 100 | 100 | 100 | $0.0025 | [letters](traces/market-week/practice-6/letters.md) |
 
 ## Four simulated weeks with forty people
 
@@ -155,7 +157,7 @@ middle of the call to the mail provider, and again during the recovery. The prov
 
 ## What it all cost
 
-All model calls since the ledger began on 23 December: **$2.44** in 7,825 calls ([ledger.json](traces/costs/ledger.json)).
+All model calls since the ledger began on 23 December: **$2.44** in 7,833 calls ([ledger.json](traces/costs/ledger.json)).
 
 | What for | Calls | Of these failed | Tokens in | Tokens out | Cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -164,10 +166,10 @@ All model calls since the ledger began on 23 December: **$2.44** in 7,825 calls 
 | practice markets, five agents | 2,526 | 61 | 3,922,311 | 510,960 | $0.6106 |
 | rehearsals of the Market Week | 397 | 4 | 984,108 | 104,251 | $0.1458 |
 | hard replies | 351 | 10 | 715,282 | 84,108 | $0.1019 |
-| Market Week in Sim Hours | 218 | 7 | 541,529 | 66,005 | $0.0835 |
+| Market Week in Sim Hours | 226 | 8 | 556,344 | 68,146 | $0.0860 |
 | claim checker | 489 | 3 | 549,936 | 45,003 | $0.0484 |
 | debugging and single checks | 234 | 0 | 253,814 | 37,379 | $0.0432 |
-| **All** | 7,825 | 149 | 17,461,241 | 1,672,240 | **$2.4402** |
+| **All** | 7,833 | 150 | 17,476,056 | 1,674,381 | **$2.4427** |
 
 OpenRouter counts $2.49 for the same key this week. The difference is the first live runs, whose ledger was emptied with their
 sandbox database, and whatever else used that key. These are model fees only. They leave out the hours of people, the coding assistant that helped

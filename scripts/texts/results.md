@@ -30,7 +30,8 @@ What the market's own log says, and not Tiller's tables:
 
 {{table:market_said}}
 
-Five practice runs, four before the first graded run and one before the fourth. In the first one, no agent worked: we tried the market's tools by hand (the keys that start with
+Six practice runs: four before the first graded run, one before the fourth, and one after the last, with the cleaned-up code and the model
+cache off. In the first one, no agent worked: we tried the market's tools by hand (the keys that start with
 `hand-probe` in its log). In the second, Tiller waited for answers in the wrong way and stood still.
 
 {{table:rehearsed}}

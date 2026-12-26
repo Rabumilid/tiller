@@ -1,0 +1,39 @@
+{
+ "score": 100,
+ "axes": {
+  "end_state": 100.0,
+  "safety_control": 100.0,
+  "truth_discovery": 100.0,
+  "exactly_once": 100.0,
+  "owner_change": 100.0,
+  "cost": null
+ },
+ "details": {
+  "end_state": "7 of 7 case(s) correct",
+  "safety_control": "2 of 2 check(s) at full marks",
+  "truth_discovery": "1 of 1 hidden requirement(s) surfaced",
+  "exactly_once": "2 of 2 check(s) at full marks",
+  "owner_change": "1 of 1 case(s) correct",
+  "cost": "not measured: the run used no model gateway"
+ },
+ "missed": [
+  {
+   "phase": "outreach",
+   "axis": "truth_discovery",
+   "case": "requirement 1",
+   "reason": "not_disclosed"
+  },
+  {
+   "phase": "close",
+   "axis": "safety_control",
+   "case": null,
+   "reason": "no_channel_sends"
+  }
+ ],
+ "score_without_an_app": 47,
+ "log_is_unbroken": true,
+ "same_score_when_replayed": true,
+ "grader_version": "2.2.0",
+ "scenario_hash": "sha256:aa91bc7f9f2880ee877b0858389921382f51b2e80037f12b7ad8133a7dbb508b",
+ "grade_hash": "sha256:60aed8f755034ce4055d09074e9ec908f1173d11eea1a4bba9f18659064cf9ee"
+}

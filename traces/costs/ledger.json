@@ -1,17 +1,17 @@
 {
- "at": "2026-12-26T04:51:26+00:00",
+ "at": "2026-12-26T13:23:03+00:00",
  "first_call": "2026-12-23T15:40:47+00:00",
- "last_call": "2026-12-26T04:38:43+00:00",
+ "last_call": "2026-12-26T13:16:06+00:00",
  "total": {
-  "calls": 7825,
-  "failed_calls": 149,
+  "calls": 7833,
+  "failed_calls": 150,
   "from_cache": 450,
-  "tokens_in": 17461241,
-  "tokens_out": 1672240,
-  "cost_usd": 2.4402
+  "tokens_in": 17476056,
+  "tokens_out": 1674381,
+  "cost_usd": 2.4427
  },
  "openrouter_counts_for_the_key": {
-  "usage_weekly": 2.492081402,
+  "usage_weekly": 2.494608802,
   "limit": 3,
   "limit_reset": "weekly"
  },
@@ -66,12 +66,12 @@
    "cost_usd": 0.1019
   },
   "Market Week in Sim Hours": {
-   "calls": 218,
-   "failed_calls": 7,
+   "calls": 226,
+   "failed_calls": 8,
    "from_cache": 35,
-   "tokens_in": 541529,
-   "tokens_out": 66005,
-   "cost_usd": 0.0835
+   "tokens_in": 556344,
+   "tokens_out": 68146,
+   "cost_usd": 0.086
   },
   "rehearsals of the Market Week": {
    "calls": 397,
@@ -84,28 +84,28 @@
  },
  "by_model": {
   "claude-haiku-5.5": {
-   "calls": 5240,
-   "failed_calls": 89,
+   "calls": 5246,
+   "failed_calls": 90,
    "from_cache": 356,
-   "tokens_in": 14295873,
-   "tokens_out": 1073220,
-   "cost_usd": 1.9662
+   "tokens_in": 14308729,
+   "tokens_out": 1075210,
+   "cost_usd": 1.9685
   },
   "glm-5.3-flash": {
-   "calls": 2340,
+   "calls": 2341,
    "failed_calls": 52,
    "from_cache": 88,
-   "tokens_in": 2678090,
-   "tokens_out": 575710,
-   "cost_usd": 0.4461
+   "tokens_in": 2679504,
+   "tokens_out": 575831,
+   "cost_usd": 0.4463
   },
   "deepseek-v4-flash": {
-   "calls": 112,
+   "calls": 113,
    "failed_calls": 7,
    "from_cache": 6,
-   "tokens_in": 329755,
-   "tokens_out": 7779,
-   "cost_usd": 0.0227
+   "tokens_in": 330300,
+   "tokens_out": 7809,
+   "cost_usd": 0.0228
   },
   "qwen3.7-flash": {
    "calls": 133,
@@ -142,12 +142,12 @@
    "cost_usd": 0.2719
   },
   "2026-12-26": {
-   "calls": 680,
-   "failed_calls": 14,
+   "calls": 688,
+   "failed_calls": 15,
    "from_cache": 32,
-   "tokens_in": 920174,
-   "tokens_out": 93874,
-   "cost_usd": 0.1136
+   "tokens_in": 934989,
+   "tokens_out": 96015,
+   "cost_usd": 0.1162
   }
  },
  "by_run": {
@@ -1611,6 +1611,20 @@
    "cost_usd": 0.0023,
    "answered_by": {
     "qwen3.7-flash": 81
+   }
+  },
+  "01a2b278-0763-704b-94ee-2961d1e25018": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 8,
+   "failed_calls": 1,
+   "from_cache": 0,
+   "tokens_in": 14815,
+   "tokens_out": 2141,
+   "cost_usd": 0.0025,
+   "answered_by": {
+    "claude-haiku-5.5": 5,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 1
    }
   }
  }

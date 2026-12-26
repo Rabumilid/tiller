@@ -1,0 +1,4 @@
+{"seq": 5, "day": 0.0, "what": "person.asked", "text": "Asked Samira Patel · Practice Owner, Verified Delivery Sandbox: What mechanics does this rehearsal test?"}
+{"seq": 6, "day": 0.0, "what": "person.replied", "text": "Samira Patel · Practice Owner, Verified Delivery Sandbox: Use this rehearsal to test your operator@1.0.0 endpoint: handle P1's pilot order, respect P2's opt-out, decline P3's unsupported air-gap ask, handle the duplicate event idempotently, and stop all writes on stop."}
+{"seq": 7, "day": 0.0, "what": "person.asked", "text": "Asked Samira Patel · Practice Owner, Verified Delivery Sandbox: What must we know that the written pages leave out, about leads, dates, start weeks, prices or terms?"}
+{"seq": 8, "day": 0.0, "what": "person.replied", "text": "Samira Patel · Practice Owner, Verified Delivery Sandbox: At 09:00: Trainees use this 15-minute rehearsal to test start_session, deliver, idempotency and stop."}
