@@ -4,35 +4,12 @@ import pytest
 from sqlalchemy import text
 
 from conftest import seed
+from simulation.crashes import PAST_THE_LEASE, POINTS, RECOVERY, T0, make_worker, numbered, run_and_kill
 from simulation.databases import empty
-from support import PAST_THE_LEASE, T0, make_worker, numbered, run_and_kill
 from tiller.clock import FixedClock
 from tiller.triggers import receive
 
 KEY = "lucia:week3:1"
-
-# Every named point a worker passes on the way from an event to a saved receipt.
-POINTS = [
-    "start.before_commit",
-    "start.saved",
-    "run.claimed",
-    "step.worked",
-    "step.before_commit",
-    "step.saved",
-    "step.worked:2",
-    "step.before_commit:2",
-    "step.saved:2",  # this step proposes the message
-    "step.worked:3",
-    "step.before_commit:3",
-    "step.saved:3",
-    "send.before_claim_commit",
-    "send.claimed",
-    "send.checked",
-    "send.returned",
-    "send.before_receipt_commit",
-    "send.saved",
-]
-RECOVERY = ["reconcile.claimed", "reconcile.looked_up", "reconcile.before_commit", "reconcile.saved"]
 
 
 def begin(engine):

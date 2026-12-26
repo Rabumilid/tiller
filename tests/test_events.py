@@ -2,7 +2,7 @@
 
 from sqlalchemy import text
 
-from support import make_worker, message, start_workers
+from simulation.crashes import make_worker, message, start_workers
 from tiller.triggers import receive
 
 

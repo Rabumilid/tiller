@@ -1,4 +1,4 @@
-"""What the tests share: a mail provider outside the worker's process, a scripted agent, and workers that can be killed.
+"""Real worker processes that are killed, with a mail provider outside them and a scripted agent.
 
 The provider does not drop repeats. If Tiller calls it twice, it sends twice, so a repeat cannot hide.
 """
@@ -12,6 +12,7 @@ import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote
@@ -32,6 +33,30 @@ from tiller.schemas import SendMessage, Tier
 T0 = datetime(2026, 12, 24, 6, 12, tzinfo=UTC)  # Thursday 09:12 in Addis Ababa
 PAST_THE_LEASE = timedelta(minutes=6)
 ROUTES = {"timer": "outreach", "action_voided": "outreach"}
+
+
+# Every named point a worker passes on the way from an event to a saved receipt.
+POINTS = [
+    "start.before_commit",
+    "start.saved",
+    "run.claimed",
+    "step.worked",
+    "step.before_commit",
+    "step.saved",
+    "step.worked:2",
+    "step.before_commit:2",
+    "step.saved:2",  # this step proposes the message
+    "step.worked:3",
+    "step.before_commit:3",
+    "step.saved:3",
+    "send.before_claim_commit",
+    "send.claimed",
+    "send.checked",
+    "send.returned",
+    "send.before_receipt_commit",
+    "send.saved",
+]
+RECOVERY = ["reconcile.claimed", "reconcile.looked_up", "reconcile.before_commit", "reconcile.saved"]
 
 
 class Provider:
@@ -182,9 +207,9 @@ def make_worker(engine, provider_url, clock, gate=release, **options):
 
 
 # Workers as real processes. A fork server that has already loaded the code starts them quickly.
-os.environ["PYTHONPATH"] = os.path.dirname(__file__)  # so that the fork server can load this file ahead of time
+os.environ["PYTHONPATH"] = str(Path(__file__).parents[1])  # so that the fork server can load this file ahead of time
 processes = multiprocessing.get_context("forkserver")
-processes.set_forkserver_preload(["support", "psycopg", "sqlalchemy.dialects.postgresql.psycopg"])
+processes.set_forkserver_preload(["simulation.crashes", "psycopg", "sqlalchemy.dialects.postgresql.psycopg"])
 
 
 def numbered(callback):

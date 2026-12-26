@@ -4,10 +4,10 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from simulation.crashes import T0, Provider
 from simulation.databases import database, drop, empty
 from simulation.sales import Sales
 from simulation.scripted import KEYS
-from support import T0, Provider
 from tiller.clock import FixedClock
 from tiller.db import connect
 from tiller.registry.loader import make_live, save_version

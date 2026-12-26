@@ -2,7 +2,7 @@
 
 import pytest
 
-from support import T0, message
+from simulation.crashes import T0, message
 from tiller.policy import opt_out
 from tiller.policy.claims import Findings, save_check, unknown_claims
 from tiller.policy.gate import gate

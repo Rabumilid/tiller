@@ -9,8 +9,8 @@ import pytest
 import yaml
 from standardwebhooks.webhooks import Webhook
 
+from simulation.crashes import T0, message
 from simulation.fake_simhours import BINDINGS, McpServer, ToolError, World, needs
-from support import T0, message
 from tiller.adapters.factory_v1 import Harness
 from tiller.adapters.mcp import CallFailed, McpClient, Refused
 from tiller.adapters.simhours.bindings import Bindings

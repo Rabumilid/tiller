@@ -9,6 +9,9 @@
     python -m tiller refuse ACTION REVISION --by meron [--run ID]
     python -m tiller settle ACTION sent|not-sent --by meron [--run ID]    a send nobody can explain
     python -m tiller promise NUMBER kept|broken|cancelled --by meron [--run ID]    what became of a promise
+    python -m tiller notes [--run ID]           what the agents remember, and from whom they have it
+    python -m tiller correct NUMBER TEXT --by meron [--run ID]    put a newer note in the place of one
+    python -m tiller forget PROSPECT --by meron [--run ID]        delete a person's notes, messages and address
     python -m tiller stop [--run ID]            the kill switch: no new send starts
     python -m tiller go --by meron [--run ID]   switch it off again; only the owner can
 
@@ -22,7 +25,7 @@ import signal
 import sys
 import threading
 
-from sqlalchemy import Engine, select, update
+from sqlalchemy import Engine, delete, select, update
 from sqlalchemy.engine import make_url
 
 from .adapters.simhours.relay import Relay
@@ -31,10 +34,12 @@ from .api.wiring import Settings, connect_relay, new_session, prepare, read_sett
 from .brief import for_the_owner
 from .clock import MarketClock
 from .db import connect, migrate
-from .db.tables import actions, commitments, prospects, sessions
+from .db.tables import actions, commitments, memory_entries, model_cache, prospects, sessions
 from .effects import decide, resolve_unknown
-from .memory import close_commitment
+from .memory import close_commitment, replace
+from .memory.forget import forget
 from .policy import set_kill_switch
+from .policy.authority import require_owner
 from .trace import trace
 
 
@@ -97,6 +102,14 @@ def show_waiting(engine: Engine) -> None:
             print(f"\npromise {row.id}  {row.thread_key} ({row.stands})  {due}: {row.text}")
 
 
+def show_notes(engine: Engine) -> None:
+    with engine.connect() as conn:
+        for row in conn.execute(
+            select(memory_entries).where(memory_entries.c.replaced_by.is_(None)).order_by(memory_entries.c.id)
+        ):
+            print(f"{row.id}  {row.scope}/{row.scope_key}  from {row.source}, {row.trust}: {row.text}")
+
+
 HEADINGS = {
     "do_not_contact": "Never contacted",
     "stricter": "Limits that apply now",
@@ -124,7 +137,20 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
     commands.add_parser("runs")
-    for name in ("world", "brief", "waiting", "approve", "refuse", "settle", "promise", "stop", "go"):
+    for name in (
+        "world",
+        "brief",
+        "waiting",
+        "approve",
+        "refuse",
+        "settle",
+        "promise",
+        "notes",
+        "correct",
+        "forget",
+        "stop",
+        "go",
+    ):
         command = commands.add_parser(name)
         command.add_argument("--run")
         if name in ("approve", "refuse", "settle"):
@@ -136,7 +162,12 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
         if name == "promise":
             command.add_argument("number", type=int)
             command.add_argument("outcome", choices=("kept", "broken", "cancelled"))
-        if name in ("approve", "refuse", "settle", "promise", "go"):
+        if name == "correct":
+            command.add_argument("number", type=int)
+            command.add_argument("text")
+        if name == "forget":
+            command.add_argument("prospect")
+        if name in ("approve", "refuse", "settle", "promise", "correct", "forget", "go"):
             command.add_argument("--by", required=True)
     options, settings = parser.parse_args(argv), settings or read_settings()
     if options.command == "serve":
@@ -154,6 +185,8 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
         return show_brief(engine)
     if options.command == "waiting":
         return show_waiting(engine)
+    if options.command == "notes":
+        return show_notes(engine)
     try:
         with engine.begin() as conn:
             match options.command:
@@ -168,6 +201,15 @@ def main(argv: list[str] | None = None, settings: Settings | None = None) -> Non
                     trace(
                         conn, clock, f"promise.{options.outcome}", reason=f"promise {options.number}, by {options.by}"
                     )
+                case "correct":
+                    require_owner(conn, options.by)
+                    replace(conn, clock, options.number, options.text, source=options.by, trust="owner")
+                    trace(conn, clock, "note.corrected", reason=f"note {options.number}, by {options.by}")
+                case "forget":
+                    emptied = forget(conn, clock, options.prospect, by=options.by)
+                    with own.begin() as shared:  # answers of the models are kept there for a while, by their question
+                        shared.execute(delete(model_cache))
+                    print(f"Forgotten. Emptied: {', '.join(f'{number} {name}' for name, number in emptied.items())}.")
                 case "stop":
                     set_kill_switch(conn, clock, on=True, by="owner's command")
                 case "go":
