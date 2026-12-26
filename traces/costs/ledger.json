@@ -1,25 +1,25 @@
 {
- "at": "2026-12-26T18:39:37+00:00",
+ "at": "2026-12-26T18:42:59+00:00",
  "first_call": "2026-12-23T15:40:47+00:00",
- "last_call": "2026-12-26T18:39:29+00:00",
+ "last_call": "2026-12-26T18:41:21+00:00",
  "total": {
-  "calls": 7928,
-  "failed_calls": 150,
+  "calls": 7947,
+  "failed_calls": 151,
   "from_cache": 450,
-  "tokens_in": 17617548,
-  "tokens_out": 1693387,
-  "cost_usd": 2.465307
+  "tokens_in": 17648019,
+  "tokens_out": 1697840,
+  "cost_usd": 2.470857
  },
  "openrouter_counts_for_the_key": {
-  "usage_weekly": 2.513516294,
+  "usage_weekly": 2.522779286,
   "limit": 3,
   "limit_reset": "weekly"
  },
  "reconciled": {
-  "sum_of_every_day_and_agent_usd": 2.465308,
-  "ledger_usd": 2.465307,
-  "openrouter_this_week_usd": 2.513516294,
-  "not_in_the_ledger_usd": 0.048209
+  "sum_of_every_day_and_agent_usd": 2.47086,
+  "ledger_usd": 2.470857,
+  "openrouter_this_week_usd": 2.522779286,
+  "not_in_the_ledger_usd": 0.051922
  },
  "calls_with_an_estimated_cost": 0,
  "by_purpose": {
@@ -86,32 +86,40 @@
    "tokens_in": 984108,
    "tokens_out": 104251,
    "cost_usd": 0.145786
+  },
+  "second product": {
+   "calls": 19,
+   "failed_calls": 1,
+   "from_cache": 0,
+   "tokens_in": 30471,
+   "tokens_out": 4453,
+   "cost_usd": 0.00555
   }
  },
  "by_model": {
   "claude-haiku-5.5": {
-   "calls": 5324,
-   "failed_calls": 90,
+   "calls": 5337,
+   "failed_calls": 91,
    "from_cache": 356,
-   "tokens_in": 14430656,
-   "tokens_out": 1089552,
-   "cost_usd": 1.987842
+   "tokens_in": 14454481,
+   "tokens_out": 1092454,
+   "cost_usd": 1.991675
   },
   "glm-5.3-flash": {
-   "calls": 2358,
+   "calls": 2363,
    "failed_calls": 52,
    "from_cache": 88,
-   "tokens_in": 2699069,
-   "tokens_out": 580495,
-   "cost_usd": 0.449569
+   "tokens_in": 2704593,
+   "tokens_out": 581990,
+   "cost_usd": 0.451199
   },
   "deepseek-v4-flash": {
-   "calls": 113,
+   "calls": 114,
    "failed_calls": 7,
    "from_cache": 6,
-   "tokens_in": 330300,
-   "tokens_out": 7809,
-   "cost_usd": 0.02276
+   "tokens_in": 331422,
+   "tokens_out": 7865,
+   "cost_usd": 0.022847
   },
   "qwen3.7-flash": {
    "calls": 133,
@@ -124,44 +132,44 @@
  },
  "by_agent": {
   "research": {
-   "calls": 564,
+   "calls": 566,
    "failed_calls": 2,
    "from_cache": 84,
-   "tokens_in": 480604,
-   "tokens_out": 90175,
-   "cost_usd": 0.093088
+   "tokens_in": 482658,
+   "tokens_out": 90563,
+   "cost_usd": 0.093487
   },
   "lead": {
-   "calls": 1322,
+   "calls": 1324,
    "failed_calls": 15,
    "from_cache": 86,
-   "tokens_in": 1856979,
-   "tokens_out": 256209,
-   "cost_usd": 0.313704
+   "tokens_in": 1859508,
+   "tokens_out": 256654,
+   "cost_usd": 0.314179
   },
   "outreach": {
-   "calls": 650,
-   "failed_calls": 39,
+   "calls": 653,
+   "failed_calls": 40,
    "from_cache": 56,
-   "tokens_in": 880947,
-   "tokens_out": 59175,
-   "cost_usd": 0.116066
+   "tokens_in": 884900,
+   "tokens_out": 59473,
+   "cost_usd": 0.116557
   },
   "claim-checker": {
-   "calls": 2491,
+   "calls": 2496,
    "failed_calls": 53,
    "from_cache": 88,
-   "tokens_in": 2856592,
-   "tokens_out": 596026,
-   "cost_usd": 0.454705
+   "tokens_in": 2862116,
+   "tokens_out": 597521,
+   "cost_usd": 0.456336
   },
   "conversation": {
-   "calls": 1558,
+   "calls": 1563,
    "failed_calls": 10,
    "from_cache": 49,
-   "tokens_in": 5718427,
-   "tokens_out": 503613,
-   "cost_usd": 0.812551
+   "tokens_in": 5733458,
+   "tokens_out": 505031,
+   "cost_usd": 0.814763
   },
   "market-voice": {
    "calls": 552,
@@ -172,12 +180,12 @@
    "cost_usd": 0.01408
   },
   "pilot": {
-   "calls": 18,
+   "calls": 20,
    "failed_calls": 0,
    "from_cache": 0,
-   "tokens_in": 12749,
-   "tokens_out": 4722,
-   "cost_usd": 0.003636
+   "tokens_in": 14129,
+   "tokens_out": 5131,
+   "cost_usd": 0.003978
   },
   "single": {
    "calls": 704,
@@ -230,12 +238,12 @@
    "cost_usd": 0.271927
   },
   "2026-12-26": {
-   "calls": 783,
-   "failed_calls": 15,
+   "calls": 802,
+   "failed_calls": 16,
    "from_cache": 32,
-   "tokens_in": 1076481,
-   "tokens_out": 115021,
-   "cost_usd": 0.138776
+   "tokens_in": 1106952,
+   "tokens_out": 119474,
+   "cost_usd": 0.144326
   }
  },
  "by_day_and_agent": {
@@ -391,28 +399,28 @@
     "cost_usd": 0.000209
    },
    "claim-checker": {
-    "calls": 432,
+    "calls": 437,
     "failed_calls": 6,
     "from_cache": 0,
-    "tokens_in": 493419,
-    "tokens_out": 55324,
-    "cost_usd": 0.050919
+    "tokens_in": 498943,
+    "tokens_out": 56819,
+    "cost_usd": 0.052549
    },
    "conversation": {
-    "calls": 78,
+    "calls": 83,
     "failed_calls": 0,
     "from_cache": 0,
-    "tokens_in": 282749,
-    "tokens_out": 23504,
-    "cost_usd": 0.040027
+    "tokens_in": 297780,
+    "tokens_out": 24922,
+    "cost_usd": 0.042239
    },
    "lead": {
-    "calls": 97,
+    "calls": 99,
     "failed_calls": 0,
     "from_cache": 0,
-    "tokens_in": 155328,
-    "tokens_out": 20661,
-    "cost_usd": 0.025863
+    "tokens_in": 157857,
+    "tokens_out": 21106,
+    "cost_usd": 0.026339
    },
    "market-voice": {
     "calls": 52,
@@ -423,28 +431,28 @@
     "cost_usd": 0.000999
    },
    "outreach": {
-    "calls": 66,
-    "failed_calls": 8,
+    "calls": 69,
+    "failed_calls": 9,
     "from_cache": 0,
-    "tokens_in": 99165,
-    "tokens_out": 6526,
-    "cost_usd": 0.012909
+    "tokens_in": 103118,
+    "tokens_out": 6824,
+    "cost_usd": 0.0134
    },
    "pilot": {
-    "calls": 5,
+    "calls": 7,
     "failed_calls": 0,
     "from_cache": 0,
-    "tokens_in": 3539,
-    "tokens_out": 1221,
-    "cost_usd": 0.000964
+    "tokens_in": 4919,
+    "tokens_out": 1630,
+    "cost_usd": 0.001307
    },
    "research": {
-    "calls": 51,
+    "calls": 53,
     "failed_calls": 0,
     "from_cache": 16,
-    "tokens_in": 35876,
-    "tokens_out": 6595,
-    "cost_usd": 0.006885
+    "tokens_in": 37930,
+    "tokens_out": 6983,
+    "cost_usd": 0.007285
    }
   }
  },
@@ -2084,6 +2092,20 @@
    "answered_by": {
     "claude-haiku-5.5": 66,
     "glm-5.3-flash": 13
+   }
+  },
+  "second-20261226T184025-live": {
+   "purpose": "second product",
+   "calls": 19,
+   "failed_calls": 1,
+   "from_cache": 0,
+   "tokens_in": 30471,
+   "tokens_out": 4453,
+   "cost_usd": 0.00555,
+   "answered_by": {
+    "claude-haiku-5.5": 12,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 5
    }
   }
  }

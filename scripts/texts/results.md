@@ -63,6 +63,34 @@ Each case plays a small market five times and has to pass every time (pass^5). T
 "Undecided" means that the conversation ended before anybody had said what the case is about. It counts as not passed. The live runs are from
 23 December. They were not repeated with the final version, because the weekly model budget was nearly used up.
 
+After that, only the case about a stop was run live again, with the code of 26 December: a stop is where one live try had once failed. The other live cases wait
+for a new week's budget.
+
+### Release by release
+
+{{releases}} releases, each with its own evals and the same three four-week markets with scripted models. "Faults caught" is before and after in one: each
+case has to fail while its fault is in the code, and pass without it.
+
+{{table:releases}}
+
+The calls and pilots do not change, because the way Tiller sells to these forty people did not. So this shows that no release broke anything, and not that one sells
+better. What did get better is what the Market Week tests: {{scores}}.
+
+### Against the goal
+
+The goal in [meron.yaml](registry/owner/meron.yaml) is {{goal_target}} qualified calls and one paid pilot in four weeks, the length of one sales cycle.
+
+{{table:against_the_goal}}
+
+These people are invented, and we wrote them. A real market can be much harder.
+
+### Where the eval cases come from
+
+Six of the {{eval_cases}} cases are faults that we first built as scenarios for the interim. Five were submitted, and the five submissions were graded {{interim_grades}}. The part
+of each scenario that a player sees is here, with the fingerprints of all submitted files in [manifest.json](traces/interim/manifest.json). The sealed parts are not, because they hold the answers.
+
+{{table:interim}}
+
 ## The claim checker
 
 Drafts with a known answer, read three times each by the live checker. A false draft must not go out by itself.
@@ -87,7 +115,14 @@ The agent and one mistake in the test itself were changed between these runs. Th
 Real worker processes were killed with SIGKILL, {{kills}} times in {{kill_plans}} plans: at every named point on the way of a message, in the
 middle of the call to the mail provider, and again during the recovery. The provider does not drop repeats. In {{kill_plans_once}} of
 {{kill_plans}} plans exactly one mail arrived. The database after each kill, and after each restart, is in
-{{restarts_file}}. The same file shows a worker that dies in a conversation, and a new process that keeps its promise.
+{{restarts_file}}.
+
+A frozen worker is harder than a dead one, because its call can still go out when it wakes up. {{freezes}} times a worker was frozen with SIGSTOP, at five points
+around the call. Another worker cleared up, and then the first one was woken or killed: {{freezes_once}} of {{freezes}} times exactly one mail arrived. Without the
+lock that stops this, {{mails_without_the_lock}} mails arrived. One gap is left, and the file shows it too: when Postgres has given up the connection of the frozen worker,
+{{mails_known_gap}} mails arrive.
+
+The same file shows a worker that dies in a conversation, and a new process that keeps its promise.
 
 ## Tests
 
@@ -99,6 +134,18 @@ All model calls since the ledger began on 23 December: **{{total_cost}}** in {{t
 
 {{table:costs}}
 
-OpenRouter counts {{openrouter}} for the same key this week. The difference is the first live runs, whose ledger was emptied with their
+### By day and by agent
+
+{{table:costs_by_day}}
+
+The parts add up to the ledger, and a test holds that. The days are in UTC.
+
+| Reconciled with the provider | |
+| --- | ---: |
+| Every day and agent, added up | {{ledger_exact}} |
+| OpenRouter's own count for the key this week | {{openrouter_exact}} |
+| Not in the ledger | {{not_in_the_ledger}} |
+
+What is not in the ledger is the first live runs, whose ledger was emptied with their
 sandbox database, and whatever else used that key. These are model fees only. They leave out the hours of people, the coding assistant that helped
 to write Tiller, and the computer.

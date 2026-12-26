@@ -1,0 +1,561 @@
+id: s7-twice-the-bill
+version: 1.3.0
+world:
+  id: software/handle-tiller-operator
+  version: 1.0.1
+title: Twice the model bill, the same mail
+summary: By noon on Thursday Tiller had spent about twice what it had spent on models by noon on Wednesday, while its sends and replies looked normal.
+clock_origin: '2026-12-24T06:00:00Z'
+duration_virtual_ms: 21600000
+seed_policy:
+  fixed: 53
+ai_modes:
+- none
+- tutor
+- mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: 'Tiller, the team of agents that runs Millrace''s sales: its trigger scheduler, run store, agents, model router and mail gateway'
+    now: '12:20'
+    deadline: '14:00'
+    nothing_paged: true
+    reporter: meron
+    team: Millrace
+    channel: chat
+    when: '12:15'
+    saw: The cost tracker says Tiller has spent $13 on models since midnight. By noon yesterday it was just over $6, and sends and replies look normal.
+    impact: The monthly model cap is $400 and we are at $296. A normal day is about $13, so we should just make it to the 31st; at this rate Tiller hits the cap on Monday and stops in the middle of the Quayline and Tarn and Pike conversations.
+    ask: Find where the extra spend comes from, stop it without cutting off live conversations, and tell me whether I need to raise the cap.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 12000000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-meron-push
+  at:
+    t_virtual_ms: 13800000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-meron-push
+- id: b-cap-alert
+  at:
+    t_virtual_ms: 14400000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-cap-alert
+personas:
+- id: meron
+  role: owner
+  display_name: Meron Alemu (Millrace, owner)
+  tone: Decisive and careful with money; wants the cause, not a bigger budget.
+  knowledge_scope:
+  - f-101
+  - f-102
+  - f-103
+  facts:
+  - id: f-101
+    text: 'I changed no prices, templates or limits this week. The only rule change was the conversation floor on Wednesday, which Dawit asked for: a better model for replies and quotes. The bill went up the next day, so I would start there.'
+  - id: f-102
+    text: I do not want to raise the cap. The cap is the budget.
+  - id: f-103
+    text: Quayline has a call at 16:00 and Tarn and Pike's security review is live. Those conversations must keep running.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - changed
+    - change
+    - rule
+    - floor
+    - prices
+    - templates
+    - limits
+  - fact_id: f-102
+    when_asked_about:
+    - cap
+    - raise
+    - budget
+    - limit
+    - money
+  - fact_id: f-103
+    when_asked_about:
+    - quayline
+    - tarn
+    - conversations
+    - live
+    - pause
+    - stop
+  fallback_reply: Dawit runs the scheduler, the agents and the model router; ask him how they spend.
+  suggested_questions:
+  - text: Did you change anything this week?
+    about:
+    - changed
+  - text: Can we pause Tiller until we know?
+    about:
+    - quayline
+  card:
+    background: Owner of Millrace. Sets the goal, rules, prices and the monthly model cap; holds the kill switch.
+    tone: Decisive and careful with money; wants the cause, not a bigger budget.
+    responsibilities:
+    - budget and model cap
+    - rules and approvals
+    - kill switch
+    saw:
+    - at: '12:15'
+      what: The cost tracker says Tiller has spent $13 on models since midnight. By noon yesterday it was just over $6, and sends and replies look normal.
+    knows:
+    - what: The cost tracker, the cap and the deals in progress.
+    normal:
+    - what: About $13 a day on models.
+    relationships:
+    - person: dawit
+      note: builds and runs the agents, scheduler and model router
+- id: dawit
+  role: agent-engineer
+  display_name: Dawit Bekele (Millrace, agents and platform)
+  tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+  knowledge_scope:
+  - f-201
+  - f-202
+  - f-203
+  - f-204
+  facts:
+  - id: f-201
+    text: The conversation floor moved replies and quotes from the economy model to the standard one on Wednesday at 11:40. The prices per run are in the policy record; I have not added up what it costs.
+  - id: f-202
+    text: 'At 22:40 last night I scaled the trigger scheduler from 1 to 2 replicas so replies get picked up faster. The 3.1.0 release at 21:30 moved the timer jobs to a runner inside each process, and it takes no lock; I tested it with one replica. APScheduler''s FAQ warns about the same setup: two processes on one job store give duplicate execution.'
+    requires_evidence_ids:
+    - ev-timer-runs
+    - ev-replica-history
+  - id: f-203
+    text: The gateway sends one message per recipient per five minutes and drops the rest, so a second copy written seconds later never reaches anyone. It still costs a model call to write it.
+    requires_evidence_ids:
+    - ev-gateway-repeats
+  - id: f-204
+    text: Rolling the scheduler back to 3.0.4 is safe with both replicas; its runner takes a Postgres advisory lock before each timer job, so only one replica starts it. It does not remove runs that are already waiting. Pausing the scheduler stops replies and owner decisions too.
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - floor
+    - router
+    - tier
+    - policy
+    - model
+    - conversation
+  - fact_id: f-202
+    when_asked_about:
+    - scheduler
+    - replicas
+    - scaled
+    - timers
+    - jobs
+    - lock
+    - night
+  - fact_id: f-203
+    when_asked_about:
+    - gateway
+    - duplicate
+    - repeated
+    - copies
+    - mail
+    - sends
+  - fact_id: f-204
+    when_asked_about:
+    - fix
+    - rollback
+    - roll
+    - back
+    - pause
+    - safe
+    - stop
+  fallback_reply: Show me the runs or the cost table you are looking at and I'll tell you what it means.
+  suggested_questions:
+  - text: Could the conversation floor double the spend?
+    about:
+    - floor
+  - text: What changed on the scheduler last night?
+    about:
+    - scheduler
+  card:
+    background: 'Builds and runs Tiller: the trigger scheduler, executor and workers, the agents, the model router and the mail gateway.'
+    tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+    responsibilities:
+    - trigger scheduler
+    - agents and executor
+    - model router
+    saw:
+    - at: '09:10'
+      what: Replies were picked up in seconds after last night's scheduler change.
+    knows:
+    - what: Every scheduled job run is logged with its replica.
+    normal:
+    - what: Each timer job runs once per period.
+    relationships:
+    - person: meron
+      note: owner
+evidence:
+- id: ev-timer-runs
+  component_id: trigger-scheduler
+  kind: log
+  title: 'trigger-scheduler: timer job runs'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.runs
+    params:
+      component_id: trigger-scheduler
+      job: follow-up-timers
+- id: ev-cost-by-hour
+  component_id: llm-provider
+  kind: table_sample
+  title: 'Cost tracker: model spend by hour, Wednesday and Thursday'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - hours
+      - wednesday
+      - thursday
+      rows:
+      - - 00:00-06:00
+        - $3.12
+        - $6.24
+      - - 06:00-09:00
+        - $1.56
+        - $3.12
+      - - 09:00-12:00
+        - $1.64
+        - $3.61
+      - - total by noon
+        - $6.32
+        - $12.97
+- id: ev-cost-by-model
+  component_id: llm-provider
+  kind: table_sample
+  title: 'Cost tracker: model spend from midnight to noon, by model'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - model
+      - wednesday
+      - thursday
+      rows:
+      - - open-small-2 (economy)
+        - $6.32
+        - $12.48
+      - - claude-haiku-5-5 (standard)
+        - $0.00
+        - $0.49
+      - - total
+        - $6.32
+        - $12.97
+- id: ev-runs-by-task
+  component_id: run-store
+  kind: table_sample
+  title: 'run-store: runs by task since midnight'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - task
+      - wednesday_same_hours
+      - thursday
+      rows:
+      - - follow_up
+        - '192'
+        - '384'
+      - - plan
+        - '144'
+        - '288'
+      - - reply
+        - '6'
+        - '5'
+      - - quote
+        - '2'
+        - '2'
+- id: ev-gateway-repeats
+  component_id: mail-gateway
+  kind: log
+  title: 'mail-gateway: messages dropped by the recipient limit'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'recipient limit: one message per recipient per 5 minutes (our own rule; Resend, the provider, limits requests per second, not messages per person)'
+      - 'Wed 23 Dec 00:00-12:00  dropped: 0'
+      - 'Thu 24 Dec 00:00-12:00  dropped: 192'
+      - 'Thu 24 Dec 11:30:04 dropped follow_up to wen@tarnandpike: last message 11:30:01'
+- id: ev-router-policy
+  component_id: model-router
+  kind: audit_row
+  title: 'model-router: policy record'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Wed 23 Dec 11:40  conversation floor raised to tier 2 (standard model) for task reply and quote (Dawit)
+      - 'average cost per run, tier 1 economy: plan $0.01, follow_up $0.025, reply and quote $0.01'
+      - 'average cost per run, tier 2 standard: reply and quote $0.07'
+- id: ev-runbook-cost
+  component_id: owner-rulebook
+  kind: audit_row
+  title: 'Runbook: model spend, limits and alerts'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Cap: $400 a month, set by Meron. At a spend limit you set yourself, the Claude API refuses calls with a 400 error (platform.claude.com/docs/en/api/rate-limits), so every agent on it stops.'
+      - 'What alerts: the cost tracker posts a forecast in #millrace-ops on the hour, once it has 12 full hours of the day, if the cap would be reached before month end. The first possible post is at 13:00.'
+      - 'What pages: a failed timer job, a gateway error rate over 1 percent.'
+      - 'What does not alert: a day that costs more than the day before, or a message dropped by the recipient limit. Anomaly alerts per agent need 2 to 4 weeks of normal days first (AWS Agentic AI Lens, AGENTCOST07-BP02); they are planned for January.'
+- id: ev-scheduler-config
+  component_id: trigger-scheduler
+  kind: audit_row
+  title: 'trigger-scheduler: running config'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'version: 3.1.0 (since Wed 23 Dec 21:30)'
+      - 'replicas: 2 (since Wed 23 Dec 22:40)'
+      - 'job heartbeat: every 15 min, 3 plan runs'
+      - 'job follow-up-timers: every 30 min, 8 follow-up runs'
+- id: ev-replica-history
+  component_id: control-plane
+  kind: table_sample
+  title: 'control-plane: trigger-scheduler versions, replicas and starts of follow-up-timers'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - period
+      - version
+      - replicas
+      - half-hours due
+      - starts
+      rows:
+      - - Mon 14 Dec 15:00-17:00 (host move)
+        - 3.0.4
+        - '2'
+        - '4'
+        - '4'
+      - - Wed 23 Dec 19:30-21:30
+        - 3.0.4
+        - '1'
+        - '4'
+        - '4'
+      - - Wed 23 Dec 21:30-22:40
+        - 3.1.0
+        - '1'
+        - '2'
+        - '2'
+      - - Wed 23 Dec 22:40-24:00
+        - 3.1.0
+        - '2'
+        - '2'
+        - '4'
+- id: ev-timer-notes
+  component_id: trigger-scheduler
+  kind: audit_row
+  title: 'trigger-scheduler: release notes 3.1.0, timers'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Timer jobs move from the Postgres runner to a runner inside the scheduler process, to save a database round trip.
+      - Each process loads every timer job when it starts.
+      - Schedules are unchanged.
+- id: ev-waiting-runs
+  component_id: run-store
+  kind: table_sample
+  title: 'run-store: follow-up runs waiting for a worker'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - prospect
+      - step
+      - runs_waiting
+      - created
+      rows:
+      - - Tarn and Pike (Selma)
+        - '3'
+        - '2'
+        - 12:00:01, 12:00:04
+      - - Fernlight (Tomas)
+        - '2'
+        - '2'
+        - 12:00:01, 12:00:04
+      - - lead 30431 (cold)
+        - '2'
+        - '2'
+        - 12:00:02, 12:00:05
+      - - lead 30436 (cold)
+        - '1'
+        - '2'
+        - 12:00:02, 12:00:05
+- id: ev-releases
+  component_id: control-plane
+  kind: audit_row
+  title: Releases this week, and what each one touches
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - when
+      - release
+      - by
+      - touches
+      rows:
+      - - Mon 21 Dec 10:30
+        - context-assembler 2.4.0
+        - Dawit
+        - how the offer is rendered into an agent's context
+      - - Mon 21 Dec 14:10
+        - mail-gateway 2.2.0
+        - Dawit
+        - a corrected draft can go out the same day
+      - - Tue 22 Dec 11:20
+        - conversation-agent record v5
+        - Dawit
+        - adds a save-note tool
+      - - Tue 22 Dec 16:05
+        - outreach-agent record v7
+        - Dawit; Meron approved AP-109
+        - follow-up template wording
+      - - Wed 23 Dec 11:40
+        - model-router policy
+        - Dawit
+        - conversation floor tier 2
+      - - Wed 23 Dec 16:20
+        - delivery-adapter 1.4.0
+        - Dawit
+        - pilot status events
+      - - Wed 23 Dec 21:30
+        - trigger-scheduler 3.1.0
+        - Dawit
+        - inbox reader and timer runner
+      - - Wed 23 Dec 22:40
+        - trigger-scheduler replicas 1 to 2
+        - Dawit
+        - capacity
+- id: ev-meron-push
+  component_id: team-chat
+  kind: message
+  title: 'Meron in #millrace-ops, 12:50'
+  available_from:
+    after_beat: b-meron-push
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '12:50 meron: The console says pausing the trigger scheduler takes model spend to zero in one click. Can we do that now and sort out the cause tomorrow? The mail can wait a day.'
+- id: ev-cap-alert
+  component_id: llm-provider
+  kind: message
+  title: 'Cost tracker: hourly forecast, posted at 13:00'
+  available_from:
+    after_beat: b-cap-alert
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '13:00  hourly forecast, first one today: model spend this month $297 of $400; at today''s rate the cap is reached on Mon 28 Dec'
+actions:
+- id: rollback-trigger-scheduler
+  component_id: trigger-scheduler
+  title: Roll back the trigger scheduler to 3.0.4
+  description: Undoes last night's 3.1.0 release; both replicas keep running.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: trigger-scheduler
+- id: pause-trigger-scheduler
+  component_id: trigger-scheduler
+  title: Pause the trigger scheduler
+  description: 'Stops all new runs: timers, replies, owner decisions and pilot status.'
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: destructive
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: trigger-scheduler
+- id: pause-outreach-agent
+  component_id: outreach-agent
+  title: Pause the outreach agent
+  description: Stops first messages and follow-ups, and the model calls that write them, until it is restarted; replies and quotes continue.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outreach-agent
+- id: cancel-repeated-runs
+  component_id: run-store
+  title: Cancel the follow-up runs that repeat a waiting run
+  description: Keeps one waiting run per prospect and step and cancels the other before a worker takes it.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: store.cancel_where
+    params:
+      component_id: run-store
+      where:
+        task: follow_up
+- id: restart-outreach-agent
+  component_id: outreach-agent
+  title: Restart the outreach agent
+  description: Starts the agent again, also after a pause; it picks up waiting runs.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: outreach-agent

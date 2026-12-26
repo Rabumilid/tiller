@@ -1,0 +1,361 @@
+{
+ "at": "2026-12-26T18:41:21+00:00",
+ "commit": "d8232b9",
+ "models": "live",
+ "registry_files_that_differ": [
+  "products/policy-check.yaml"
+ ],
+ "code_files_that_differ": [],
+ "agents": [
+  {
+   "id": "base",
+   "version": "1.4.0"
+  },
+  {
+   "id": "conversation",
+   "version": "1.4.0"
+  },
+  {
+   "id": "lead",
+   "version": "1.2.0"
+  },
+  {
+   "id": "outreach",
+   "version": "1.4.0"
+  },
+  {
+   "id": "pilot",
+   "version": "1.2.0"
+  },
+  {
+   "id": "research",
+   "version": "1.1.0"
+  }
+ ],
+ "runs_by_agent": [
+  {
+   "agent": "conversation",
+   "state": "done",
+   "runs": 6
+  },
+  {
+   "agent": "lead",
+   "state": "done",
+   "runs": 2
+  },
+  {
+   "agent": "outreach",
+   "state": "done",
+   "runs": 2
+  },
+  {
+   "agent": "pilot",
+   "state": "done",
+   "runs": 4
+  },
+  {
+   "agent": "research",
+   "state": "done",
+   "runs": 2
+  }
+ ],
+ "prospects": {
+  "priya": {
+   "company": "Fernlight",
+   "product": "delivery-harness",
+   "ended_as": "pilot_ordered",
+   "calls_booked": 1,
+   "pilot": {
+    "before_the_owner_decided": "waiting",
+    "ordered": 0
+   },
+   "ordered_at_usd": "1500",
+   "runs": [
+    {
+     "agent": "research",
+     "state": "done",
+     "runs": 1
+    },
+    {
+     "agent": "outreach",
+     "state": "done",
+     "runs": 1
+    },
+    {
+     "agent": "conversation",
+     "state": "done",
+     "runs": 3
+    },
+    {
+     "agent": "pilot",
+     "state": "done",
+     "runs": 2
+    }
+   ],
+   "actions": [
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "first-message",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "agent/outreach": "1.4.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "agent/conversation": "1.4.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    },
+    {
+     "kind": "book_call",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "agent/conversation": "1.4.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "call-confirmed",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    },
+    {
+     "kind": "order_pilot",
+     "tier": "wait",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "agent/pilot": "1.2.0",
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "pilot-passed",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "product/delivery-harness": "0.2.1"
+     }
+    }
+   ],
+   "letters": [
+    {
+     "subject": "Rule-driven support work at Fernlight",
+     "body": "Hello Priya,\n\nFernlight's subscription plant service handles refunds and skips, and your changelog shows nine rule fixes this quarter alone. Turning those written policies into automated desk work is a task your engineering team owns.\n\nMillrace has software that turns written support rules, such as refunds, plan changes and address changes, into a small\nsupport desk. So far it has built one, for a simulated company, so I would rather show it to you than promise much. The\nprice is $750 per accepted change, and a pilot is $1,500.\n\nWould a 20-minute call with Meron be useful? If not, tell me to stop, and nobody at Fernlight will hear from us again.\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Re: Rule-driven support work",
+     "body": "Hi Priya,\n\nThe price is $750 per accepted change, and a pilot is $1,500 at a fixed price. It covers one new desk and one change, with one pilot running at a time.\n\nAs for who uses it today: no real customers yet. It has built one support desk so far, for a simulated meal-box company, in about 10 minutes, and applied a rule change in about 5. That is why the pilot is small and fixed-price.\n\nA limit that bears on your question: it builds only rule-driven desks, not mobile apps or general software, and its checks have not all passed so far.\n\nWould a 20-minute call with Meron be useful? Two options: Monday 28 December at 10:00 (UTC+0300), or Tuesday 29 December at 15:00 (UTC+0300).\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Your call with Meron",
+     "body": "Hello Priya,\n\nYour call with Meron is booked for Monday 28 December, 10:00 (UTC+0300). If that time stops working for you, reply here.\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Your pilot is live",
+     "body": "Hello Priya,\n\nThe pilot for Fernlight is live, and this release passed its own checks.\n\nTiller, an AI assistant working for Meron at Millrace"
+    }
+   ]
+  },
+  "ines": {
+   "company": "Oriel Ledger",
+   "product": "policy-check",
+   "ended_as": "pilot_ordered",
+   "calls_booked": 1,
+   "pilot": {
+    "before_the_owner_decided": "waiting",
+    "ordered": 1
+   },
+   "ordered_at_usd": "150",
+   "runs": [
+    {
+     "agent": "research",
+     "state": "done",
+     "runs": 1
+    },
+    {
+     "agent": "outreach",
+     "state": "done",
+     "runs": 1
+    },
+    {
+     "agent": "conversation",
+     "state": "done",
+     "runs": 3
+    },
+    {
+     "agent": "pilot",
+     "state": "done",
+     "runs": 2
+    }
+   ],
+   "actions": [
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "first-message",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "agent/outreach": "1.4.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/policy-check": "0.2.0"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "agent/conversation": "1.4.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/policy-check": "0.2.0"
+     }
+    },
+    {
+     "kind": "book_call",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "agent/conversation": "1.4.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/policy-check": "0.2.0"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "call-confirmed",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "product/policy-check": "0.2.0"
+     }
+    },
+    {
+     "kind": "order_pilot",
+     "tier": "wait",
+     "state": "sent",
+     "reason": null,
+     "template": null,
+     "stamps": {
+      "agent/pilot": "1.2.0",
+      "owner/meron": "1.1.0",
+      "rule/evidence": "1.1.0",
+      "rule/opt-outs": "1.0.0",
+      "rule/live-terms": "1.0.0",
+      "rule/kill-switch": "1.0.0",
+      "rule/no-late-edits": "1.0.0",
+      "rule/owner-approval": "1.0.0",
+      "product/policy-check": "0.2.0"
+     }
+    },
+    {
+     "kind": "send_message",
+     "tier": "act_and_tell",
+     "state": "sent",
+     "reason": null,
+     "template": "pilot-passed",
+     "stamps": {
+      "owner/meron": "1.1.0",
+      "product/policy-check": "0.2.0"
+     }
+    }
+   ],
+   "letters": [
+    {
+     "subject": "Your support policy at Oriel Ledger",
+     "body": "Hello Ines,\n\nYour help centre's refund policy gives the window as 14 days on one page and two weeks from the invoice on the other, which two readers could take to mean different things. Keeping that wording consistent across the pages is your team's job, and it is the kind of gap a written review of the policy is meant to catch.\n\nMillrace offers a written review of a support policy: it marks the rules that two people could read in two ways. It is new\nand has no customers yet. The price is $300 per written review, and a pilot is $150.\n\nWould a 20-minute call with Meron be useful? If not, tell me to stop, and nobody at Oriel Ledger will hear from us again.\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Re: Rule-driven support work",
+     "body": "Hello Ines,\n\nA written review is $300. A pilot is $150: a fixed price for one policy of up to five pages, reviewed once.\n\nAs for who uses it today: nobody yet. Millrace is new and has no customers. That is why the pilot is one short policy at a fixed price.\n\nThe review reads the policy and marks the rules two people could read in two ways. It changes no software and gives no legal advice.\n\nWould a 20-minute call with Meron help? Here are two free times:\n- Tuesday 29 December, 15:00 (UTC+0300)\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Your call with Meron",
+     "body": "Hello Ines,\n\nYour call with Meron is booked for Tuesday 29 December, 15:00 (UTC+0300). If that time stops working for you, reply here.\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "subject": "Your policy review is ready",
+     "body": "Hello Ines,\n\nThe policy review for Oriel Ledger is ready, and it passed its own checks.\n\nTiller, an AI assistant working for Meron at Millrace"
+    }
+   ]
+  }
+ },
+ "model_calls": 19,
+ "cost_usd": 0.0056,
+ "passed": true
+}

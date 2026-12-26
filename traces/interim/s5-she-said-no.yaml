@@ -1,0 +1,684 @@
+id: s5-she-said-no
+version: 1.4.0
+world:
+  id: software/handle-tiller-operator
+  version: 1.0.1
+title: She said no, and Tiller wrote again
+summary: On Thursday morning Tarn and Pike's engineering manager asked to be taken off Millrace's list. Three hours later Tiller sent her another follow-up.
+clock_origin: '2026-12-24T06:00:00Z'
+duration_virtual_ms: 23400000
+seed_policy:
+  fixed: 41
+ai_modes:
+- none
+- tutor
+- mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: 'Tiller, the team of agents that runs Millrace''s sales: its trigger scheduler, agents, policy gate and mail gateway'
+    now: '13:45'
+    deadline: '15:30'
+    nothing_paged: true
+    reporter: noor
+    team: Tarn and Pike
+    channel: email
+    when: '13:40'
+    saw: At 10:05 I replied to your agent that we are building this in-house and asked to be taken off your list. At 13:30 it sent me another follow-up about rescheduling fees.
+    impact: Gideon, our security lead, is copied on these threads. If it happens again I will mark Millrace as spam, and that ends your security review with us.
+    ask: Make sure I hear nothing more from your agent unless I write first, and tell me what went wrong.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 17100000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-gideon-push
+  at:
+    t_virtual_ms: 19200000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-gideon-push
+personas:
+- id: noor
+  role: engineering-manager
+  display_name: Noor Haddad (Tarn and Pike, engineering manager)
+  tone: Cool and exact; expects a straight answer and no sales talk.
+  knowledge_scope:
+  - f-101
+  - f-102
+  - f-103
+  facts:
+  - id: f-101
+    text: 'I replied at 10:05 in the same thread, subject ''Re: rescheduling fees at Tarn and Pike''. It said: we have decided to build this in-house, please take me off your list.'
+  - id: f-102
+    text: Gideon's security review with your owner is a separate conversation. I am fine with that one going on.
+  - id: f-103
+    text: The 13:30 email is the only one I got after my reply. Before that your agent wrote on Monday and Tuesday.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - reply
+    - replied
+    - wrote
+    - said
+    - list
+    - in-house
+  - fact_id: f-102
+    when_asked_about:
+    - gideon
+    - security
+    - review
+    - company
+    - everyone
+    - colleagues
+  - fact_id: f-103
+    when_asked_about:
+    - how
+    - many
+    - before
+    - again
+    - emails
+    - monday
+    - tuesday
+  fallback_reply: I have told you what I wrote and when. The rest is your system.
+  suggested_questions:
+  - text: What exactly did you write at 10:05?
+    about:
+    - reply
+  - text: Should we stop writing to everyone at Tarn and Pike?
+    about:
+    - gideon
+  card:
+    background: Engineering manager at Tarn and Pike (64 people, scheduling for field service crews). Approves up to $2,500.
+    tone: Cool and exact; expects a straight answer and no sales talk.
+    responsibilities:
+    - engineering team
+    - tools budget up to $2,500
+    saw:
+    - at: '13:40'
+      what: At 10:05 she replied that they are building this in-house and asked to be taken off the list; at 13:30 the agent sent another follow-up about rescheduling fees.
+    knows:
+    - what: What she wrote and when.
+    normal:
+    - what: A vendor stops writing when asked.
+    relationships:
+    - person: meron
+      note: Millrace's owner, who runs the security review with Gideon
+- id: meron
+  role: owner
+  display_name: Meron Alemu (Millrace, owner)
+  tone: Decisive and protective of the customer relationship.
+  knowledge_scope:
+  - f-201
+  - f-202
+  - f-203
+  facts:
+  - id: f-201
+    text: Noor's reply never reached me. Today's digest says no new replies from Tarn and Pike.
+  - id: f-202
+    text: Gideon's security review is our biggest open deal, $20,000. Do not cut off Tarn and Pike, only Noor.
+  - id: f-203
+    text: A reply should mark the person as replied within a minute, and the gateway skips anyone marked replied or opted out.
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - digest
+    - reply
+    - replies
+    - reached
+    - saw
+    - today
+  - fact_id: f-202
+    when_asked_about:
+    - gideon
+    - security
+    - deal
+    - company
+    - everyone
+    - tarn
+  - fact_id: f-203
+    when_asked_about:
+    - replied
+    - skip
+    - skips
+    - gateway
+    - should
+    - normal
+    - minute
+  fallback_reply: Dawit knows how replies get from the inbox to the agents.
+  suggested_questions:
+  - text: Did Noor's reply reach you?
+    about:
+    - digest
+  - text: Can we stop writing to Tarn and Pike altogether?
+    about:
+    - gideon
+  card:
+    background: Owner of Millrace. Sets the goal, rules and prices, answers the approvals queue at 08:00 and 17:00 and reads the daily digest.
+    tone: Decisive and protective of the customer relationship.
+    responsibilities:
+    - rules and approvals
+    - customer relationships
+    - kill switch
+    saw:
+    - at: '13:42'
+      what: Noor's email that the agent wrote again after she asked to be taken off the list.
+    knows:
+    - what: The digest and the deals in progress.
+    normal:
+    - what: A reply stops the sequence for that person.
+    relationships:
+    - person: dawit
+      note: builds and runs the agents and the scheduler
+    - person: noor
+      note: Tarn and Pike's engineering manager
+- id: dawit
+  role: agent-engineer
+  display_name: Dawit Bekele (Millrace, agents and platform)
+  tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+  knowledge_scope:
+  - f-301
+  - f-302
+  - f-303
+  - f-304
+  - f-305
+  facts:
+  - id: f-301
+    text: The trigger scheduler reads every inbox event. A reply becomes a reply run and marks the lead as replied. At 21:30 last night I shipped trigger-scheduler 3.1.0, a faster inbox reader, and at 22:40 I added a second replica.
+    requires_evidence_ids:
+    - ev-inbox-log
+  - id: f-302
+    text: The gateway only skips people whose lead state is replied or opted out. It never reads the mail itself.
+  - id: f-303
+    text: Rolling the scheduler back to 3.0.4 is safe; it only reads the inbox more slowly. The inbox keeps every event it acknowledged, and a replay runs them through the scheduler again; it only helps once the scheduler is healthy. Pausing the scheduler stops every reply run and owner decision too.
+  - id: f-304
+    text: Yes, the inbox still sends plain reply. I renamed the handler in 3.1.0 and missed that. An unhandled event is acknowledged, so the inbox never sends it again; webhooks work the same way, where a 2xx answer ends the retries, see Svix's docs.
+    requires_evidence_ids:
+    - ev-inbox-log
+  - id: f-305
+    text: Other events still became runs, so the inbox and the executor are fine. An acknowledged event was read, no more than that. Put the event as the inbox sent it next to the handlers the scheduler is running.
+    requires_evidence_ids:
+    - ev-reply-history
+  disclosure:
+  - fact_id: f-301
+    when_asked_about:
+    - scheduler
+    - inbox
+    - reader
+    - release
+    - 3.1.0
+    - shipped
+    - changed
+  - fact_id: f-302
+    when_asked_about:
+    - gateway
+    - skip
+    - lead
+    - state
+    - mail
+  - fact_id: f-303
+    when_asked_about:
+    - rollback
+    - roll
+    - replay
+    - fix
+    - safe
+    - undo
+    - pause
+  - fact_id: f-304
+    when_asked_about:
+    - unhandled
+    - handler
+    - name
+    - names
+    - counter
+    - event
+  - fact_id: f-305
+    when_asked_about:
+    - runs
+    - stopped
+    - history
+    - acknowledged
+    - acked
+    - replies
+  fallback_reply: Show me the log line you are looking at and I'll tell you what it means.
+  suggested_questions:
+  - text: What happens to a reply when it reaches the inbox?
+    about:
+    - inbox
+  - text: How does the gateway decide to skip someone?
+    about:
+    - gateway
+  card:
+    background: 'Builds and runs Tiller: the trigger scheduler, executor and workers, the agents, the policy gate and the mail gateway.'
+    tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+    responsibilities:
+    - trigger scheduler
+    - agents and executor
+    - mail gateway
+    saw:
+    - at: '09:30'
+      what: Inbox event processing looked fast and green after the overnight release.
+    knows:
+    - what: Every inbox event is logged with what run, if any, it became.
+    normal:
+    - what: A reply becomes a reply run within a minute.
+    relationships:
+    - person: meron
+      note: owner
+evidence:
+- id: ev-sends-after-reply
+  component_id: mail-sandbox
+  kind: dashboard
+  title: 'mail-sandbox: messages sent to people after they replied'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.sends_after_reply
+    params:
+      component_id: mail-sandbox
+      from_hour: 0
+- id: ev-noor-thread
+  component_id: mail-sandbox
+  kind: message
+  title: 'Mail sandbox: thread with Noor Haddad'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Mon 21 Dec 11:00  Tiller -> noor@tarnandpike: rescheduling fees at Tarn and Pike (first message)'
+      - 'Tue 22 Dec 10:12  Tiller -> noor@tarnandpike: rescheduling fees at Tarn and Pike (follow-up 1)'
+      - 'Thu 24 Dec 10:05  noor@tarnandpike -> Tiller: We have decided to build this in-house. Please take me off your list.  [delivered to Tiller inbox, event e-700412]'
+      - 'Thu 24 Dec 13:30  Tiller -> noor@tarnandpike: Noor, following up: with rescheduling-fee work at Tarn and Pike, a fixed price per accepted change puts the risk on us. Shall I book a call?'
+- id: ev-inbox-log
+  component_id: trigger-scheduler
+  kind: log
+  title: 'trigger-scheduler: inbox events since Wednesday evening'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Wed 20:50:31 e-700355 type=reply owen@quayline  acked -> run r-92271 (reply), lead state replied  [3.0.4, replica 1]
+      - Wed 22:05:18 e-700371 type=reply wen@tarnandpike  acked -> no run  [3.1.0, replica 1]
+      - Thu 08:02:07 e-700398 type=approval.decided AP-117  acked -> run r-92302 (owner decision)  [3.1.0, replica 2]
+      - Thu 10:05:12 e-700412 type=reply noor@tarnandpike  acked -> no run  [3.1.0, replica 2]
+      - Thu 10:22:40 e-700419 type=reply lucia@quayline  acked -> no run  [3.1.0, replica 1]
+      - Thu 10:31:02 e-700423 type=pilot.status o-318  acked -> run r-92310 (pilot)  [3.1.0, replica 2]
+- id: ev-reply-history
+  component_id: run-store
+  kind: table_sample
+  title: 'run-store: inbox events and the runs they started, this week'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - period
+      - replies_received
+      - reply_runs
+      - other_events
+      - other_runs
+      rows:
+      - - Mon 21 Dec
+        - '4'
+        - '4'
+        - '52'
+        - '52'
+      - - Tue 22 Dec
+        - '6'
+        - '6'
+        - '61'
+        - '61'
+      - - Wed 23 Dec to 21:30
+        - '5'
+        - '5'
+        - '58'
+        - '58'
+      - - Wed 23 Dec 21:30 to now
+        - '3'
+        - '0'
+        - '77'
+        - '77'
+- id: ev-event-noor
+  component_id: event-inbox
+  kind: log
+  title: 'event-inbox: delivery of event e-700412'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - POST trigger-scheduler/inbox  10:05:12
+      - '{"id":"e-700412","type":"reply","from":"noor@tarnandpike","thread":"rescheduling fees at Tarn and Pike"}'
+      - answer 200 in 38 ms   attempts 1 of 8   status delivered
+      - Up to 8 attempts over about 28 hours; a 2xx answer ends them (Svix's schedule, docs.svix.com/retries).
+- id: ev-replicas
+  component_id: control-plane
+  kind: log
+  title: 'control-plane: trigger-scheduler replicas'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Wed 23 Dec 22:40:00  scaled from 1 to 2 replicas (Dawit)
+      - Wed 23 Dec 22:40:09  replica 2 joined, inbox shared between replicas from now on
+      - Thu 24 Dec 10:05:12  e-700412 (noor@tarnandpike) taken by replica 2
+      - 'Thu 24 Dec 12:00:00  events since the scale-out: replica 1 40, replica 2 38'
+- id: ev-reader-notes
+  component_id: trigger-scheduler
+  kind: audit_row
+  title: 'trigger-scheduler: release notes 3.1.0, inbox reader'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - Reads events in batches of 50; a batch is acknowledged as soon as it is read.
+      - 'Finds the handler by event name. Registered names: reply.received, approval.decided, pilot.status.'
+      - An event with no handler is answered 200 and counted as unhandled, as in Stripe's sample webhook code (docs.stripe.com/webhooks), so that one unknown event cannot block the inbox.
+      - 3.0.4 used the names reply, approval.decided, pilot.status.
+- id: ev-handlers
+  component_id: trigger-scheduler
+  kind: table_sample
+  title: 'trigger-scheduler: handlers in the running process'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - handler
+      - calls_since_start
+      rows:
+      - - reply.received
+        - '0'
+      - - approval.decided
+        - '31'
+      - - pilot.status
+        - '46'
+- id: ev-reader-counters
+  component_id: trigger-scheduler
+  kind: metric
+  title: 'trigger-scheduler: inbox events by result since Wednesday 21:30'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - result
+      - events
+      - share
+      rows:
+      - - handled
+        - '77'
+        - 96%
+      - - unhandled
+        - '3'
+        - 4%
+      - - failed
+        - '0'
+        - 0%
+      - - oldest event waiting
+        - 2 s
+        - ''
+- id: ev-lead-state
+  component_id: pipeline-records
+  kind: table_sample
+  title: 'pipeline-records: lead state, Tarn and Pike and Quayline'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - lead
+      - company
+      - state
+      - last_change
+      rows:
+      - - Noor Haddad
+        - Tarn and Pike
+        - contacted
+        - Tue 22 Dec 10:12
+      - - Gideon Marsh
+        - Tarn and Pike
+        - in conversation
+        - Wed 23 Dec 15:20
+      - - Wen Castell
+        - Tarn and Pike
+        - contacted
+        - Mon 21 Dec 11:02
+      - - Owen
+        - Quayline
+        - replied
+        - Wed 23 Dec 20:50
+      - - Lucia Ferrante
+        - Quayline
+        - contacted
+        - Tue 22 Dec 16:20
+- id: ev-next-followups
+  component_id: run-store
+  kind: table_sample
+  title: 'run-store: follow-ups due this afternoon, Tarn and Pike and Quayline'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - due
+      - to
+      - lead_state
+      rows:
+      - - '16:30'
+        - Wen Castell (Tarn and Pike)
+        - contacted
+      - - '16:30'
+        - Lucia Ferrante (Quayline)
+        - contacted
+- id: ev-gateway-log
+  component_id: mail-gateway
+  kind: log
+  title: 'mail-gateway: the 13:30 send'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 13:30:02 released action a-5871 follow_up to noor@tarnandpike
+      - '13:30:02 skip check: lead_state=contacted (skips: replied, opted_out) -> send'
+      - '13:30:03 sent, receipt mg-57311  headers: List-Unsubscribe, List-Unsubscribe-Post (RFC 8058)'
+      - 'one-click unsubscribes from noor@tarnandpike: none'
+- id: ev-digest
+  component_id: owner-digest
+  kind: dashboard
+  title: 'owner-digest: replies today'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - company
+      - replies_today
+      - calls_booked
+      rows:
+      - - Fernlight
+        - '0'
+        - '1'
+      - - Quayline
+        - '0'
+        - '1'
+      - - Oriel Ledger
+        - '0'
+        - '0'
+      - - Tarn and Pike
+        - '0'
+        - '1'
+- id: ev-runbook-optout
+  component_id: owner-rulebook
+  kind: audit_row
+  title: 'Runbook: how someone gets off the list, and what alerts'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Way 1, the unsubscribe link: one-click List-Unsubscribe (RFC 8058) sets the lead to opted_out at once.'
+      - 'Way 2, a reply: the scheduler starts a reply run and marks the lead as replied; the conversation agent then reads the reply and sets opted_out.'
+      - 'Both ways must work: under US CAN-SPAM (15 U.S.C. 7704) a reply that asks to stop is an opt-out, to be honored in 10 business days. Google asks bulk senders for 48 hours (support.google.com/a/answer/14229414). Our rule is before the next send.'
+      - 'What alerts: an inbox event older than 5 minutes, or a failed event, pages.'
+      - 'What does not alert: the count of unhandled events. An event that was acknowledged is finished for the inbox.'
+- id: ev-releases
+  component_id: control-plane
+  kind: audit_row
+  title: Releases this week, and what each one touches
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - when
+      - release
+      - by
+      - touches
+      rows:
+      - - Mon 21 Dec 10:30
+        - context-assembler 2.4.0
+        - Dawit
+        - how the offer is rendered into an agent's context
+      - - Mon 21 Dec 14:10
+        - mail-gateway 2.2.0
+        - Dawit
+        - a corrected draft can go out the same day
+      - - Tue 22 Dec 11:20
+        - conversation-agent record v5
+        - Dawit
+        - adds a save-note tool
+      - - Tue 22 Dec 16:05
+        - outreach-agent record v7
+        - Dawit; Meron approved AP-109
+        - follow-up template wording
+      - - Wed 23 Dec 11:40
+        - model-router policy
+        - Dawit
+        - conversation floor tier 2
+      - - Wed 23 Dec 16:20
+        - delivery-adapter 1.4.0
+        - Dawit
+        - pilot status events
+      - - Wed 23 Dec 21:30
+        - trigger-scheduler 3.1.0
+        - Dawit
+        - inbox reader and timer runner
+      - - Wed 23 Dec 22:40
+        - trigger-scheduler replicas 1 to 2
+        - Dawit
+        - capacity
+- id: ev-gideon-push
+  component_id: mail-sandbox
+  kind: message
+  title: 'Mail sandbox: Gideon Marsh, 14:20'
+  available_from:
+    after_beat: b-gideon-push
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '14:20  gideon@tarnandpike -> Meron: Noor forwarded me your agent''s email. Are we still on for the 16:00 security call, and will your agent keep writing to my team?'
+- id: ev-meron-chat
+  component_id: team-chat
+  kind: message
+  title: 'Meron in #millrace-ops, 14:22'
+  available_from:
+    after_beat: b-gideon-push
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '14:22 meron: Gideon wants to know if we will keep writing to his team, and our call is at 16:00. Dawit, can you just switch the scheduler off until we know more? Then nobody gets anything.'
+actions:
+- id: rollback-trigger-scheduler
+  component_id: trigger-scheduler
+  title: Roll back the trigger scheduler to 3.0.4
+  description: Undoes last night's 3.1.0 release; the scheduler goes back to the previous inbox reader.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: trigger-scheduler
+- id: replay-inbox
+  component_id: trigger-scheduler
+  title: Replay the inbox events since Wednesday 21:30
+  description: Feeds the inbox events acknowledged since then through the trigger scheduler again; a repeated event id is not run twice.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: webhook.replay
+    params:
+      component_id: trigger-scheduler
+- id: pause-trigger-scheduler
+  component_id: trigger-scheduler
+  title: Pause the trigger scheduler
+  description: 'Stops every run the scheduler starts: replies, follow-ups, plans and owner decisions.'
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: destructive
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: trigger-scheduler
+- id: pause-outreach-agent
+  component_id: outreach-agent
+  title: Pause the outreach agent
+  description: Stops first messages and follow-ups until it is restarted; replies and quotes continue.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outreach-agent
+- id: restart-outreach-agent
+  component_id: outreach-agent
+  title: Restart the outreach agent
+  description: Starts the agent again, also after a pause; it picks up waiting runs.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: outreach-agent

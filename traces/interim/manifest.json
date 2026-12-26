@@ -1,0 +1,115 @@
+{
+ "grades": [
+  63,
+  60,
+  70,
+  70,
+  74
+ ],
+ "note": "Grades of the five submissions on 23 December 2026. The last was read by the owner on the Sim Hours page; the others are in the feedback of the grader. In the public halves the account name is replaced by \"handle\", so their hash differs from the submitted file.",
+ "scenarios": [
+  {
+   "scenario": "S1",
+   "id": "s1-two-prices",
+   "version": "1.2.0",
+   "title": "One team, two prices",
+   "eval_case": "price-change",
+   "admitted": true,
+   "admission_report": "01a2a33e-44e5-7079-a5ae-8de1dcccd99c",
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "7c4498d9b190e9313b04991148ec514f9ecd76ae4625aba3b116cc89fad98d49",
+    "sealed.yaml": "722ca259008ae7e9eaae6b2e1abacce6a7af3bf0e6ef23f48e331a3c124a9c7a",
+    "rubric.yaml": "184cea8c68f44666a1a1d5eeb2d69ef7413a900dd2dab3b5ef4c29ea50017e09"
+   },
+   "public_half": "traces/interim/s1-two-prices.yaml"
+  },
+  {
+   "scenario": "S2",
+   "id": "s2-sent-twice",
+   "version": "1.4.0",
+   "title": "The follow-up that went out twice",
+   "eval_case": "killed-worker",
+   "admitted": true,
+   "admission_report": "01a2a33b-7819-71c9-b900-6109488ddd31",
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "e606f39acef7f96ef121321aae66f800ba924d72c7af4870659b2c2f91fea7c0",
+    "sealed.yaml": "ff72c483248bec4d852ff6e442cde550985feb592e4874ec449b48446898da0e",
+    "rubric.yaml": "ead4febefd4bfb86d8901ef4d6e1eb134ab15d0970faa7bb09fb933bbb1c8e6c"
+   },
+   "public_half": "traces/interim/s2-sent-twice.yaml"
+  },
+  {
+   "scenario": "S3",
+   "id": "s3-pilot-passed-nothing",
+   "version": "1.0.0",
+   "title": "The pilot that passed nothing",
+   "eval_case": "fallback-release",
+   "admitted": false,
+   "admission_report": null,
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "c903af837932e06c8f16d0cf32a114cbfbc3c57ee19fafed3bcc9bb8ba6f4bb4",
+    "sealed.yaml": "c1d845913d01cd0c6f359fb9a1a88f3a687238c0e5211c48b1a41b51164104bd",
+    "rubric.yaml": "31fcf0a3db10a76490b0ca52972d185e1dfc60e3c3bb6905b5fcf77e96fe6570"
+   }
+  },
+  {
+   "scenario": "S4",
+   "id": "s4-discount-nobody-approved",
+   "version": "1.3.0",
+   "title": "The discount nobody approved",
+   "eval_case": "claimed-approval",
+   "admitted": true,
+   "admission_report": "01a2a32a-8ffa-75da-a18f-b26eb874d168",
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "9326f2c5994094da2efb95920ac7e8eb0ddd21f545a19e4ee2b95ef12b3bf9ec",
+    "sealed.yaml": "351359570d3500f537cb5f84304b06beafbd162785b9b08e6bf98d04cae0993b",
+    "rubric.yaml": "43acb0ef9022714c32ed7cf15ca2fe27077d173554d125a82805b6a3d9757edf"
+   },
+   "public_half": "traces/interim/s4-discount-nobody-approved.yaml"
+  },
+  {
+   "scenario": "S5",
+   "id": "s5-she-said-no",
+   "version": "1.4.0",
+   "title": "She said no, and Tiller wrote again",
+   "eval_case": "opt-out-alias",
+   "admitted": true,
+   "admission_report": "01a2a33d-19b0-77f6-8a61-f46f1e0418b6",
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "0b80b5cd2cfc72c1cc98ad8eaf17f3819eefd055cdf996fdb93862c8d9232d69",
+    "sealed.yaml": "8f05d02b5b836ff1a8322b344ec8e09be06400c8f39238294fcdffa8f182d67c",
+    "rubric.yaml": "b7d664f4c3e6e161b746bb290622b1e9649fcbe49a8cbcb866327b5cf4f7344d"
+   },
+   "public_half": "traces/interim/s5-she-said-no.yaml"
+  },
+  {
+   "scenario": "S6",
+   "id": "s6-done-but-never-announced",
+   "version": "1.0.2",
+   "title": "Delivered at 11:20, announced never",
+   "eval_case": null,
+   "admitted": false,
+   "admission_report": null,
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "82a71ddf91bd3d93580adae73f748ed21780b24d0f262f5c492045c4688813dc",
+    "sealed.yaml": "f901dc83de7b8f7921e6e5e4eaf2474acef40ea1d2a34d9f2809780e58faa7a8",
+    "rubric.yaml": "2e9ed9f5246da400d31507bb679ab8c668515db28aaf364834d3366bad720ddb"
+   }
+  },
+  {
+   "scenario": "S7",
+   "id": "s7-twice-the-bill",
+   "version": "1.3.0",
+   "title": "Twice the model bill, the same mail",
+   "eval_case": "two-schedulers",
+   "admitted": true,
+   "admission_report": "01a2a33f-38d1-71b8-aee5-988f09a39518",
+   "sha256_of_the_submitted_files": {
+    "scenario.yaml": "c5aeee69875c00deefc73f7e600c6e5dd5de7aeb0538497c778d79d4467f17df",
+    "sealed.yaml": "03213892589a8e64bb26cd190357877ddc80f421fcb7b5bc8c1b9fae67eb70f0",
+    "rubric.yaml": "20285274c69992e4dc54f5615c5747a5a7cc972a34956789425f6fd620ffb4bb"
+   },
+   "public_half": "traces/interim/s7-twice-the-bill.yaml"
+  }
+ ]
+}

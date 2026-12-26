@@ -37,7 +37,7 @@ from the registry.
 
 ## What survives a restart
 
-[20261226T042453.json](../traces/restarts/20261226T042453.json) holds 27 plans in which real worker processes were killed, with the database after each kill and after the restart. The
+[20261226T183731.json](../traces/restarts/20261226T183731.json) holds 28 plans in which real worker processes were killed, with the database after each kill and after the restart. The
 part called `memory` shows a worker that promised a template for 29 December, saved its notes, and was killed. A new process
 was then asked for the day. It saw the notes and the promise in the database, and answered:
 

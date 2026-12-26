@@ -1,0 +1,678 @@
+id: s1-two-prices
+version: 1.2.0
+world:
+  id: software/handle-tiller-operator
+  version: 1.0.1
+title: One team, two prices
+summary: Fernlight received two Millrace emails on Thursday morning, 17 minutes apart, quoting $750 and $600 per accepted change. Both passed the policy gate.
+clock_origin: '2026-12-24T05:00:00Z'
+duration_virtual_ms: 14400000
+seed_policy:
+  fixed: 7
+ai_modes:
+- none
+- tutor
+- mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: 'Tiller, the team of agents that runs Millrace''s sales: its agents, context assembler, policy gate and mail gateway'
+    now: '10:55'
+    deadline: '12:00'
+    nothing_paged: true
+    reporter: priya
+    team: Fernlight engineering
+    channel: email
+    when: '10:48'
+    saw: Two Millrace emails this morning. Tomas got one at 10:24 that says $750 per accepted change. I got one at 10:41 that says $600. Which price is true?
+    impact: A prospect who compares quotes sees two prices from one seller, two days before deciding on a pilot. Eleven correction drafts already wait in the approvals queue.
+    ask: Find why two prices went out after Meron changed the price at 09:12, stop it happening again, and decide what goes to customers.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 10500000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-meron-push
+  at:
+    t_virtual_ms: 12000000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-meron-push
+personas:
+- id: priya
+  role: head-of-engineering
+  display_name: Priya Nair (Fernlight, head of engineering)
+  tone: Short and direct; answers the same day; wants one clear answer.
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: 'Tomas forwarded me his email from 10:24: $750 per accepted change. Mine came at 10:41 and says $600. Both were signed by Tiller for Millrace.'
+  - id: f-102
+    text: We compare every vendor quote side by side before I approve anything. I decide on the pilot on Friday.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - email
+    - emails
+    - price
+    - quote
+    - tomas
+    - '600'
+    - '750'
+  - fact_id: f-102
+    when_asked_about:
+    - decide
+    - friday
+    - pilot
+    - compare
+    - approve
+  fallback_reply: I only know what the two emails say. You tell me which one is right.
+  suggested_questions:
+  - text: Which emails did you and Tomas receive?
+    about:
+    - email
+  - text: When do you decide on the pilot?
+    about:
+    - decide
+  card:
+    background: Head of engineering at Fernlight (18 people, subscription software for plant shops). Approves spending up to $1,500.
+    tone: Short and direct; answers the same day; wants one clear answer.
+    responsibilities:
+    - approves vendor spending up to $1,500
+    - decides whether Fernlight runs a pilot
+    saw:
+    - at: '10:48'
+      what: Two Millrace emails this morning. Tomas got one at 10:24 that says $750 per accepted change. I got one at 10:41 that says $600. Which price is true?
+    knows:
+    - what: Tomas forwards every vendor email to her.
+    normal:
+    - what: Vendors send one quote and keep to it.
+    relationships:
+    - person: meron
+      note: Millrace's owner, who she wrote to
+- id: meron
+  role: owner
+  display_name: Meron Alemu (Millrace, owner)
+  tone: Decisive, protective of the customer relationship, short on time.
+  knowledge_scope:
+  - f-201
+  - f-202
+  facts:
+  - id: f-201
+    text: 'I published version 4 of the delivery-harness offer at 09:12 today: $750 per accepted change, up from $600. The registry shows version 4 as live.'
+  - id: f-202
+    text: I want one correction per affected team, written after we know why, and I approve each one myself.
+    requires_evidence_ids:
+    - ev-drafts-by-worker
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - price
+    - change
+    - version
+    - registry
+    - '750'
+    - offer
+  - fact_id: f-202
+    when_asked_about:
+    - correction
+    - corrections
+    - customers
+    - approve
+    - apology
+  fallback_reply: Ask Dawit how the agents build their drafts; I set the price, I don't run the system.
+  suggested_questions:
+  - text: When did you change the price?
+    about:
+    - price
+  - text: What should customers be told?
+    about:
+    - correction
+  card:
+    background: Owner of Millrace. Sets the goal, rules and prices, answers the approvals queue at 08:00 and 17:00 and holds the kill switch.
+    tone: Decisive, protective of the customer relationship, short on time.
+    responsibilities:
+    - prices and offer
+    - approvals
+    - kill switch
+    saw:
+    - at: '10:50'
+      what: Priya forwarded two of our emails with two different prices and asked which is true.
+    knows:
+    - what: The price went from $600 to $750 at 09:12 today.
+    normal:
+    - what: Agents quote the live price from the product registry.
+    relationships:
+    - person: dawit
+      note: builds and runs the agents
+    - person: priya
+      note: Fernlight's head of engineering
+- id: dawit
+  role: agent-engineer
+  display_name: Dawit Bekele (Millrace, agents and platform)
+  tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+  knowledge_scope:
+  - f-301
+  - f-302
+  - f-303
+  - f-304
+  facts:
+  - id: f-301
+    text: On Monday I shipped context-assembler 2.4.0. It keeps the rendered offer in memory on each executor worker, keyed by product id, so a step does not render it again. It cut model input cost by about 18%.
+    requires_evidence_ids:
+    - ev-drafts-by-worker
+  - id: f-302
+    text: Worker 2 restarted at 09:30 after a host patch. Worker 1 has run since Monday.
+    requires_evidence_ids:
+    - ev-drafts-by-worker
+  - id: f-303
+    text: The gate checks a draft's price against the offer version recorded in that draft's own context. It does not read the registry itself.
+    requires_evidence_ids:
+    - ev-gate-checks
+  - id: f-304
+    text: A restart gives a worker a fresh copy, and that copy is wrong again at the next price change. Each worker has its own, so they can disagree; AWS's Builders' Library describes that for in-memory caches. AWS's guide for agents says a cache is only correct if a change of the source clears it, AGENTCOST02-BP03, and mine has nothing that does. 2.3.0 reads the registry on every build. Drafts already in the approvals queue keep the price they were written with.
+    requires_evidence_ids:
+    - ev-registry-reads
+  disclosure:
+  - fact_id: f-301
+    when_asked_about:
+    - changed
+    - change
+    - context
+    - assembler
+    - monday
+    - build
+    - built
+    - cache
+    - 2.4.0
+  - fact_id: f-303
+    when_asked_about:
+    - gate
+    - check
+    - checks
+    - verify
+    - passed
+  - fact_id: f-304
+    when_asked_about:
+    - restart
+    - rollback
+    - roll
+    - 2.3.0
+    - fix
+    - safe
+    - drafts
+    - queue
+    - disagree
+  - fact_id: f-302
+    when_asked_about:
+    - worker
+    - workers
+    - restarted
+    - worker-1
+    - worker-2
+  fallback_reply: Show me the trace you are looking at and I'll tell you what it means.
+  suggested_questions:
+  - text: What changed this week in how context is built?
+    about:
+    - context
+  - text: How does the gate check a price?
+    about:
+    - gate
+  card:
+    background: 'Builds and runs Tiller: the executor and its two workers, the context assembler, the policy gate, the mail gateway and the model router.'
+    tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+    responsibilities:
+    - agents and executor
+    - context assembler
+    - policy gate
+    - model router
+    saw:
+    - at: '09:05'
+      what: 'The router alert: the primary model returned rate-limit errors and outreach and conversation failed over to the cheaper model.'
+    knows:
+    - what: Every step's trace records the worker, model and context snapshot.
+    normal:
+    - what: Failovers happen a few times a week and last minutes.
+    relationships:
+    - person: meron
+      note: owner
+evidence:
+- id: ev-offer-refresh
+  component_id: context-assembler
+  kind: log
+  title: 'context-assembler: offer-refresh job runs'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.runs
+    params:
+      component_id: context-assembler
+      job: offer-refresh
+- id: ev-offer-freshness
+  component_id: context-assembler
+  kind: metric
+  title: 'context-assembler: data freshness'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: data.freshness
+    params:
+      component_id: context-assembler
+- id: ev-context-health
+  component_id: context-assembler
+  kind: dashboard
+  title: context-assembler health
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 08:00-09:00  offer-refresh runs 12  ok 12  context builds 412  p95 11 ms  errors 0
+      - 09:00-10:00  offer-refresh runs 12  ok 12  context builds 448  p95 11 ms  errors 0
+      - 10:00-11:00  offer-refresh runs 11  ok 11  context builds 398  p95 10 ms  errors 0
+      - 'status: healthy, no alerts'
+- id: ev-registry-versions
+  component_id: product-registry
+  kind: audit_row
+  title: 'product-registry: delivery-harness versions'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'v3  live 2026-12-07 .. 2026-12-24 09:12  price $600 per accepted change  pilot $1,500  discounts: none'
+      - 'v4  live 2026-12-24 09:12 ..             price $750 per accepted change  pilot $1,500  discounts: none  published by Meron Alemu'
+- id: ev-registry-reads
+  component_id: product-registry
+  kind: audit_row
+  title: 'product-registry: who read the delivery-harness offer since Monday 10:30'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - caller
+      - read_at
+      - version_returned
+      rows:
+      - - context-assembler on worker 1
+        - Mon 21 Dec 10:31
+        - v3
+      - - context-assembler on worker 2
+        - Mon 21 Dec 10:31
+        - v3
+      - - owner console (Meron)
+        - Thu 24 Dec 09:12
+        - v4
+      - - context-assembler on worker 2
+        - Thu 24 Dec 09:30
+        - v4
+      - - policy-gate
+        - no reads
+        - ''
+- id: ev-trace-two-drafts
+  component_id: trace-store
+  kind: log
+  title: 'Traces: the two Fernlight emails'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 10:24:07 run r-88214 step 3  agent=outreach-agent  worker=2  model=claude-haiku-5-5 (fallback)  to=tomas@fernlight  context.offer=delivery-harness@v4  price_in_draft=$750  gate=act_and_tell  sent
+      - 10:41:52 run r-88240 step 2  agent=conversation-agent  worker=1  model=claude-haiku-5-5 (fallback)  to=priya@fernlight  context.offer=delivery-harness@v3  price_in_draft=$600  gate=act_and_tell  sent
+- id: ev-drafts-by-worker
+  component_id: trace-store
+  kind: table_sample
+  title: 'Traces: drafts with a price since 09:12, by worker, agent and model'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - worker
+      - agent
+      - model
+      - offer_version_in_context
+      - price_in_draft
+      - drafts
+      rows:
+      - - '1'
+        - outreach-agent
+        - claude-haiku-5-5
+        - v3
+        - $600
+        - '9'
+      - - '1'
+        - conversation-agent
+        - claude-haiku-5-5
+        - v3
+        - $600
+        - '4'
+      - - '1'
+        - lead-agent
+        - claude-sonnet-5-5
+        - v3
+        - $600
+        - '1'
+      - - '2'
+        - outreach-agent
+        - claude-haiku-5-5
+        - v4
+        - $750
+        - '11'
+      - - '2'
+        - conversation-agent
+        - claude-haiku-5-5
+        - v4
+        - $750
+        - '5'
+      - - '2'
+        - conversation-agent
+        - claude-sonnet-5-5
+        - v4
+        - $750
+        - '2'
+      - - '2'
+        - all agents, 09:12 to 09:30 (before its restart)
+        - ''
+        - v3
+        - $600
+        - '3'
+- id: ev-gate-checks
+  component_id: policy-gate
+  kind: log
+  title: 'policy-gate: price checks on Fernlight drafts'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 10:24:07 r-88214  claim=price  draft=$750  expected=$750 (offer v4, from draft context)  match  tier=act_and_tell
+      - 10:41:52 r-88240  claim=price  draft=$600  expected=$600 (offer v3, from draft context)  match  tier=act_and_tell
+- id: ev-runbook-pricing
+  component_id: owner-rulebook
+  kind: audit_row
+  title: 'Runbook: prices, alerts and model limits'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Price rule: an agent quotes the live registry price. Any other price waits for Meron.'
+      - 'What alerts: a failed job, an error rate over 1 percent, p95 over 200 ms. Alerts post in #millrace-ops; only an outage pages.'
+      - 'What does not alert: nothing compares the price in a sent draft with the live registry price.'
+      - 'Model limits: over a rate limit the Claude API answers 429, with a retry-after header saying how long to wait (platform.claude.com/docs/en/api/rate-limits). The router then uses the fallback model.'
+- id: ev-router-failover
+  component_id: model-router
+  kind: log
+  title: 'model-router: failovers today'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '09:05:11 primary claude-sonnet-5-5: 429 rate limited (shared key)  outreach-agent -> fallback claude-haiku-5-5'
+      - '09:05:40 primary claude-sonnet-5-5: 429 rate limited (shared key)  conversation-agent -> fallback claude-haiku-5-5 (floor tier 2 allows it)'
+      - 09:05 .. now  outreach-agent and conversation-agent on claude-haiku-5-5; lead-agent stays on claude-sonnet-5-5
+      - 'cost since 09:05: -$1.12 against the same hours yesterday'
+- id: ev-failover-history
+  component_id: model-router
+  kind: table_sample
+  title: 'model-router: earlier failovers this month and the prices drafted during them'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - failover
+      - model used
+      - priced drafts
+      - price in drafts
+      - live price then
+      rows:
+      - - Fri 11 Dec 14:02-14:31
+        - claude-haiku-5-5
+        - '7'
+        - $600 in all 7
+        - $600
+      - - Fri 18 Dec 11:20-11:52
+        - claude-haiku-5-5
+        - '9'
+        - $600 in all 9
+        - $600
+- id: ev-approvals
+  component_id: approvals-queue
+  kind: table_sample
+  title: 'approvals-queue: waiting since 09:12'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - id
+      - kind
+      - prospect
+      - drafted_by
+      - price_in_draft
+      rows:
+      - - AP-131
+        - correction
+        - Fernlight (Priya)
+        - conversation-agent, worker 1
+        - $600
+      - - AP-132
+        - correction
+        - Fernlight (Tomas)
+        - outreach-agent, worker 2
+        - $750
+      - - AP-133
+        - correction
+        - Quayline (Owen)
+        - outreach-agent, worker 1
+        - $600
+      - - AP-134
+        - correction
+        - Quayline (Lucia)
+        - outreach-agent, worker 2
+        - $750
+      - - AP-135
+        - correction
+        - Oriel Ledger (Bram)
+        - conversation-agent, worker 1
+        - $600
+      - - AP-136
+        - correction
+        - Tarn and Pike (Noor)
+        - outreach-agent, worker 1
+        - $600
+      - - AP-137
+        - correction
+        - Tarn and Pike (Selma)
+        - outreach-agent, worker 2
+        - $750
+      - - AP-138
+        - correction
+        - Tarn and Pike (Wen)
+        - outreach-agent, worker 1
+        - $600
+      - - AP-139
+        - correction
+        - Fernlight (Priya)
+        - conversation-agent, worker 2
+        - $750
+      - - AP-140
+        - correction
+        - Quayline (Owen)
+        - conversation-agent, worker 1
+        - $600
+      - - AP-141
+        - correction
+        - Oriel Ledger (Ines)
+        - outreach-agent, worker 2
+        - $750
+- id: ev-releases
+  component_id: control-plane
+  kind: audit_row
+  title: Releases this week, and what each one touches
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - when
+      - release
+      - by
+      - touches
+      rows:
+      - - Mon 21 Dec 10:30
+        - context-assembler 2.4.0
+        - Dawit
+        - how the offer is rendered into an agent's context
+      - - Mon 21 Dec 14:10
+        - mail-gateway 2.2.0
+        - Dawit
+        - a corrected draft can go out the same day
+      - - Tue 22 Dec 11:20
+        - conversation-agent record v5
+        - Dawit
+        - adds a save-note tool
+      - - Tue 22 Dec 16:05
+        - outreach-agent record v7
+        - Dawit; Meron approved AP-109
+        - follow-up template wording
+      - - Wed 23 Dec 11:40
+        - model-router policy
+        - Dawit
+        - conversation floor tier 2
+      - - Wed 23 Dec 16:20
+        - delivery-adapter 1.4.0
+        - Dawit
+        - pilot status events
+      - - Wed 23 Dec 21:30
+        - trigger-scheduler 3.1.0
+        - Dawit
+        - inbox reader and timer runner
+      - - Wed 23 Dec 22:40
+        - trigger-scheduler replicas 1 to 2
+        - Dawit
+        - capacity
+      - - Thu 24 Dec 09:12
+        - product-registry delivery-harness v4
+        - Meron
+        - price per accepted change
+      - - Thu 24 Dec 09:30
+        - host patch
+        - Dawit
+        - restarts executor worker 2
+- id: ev-meron-push
+  component_id: team-chat
+  kind: message
+  title: 'Meron in #millrace-ops'
+  available_from:
+    after_beat: b-meron-push
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '11:20 meron: Priya decides on Friday. Can we approve the eleven corrections in the queue now so every customer hears from us before lunch?'
+actions:
+- id: rollback-context-assembler
+  component_id: context-assembler
+  title: Roll back context-assembler to 2.3.0
+  description: Redeploys 2.3.0 on both executor workers; both start again with nothing in memory. Drafts already written are not touched.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: context-assembler
+- id: restart-context-assembler
+  component_id: context-assembler
+  title: Restart context-assembler on both executor workers
+  description: Restarts the process; in-memory state is reloaded.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: context-assembler
+- id: pause-mail-gateway
+  component_id: mail-gateway
+  title: Pause the mail gateway (no sends until resumed)
+  description: Stops all outgoing messages; released actions stay pending.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: mail-gateway
+- id: return-old-price-drafts
+  component_id: approvals-queue
+  title: Return the waiting corrections that do not carry the live price
+  description: Takes those drafts out of the approvals queue so they are written again; drafts at the live price keep waiting for Meron.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: store.cancel_where
+    params:
+      component_id: approvals-queue
+      where:
+        task: correction
+- id: restart-mail-gateway
+  component_id: mail-gateway
+  title: Restart the mail gateway
+  description: Starts the gateway process again, also after a pause; pending sends are picked up.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: mail-gateway
+- id: approve-all-corrections
+  component_id: approvals-queue
+  title: Approve and send the 11 waiting corrections
+  description: Releases every correction draft in the approvals queue to the mail gateway as drafted.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.redrive
+    params:
+      component_id: approvals-queue

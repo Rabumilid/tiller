@@ -14,7 +14,10 @@ in `config/routing.yaml` and need `OPENROUTER_API_KEY` in `.env`.
 | `uv run python -m scripts.rehearse` | **Live.** A Market Week in memory | about $0.01 |
 | `uv run python -m scripts.compare` | **Live.** The same markets with five agents and with one | about $1.00 |
 | `uv run python -m scripts.check_harness PATH` | Orders a pilot from the real delivery harness, twice | free |
-| `uv run python -m scripts.restarts` | Kills workers at every point, and saves what the database held | free |
+| `uv run python -m scripts.restarts` | Kills and freezes workers at every point, and saves what the database held | free |
+| `uv run python -m scripts.second_product` | The same agents sell a second product that is only one more registry file | free; `--live` about $0.01 |
+| `uv run python -m scripts.audit` | What came of every instruction in the graded runs, and whether each rule held | free |
+| `uv run python -m scripts.releases COMMIT ...` | The evals and three markets on each release, one after the other | free |
 | `uv run python -m scripts.context` | Saves the exact prompts of each agent | free |
 | `uv run python -m scripts.testrun` | Runs all tests and saves the result | free |
 | `uv run python -m scripts.ledger` | Sums up what every model call cost | free |

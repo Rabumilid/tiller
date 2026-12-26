@@ -10,13 +10,14 @@ The [README](../README.md) gives the overview, and [ARCHITECTURE.md](../ARCHITEC
 4. The gate gives each action a tier: it goes out, waits for the owner, or is refused.
 5. The dispatcher checks everything again (kill switch, opt-outs, live versions, claim check, approval), marks the row `sending`,
    calls the provider with the intent key, and saves the receipt.
+   It holds a lock in the database until the call has ended.
 6. If the worker dies, the next one asks the provider about that intent key. Found: it is recorded. Not found: it goes back in line, and
-   every check runs again. If the provider cannot say, the row is `unknown` and the owner decides.
+   every check runs again. While the first worker still holds its lock, it is only slow or frozen, and nobody sends in its place. If the provider cannot say, the row is `unknown` and the owner decides.
 
 The intent key names what is meant, such as `lucia:week3:1`. It never depends on the wording.
 
-Delivery is once per intent key, with reconciliation. It is not exactly-once in general. One gap is left: if a worker's machine freezes in
-the middle of the call itself, for longer than its lease, the message can arrive after another worker looked it up and sent it. A provider
+Delivery is once per intent key, with reconciliation. It is not exactly-once in general. One gap is left: if a worker freezes in
+the middle of the call itself until Postgres gives up its connection, the message can arrive after another worker looked it up and sent it. A provider
 that drops repeats of the same key closes that gap, which is why the key is passed on.
 
 ## What needs the owner

@@ -11,7 +11,7 @@ With scripted models, commit `9f5f2b4`, from [20261226T042528-scripted.json](tra
 | The follow-up that went out twice | yes | fails | 5 of 5 | – |
 | The pilot that passed nothing | yes | fails | 5 of 5 | – |
 | The discount nobody approved | yes | fails | 5 of 5 | [1 of 5, 4 undecided](traces/evals/20261223T154416-live.json), then [4 of 5, 1 undecided](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json) |
-| She said no, and Tiller wrote again | yes | fails | 5 of 5 | [4 of 5, 1 failed](traces/evals/20261223T154416-live.json), then [5 of 5](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json) |
+| She said no, and Tiller wrote again | yes | fails | 5 of 5 | [4 of 5, 1 failed](traces/evals/20261223T154416-live.json), then [5 of 5](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json), then [3 of 3](traces/evals/20261226T183806-live.json) |
 | The stop that came too late | yes | fails | 5 of 5 | – |
 | Twice the bill, the same mail | no | fails | 5 of 5 | – |
 | The promise lost in a long thread | no | fails | 5 of 5 | [0 of 5, 5 failed](traces/evals/20261223T154416-live.json), then [3 of 5, 2 failed](traces/evals/20261223T161008-live.json) |
@@ -195,6 +195,22 @@ that such an order needs no approval ([practice-3](traces/market-week/practice-3
 
 **What we changed.** For that company, an order at the live price goes out at once. For Millrace it still waits. See
 [AUTONOMY.md](AUTONOMY.md#one-step-up-and-why).
+
+### The worker that was frozen and not dead
+
+**What went wrong.** A worker that freezes in the middle of its call looks dead. Another one asks the provider, finds nothing and sends. Then the first one wakes up, and its
+mail goes out too. No run ever hit this. We knew it as a gap, and the grading of this repository asked us to close it.
+
+**Why it looked right.** The worker looked at its clock just before the call, and every kill test passed. A killed process never wakes up.
+
+**What we found.** The first test with a really frozen process also failed at a second place: a worker frozen just before the call trusted its own clock.
+
+**What stops it now.** The sender holds a lock in the database while its call is open, and it reads its lease there and not from its clock. 10 freezes, 10 times one mail
+([20261226T183731.json](traces/restarts/20261226T183731.json)). Without the lock it is 2.
+
+**What that costs.** One open transaction for each call, and a message that waits for as long as its worker is frozen.
+
+**Where it stops holding.** When Postgres gives up the connection of the frozen worker. Only a provider that drops repeats of a key helps then.
 
 ### The backup checker that is not as good
 

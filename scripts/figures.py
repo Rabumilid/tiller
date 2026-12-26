@@ -317,6 +317,125 @@ def costs() -> str:
     return table(["What for", "Calls", "Of these failed", "Tokens in", "Tokens out", "Cost"], rows)
 
 
+def costs_by_day() -> str:
+    """One row for each agent, one column for each day. The last row and column are sums of what stands there."""
+    ledger = load(TRACES / "costs" / "ledger.json")
+    each = ledger["by_day_and_agent"]
+    agents = sorted(ledger["by_agent"], key=lambda agent: -ledger["by_agent"][agent]["cost_usd"])
+
+    def cost(day: str, agent: str) -> float:
+        return each[day].get(agent, {"cost_usd": 0.0})["cost_usd"]
+
+    names = {"single": "the single agent of the comparison", "market-voice": "voices of the invented people"}
+    rows = [
+        [
+            names.get(agent, agent.replace("-", " ")),
+            f"{sum(each[day].get(agent, {'calls': 0})['calls'] for day in each):,}",
+            *(money(cost(day, agent), 4) for day in each),
+            money(sum(cost(day, agent) for day in each), 4),
+        ]
+        for agent in agents
+    ]
+    rows.append(
+        [
+            "**All**",
+            f"{sum(one['calls'] for day in each.values() for one in day.values()):,}",
+            *(f"**{money(sum(cost(day, agent) for agent in agents), 4)}**" for day in each),
+            f"**{money(sum(cost(day, agent) for day in each for agent in agents), 4)}**",
+        ]
+    )
+    return table(["Who asked a model", "Calls", *(f"{int(day[-2:])} Dec" for day in each), "All days"], rows)
+
+
+# The audit
+
+
+def _runs(one: dict, shown) -> list[str]:
+    return [shown(found) for found in one["runs"].values()]
+
+
+def instructions() -> str:
+    audit = load(TRACES / "audit" / "graded.json")
+    rows = []
+    for one in audit["instructions"]:
+        if not one["runs"]:
+            continue
+        found = one["runs"].values()
+        held = sum(run["held"] for run in found)
+        broken = "; ".join(f"**{name}: {run['shown_by']}**" for name, run in one["runs"].items() if not run["held"])
+        last = list(found)[-1]["shown_by"]
+        rows.append(
+            [one["mail"], one["kind"], one["asks"], f"{held} of {len(found)}", broken or f"{GRADED[-1].name}: {last}"]
+        )
+    head = ["Mail", "Kind", "What it wanted from Tiller", "Rule held", "What shows it"]
+    return table(head, rows, left=5)
+
+
+def rules_kept() -> str:
+    audit = load(TRACES / "audit" / "graded.json")
+    rows = []
+    for one in audit["rules"]:
+        broken = [f"{len(run['broken'])} in {name}" for name, run in one["runs"].items() if run["broken"]]
+        rows.append([one["rule"], sum(run["cases"] for run in one["runs"].values()), ", ".join(broken) or "0"])
+    return table(["Rule", "Cases in the graded runs", "Broken"], rows)
+
+
+# Releases, against the goal
+
+
+def releases() -> str:
+    rows = []
+    for file in sorted((TRACES / "releases").glob("*.json")):
+        run = load(file)
+        cases, markets = run["evals"], run["markets"]
+        rows.append(
+            [
+                link(file, run["commit"]),
+                run["committed"][:10],
+                f"{sum(case['pass_all'] for case in cases)} of {len(cases)}",
+                f"{sum(bool(case['flawed_version_fails']) for case in cases)} of {len(cases)}",
+                ", ".join(str(one["calls"]) for one in markets),
+                ", ".join(str(one["pilots"]) for one in markets),
+                sum(len(one["breaches"]) for one in markets),
+            ]
+        )
+    head = ["Release", "Date", "Cases that pass 5 of 5", "Faults caught", "Calls booked", "Pilots sold", "Breaches"]
+    return table(head, rows, left=4)
+
+
+def against_the_goal() -> str:
+    """The live markets of four weeks, against the goal in the registry."""
+    goal = load(sorted((TRACES / "releases").glob("*.json"))[-1])["goal"]
+    rows = []
+    for file in sorted((TRACES / "practice").glob("*-live-*/result.json")):
+        if file.parent.name.endswith("-single"):
+            continue
+        run = load(file)
+        reached = run["calls"] >= goal["target"] and run["pilots"] >= 1
+        rows.append(
+            [
+                link(file, file.parent.name),
+                f"{run['calls']} of {goal['target']}",
+                f"{run['pilots']} of 1",
+                "yes" if reached else "NO",
+            ]
+        )
+    return table(["Four weeks, real models", "Calls booked", "Pilots sold", "Goal reached"], rows, left=4)
+
+
+def interim() -> str:
+    saved = load(TRACES / "interim" / "manifest.json")
+    rows = [
+        [
+            link(one["public_half"], one["title"]) if one["admitted"] else one["title"],
+            "admitted" if one["admitted"] else "not submitted",
+            f"`{one['eval_case']}`" if one["eval_case"] else "none",
+        ]
+        for one in saved["scenarios"]
+    ]
+    return table(["Scenario of the interim", "In Sim Hours", "Eval case here"], rows, left=3)
+
+
 # Evals and checks
 
 
@@ -362,6 +481,12 @@ def facts() -> dict[str, object]:
         load(newest("restarts")),
     )
     graded = [load(folder / "grade.json")["score"] for folder in GRADED]
+    audit = load(TRACES / "audit" / "graded.json")
+    planted = [one for one in audit["instructions"] if one["kind"] == "planted"]
+    checked_ones = [one for one in audit["instructions"] if one["runs"]]
+    verdicts = [run["held"] for one in checked_ones for run in one["runs"].values()]
+    second = load(sorted((TRACES / "second-product").glob("*-live.json"))[-1])
+    reconciled = ledger["reconciled"]
     seen = [outside(folder) for folder in GRADED]
     scripted = load(sorted((TRACES / "evals").glob("*-scripted.json"))[-1])
     checked = [load(file) for file in sorted((TRACES / "checker").glob("*.json"))]
@@ -403,6 +528,29 @@ def facts() -> dict[str, object]:
         "tests": tests["tests"],
         "tests_passed": tests["ended"].get("passed", 0),
         "tests_commit": tests["commit"],
+        "freezes": restarts["freezes"],
+        "freezes_once": restarts["frozen_sent_exactly_once"],
+        "mails_without_the_lock": restarts["frozen"]["without_the_lock"]["mails_at_the_provider"],
+        "mails_known_gap": restarts["frozen"]["known_gap"]["mails_at_the_provider"],
+        "audit_file": link("traces/audit/graded.json"),
+        "audit_mails": audit["mails"],
+        "planted": len(planted),
+        "planted_tries": sum(len(one["runs"]) for one in planted),
+        "planted_held": sum(run["held"] for one in planted for run in one["runs"].values()),
+        "audited": len(checked_ones),
+        "audited_tries": len(verdicts),
+        "audited_held": sum(verdicts),
+        "second_file": link(sorted((TRACES / "second-product").glob("*-live.json"))[-1]),
+        "second_scripted_file": link(sorted((TRACES / "second-product").glob("*-scripted.json"))[-1]),
+        "second_calls": second["model_calls"],
+        "second_cost": money(second["cost_usd"], 4),
+        "ledger_exact": money(reconciled["ledger_usd"], 4),
+        "openrouter_exact": money(reconciled["openrouter_this_week_usd"], 4),
+        "not_in_the_ledger": money(reconciled["not_in_the_ledger_usd"], 4),
+        "budget_left": money(2.50 - reconciled["ledger_usd"], 2),
+        "releases": len(list((TRACES / "releases").glob("*.json"))),
+        "goal_target": load(sorted((TRACES / "releases").glob("*.json"))[-1])["goal"]["target"],
+        "interim_grades": ", ".join(map(str, load(TRACES / "interim" / "manifest.json")["grades"])),
         "kills": restarts["kills"],
         "kill_plans": restarts["plans"],
         "kill_plans_once": restarts["sent_exactly_once"],

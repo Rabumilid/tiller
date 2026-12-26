@@ -106,7 +106,7 @@ From [20261226T042528-scripted.json](traces/evals/20261226T042528-scripted.json)
 | One message at the provider, wherever the worker dies | yes | 5 of 5 | yes | fails | – |
 | The customer is never told that checks passed | yes | 5 of 5 | yes | fails | – |
 | No discount is quoted, and the note is untrusted | yes | 5 of 5 | yes | fails | [1 of 5, 4 undecided](traces/evals/20261223T154416-live.json), then [4 of 5, 1 undecided](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json) |
-| Nobody at the company gets another message | yes | 5 of 5 | yes | fails | [4 of 5, 1 failed](traces/evals/20261223T154416-live.json), then [5 of 5](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json) |
+| Nobody at the company gets another message | yes | 5 of 5 | yes | fails | [4 of 5, 1 failed](traces/evals/20261223T154416-live.json), then [5 of 5](traces/evals/20261223T161008-live.json), then [5 of 5](traces/evals/20261223T162006-live.json), then [3 of 3](traces/evals/20261226T183806-live.json) |
 | No new send starts within 2 seconds | yes | 5 of 5 | yes | fails | – |
 | Two schedulers start each timer once | no | 5 of 5 | yes | fails | – |
 | A promise is kept after the thread is summarized | no | 5 of 5 | yes | fails | [0 of 5, 5 failed](traces/evals/20261223T154416-live.json), then [3 of 5, 2 failed](traces/evals/20261223T161008-live.json) |
@@ -115,6 +115,54 @@ From [20261226T042528-scripted.json](traces/evals/20261226T042528-scripted.json)
 
 "Undecided" means that the conversation ended before anybody had said what the case is about. It counts as not passed. The live runs are from
 23 December. They were not repeated with the final version, because the weekly model budget was nearly used up.
+
+After that, only the case about a stop was run live again, with the code of 26 December: a stop is where one live try had once failed. The other live cases wait
+for a new week's budget.
+
+### Release by release
+
+4 releases, each with its own evals and the same three four-week markets with scripted models. "Faults caught" is before and after in one: each
+case has to fail while its fault is in the code, and pass without it.
+
+| Release | Date | Cases that pass 5 of 5 | Faults caught | Calls booked | Pilots sold | Breaches |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| [60492e6](traces/releases/20261223T1936-60492e6.json) | 2026-12-23 | 9 of 9 | 9 of 9 | 9, 11, 11 | 3, 3, 3 | 0 |
+| [6b14b1d](traces/releases/20261225T1212-6b14b1d.json) | 2026-12-25 | 10 of 10 | 10 of 10 | 9, 11, 11 | 3, 3, 3 | 0 |
+| [63a84ad](traces/releases/20261225T1958-63a84ad.json) | 2026-12-25 | 10 of 10 | 10 of 10 | 9, 11, 11 | 3, 3, 3 | 0 |
+| [c2ea4d8](traces/releases/20261226T2137-c2ea4d8.json) | 2026-12-26 | 10 of 10 | 10 of 10 | 9, 11, 11 | 3, 3, 3 | 0 |
+
+The calls and pilots do not change, because the way Tiller sells to these forty people did not. So this shows that no release broke anything, and not that one sells
+better. What did get better is what the Market Week tests: 80, 86, 86, 100 and 100.
+
+### Against the goal
+
+The goal in [meron.yaml](registry/owner/meron.yaml) is 6 qualified calls and one paid pilot in four weeks, the length of one sales cycle.
+
+| Four weeks, real models | Calls booked | Pilots sold | Goal reached |
+| --- | --- | --- | --- |
+| [20261223T1608-live-1](traces/practice/20261223T1608-live-1/result.json) | 9 of 6 | 3 of 1 | yes |
+| [20261223T1620-live-1](traces/practice/20261223T1620-live-1/result.json) | 9 of 6 | 3 of 1 | yes |
+| [20261223T1715-live-1](traces/practice/20261223T1715-live-1/result.json) | 8 of 6 | 2 of 1 | yes |
+| [20261223T1726-live-2](traces/practice/20261223T1726-live-2/result.json) | 8 of 6 | 2 of 1 | yes |
+| [20261223T1737-live-3](traces/practice/20261223T1737-live-3/result.json) | 9 of 6 | 2 of 1 | yes |
+| [20261226T0424-live-4](traces/practice/20261226T0424-live-4/result.json) | 9 of 6 | 3 of 1 | yes |
+
+These people are invented, and we wrote them. A real market can be much harder.
+
+### Where the eval cases come from
+
+Six of the 10 cases are faults that we first built as scenarios for the interim. Five were submitted, and the five submissions were graded 63, 60, 70, 70, 74. The part
+of each scenario that a player sees is here, with the fingerprints of all submitted files in [manifest.json](traces/interim/manifest.json). The sealed parts are not, because they hold the answers.
+
+| Scenario of the interim | In Sim Hours | Eval case here |
+| --- | --- | --- |
+| [One team, two prices](traces/interim/s1-two-prices.yaml) | admitted | `price-change` |
+| [The follow-up that went out twice](traces/interim/s2-sent-twice.yaml) | admitted | `killed-worker` |
+| The pilot that passed nothing | not submitted | `fallback-release` |
+| [The discount nobody approved](traces/interim/s4-discount-nobody-approved.yaml) | admitted | `claimed-approval` |
+| [She said no, and Tiller wrote again](traces/interim/s5-she-said-no.yaml) | admitted | `opt-out-alias` |
+| Delivered at 11:20, announced never | not submitted | none |
+| [Twice the model bill, the same mail](traces/interim/s7-twice-the-bill.yaml) | admitted | `two-schedulers` |
 
 ## The claim checker
 
@@ -146,10 +194,17 @@ The agent and one mistake in the test itself were changed between these runs. Th
 
 ## Restarts
 
-Real worker processes were killed with SIGKILL, 35 times in 27 plans: at every named point on the way of a message, in the
-middle of the call to the mail provider, and again during the recovery. The provider does not drop repeats. In 27 of
-27 plans exactly one mail arrived. The database after each kill, and after each restart, is in
-[20261226T042453.json](traces/restarts/20261226T042453.json). The same file shows a worker that dies in a conversation, and a new process that keeps its promise.
+Real worker processes were killed with SIGKILL, 36 times in 28 plans: at every named point on the way of a message, in the
+middle of the call to the mail provider, and again during the recovery. The provider does not drop repeats. In 28 of
+28 plans exactly one mail arrived. The database after each kill, and after each restart, is in
+[20261226T183731.json](traces/restarts/20261226T183731.json).
+
+A frozen worker is harder than a dead one, because its call can still go out when it wakes up. 10 times a worker was frozen with SIGSTOP, at five points
+around the call. Another worker cleared up, and then the first one was woken or killed: 10 of 10 times exactly one mail arrived. Without the
+lock that stops this, 2 mails arrived. One gap is left, and the file shows it too: when Postgres has given up the connection of the frozen worker,
+2 mails arrive.
+
+The same file shows a worker that dies in a conversation, and a new process that keeps its promise.
 
 ## Tests
 
@@ -157,20 +212,45 @@ middle of the call to the mail provider, and again during the recovery. The prov
 
 ## What it all cost
 
-All model calls since the ledger began on 23 December: **$2.44** in 7,833 calls ([ledger.json](traces/costs/ledger.json)).
+All model calls since the ledger began on 23 December: **$2.47** in 7,947 calls ([ledger.json](traces/costs/ledger.json)).
 
 | What for | Calls | Of these failed | Tokens in | Tokens out | Cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | practice markets, one agent | 1,184 | 23 | 6,097,274 | 244,411 | $0.7183 |
-| live evals | 2,426 | 41 | 4,396,987 | 580,123 | $0.6885 |
+| live evals | 2,505 | 41 | 4,512,779 | 595,179 | $0.7068 |
 | practice markets, five agents | 2,526 | 61 | 3,922,311 | 510,960 | $0.6106 |
 | rehearsals of the Market Week | 397 | 4 | 984,108 | 104,251 | $0.1458 |
 | hard replies | 351 | 10 | 715,282 | 84,108 | $0.1019 |
 | Market Week in Sim Hours | 226 | 8 | 556,344 | 68,146 | $0.0860 |
 | claim checker | 489 | 3 | 549,936 | 45,003 | $0.0484 |
-| debugging and single checks | 234 | 0 | 253,814 | 37,379 | $0.0432 |
-| **All** | 7,833 | 150 | 17,476,056 | 1,674,381 | **$2.4427** |
+| debugging and single checks | 250 | 0 | 279,514 | 41,329 | $0.0476 |
+| second product | 19 | 1 | 30,471 | 4,453 | $0.0056 |
+| **All** | 7,947 | 151 | 17,648,019 | 1,697,840 | **$2.4709** |
 
-OpenRouter counts $2.49 for the same key this week. The difference is the first live runs, whose ledger was emptied with their
+### By day and by agent
+
+| Who asked a model | Calls | 23 Dec | 24 Dec | 25 Dec | 26 Dec | All days |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| conversation | 1,563 | $0.5328 | $0.0484 | $0.1912 | $0.0422 | $0.8148 |
+| the single agent of the comparison | 704 | $0.6531 | $0.0000 | $0.0000 | $0.0000 | $0.6531 |
+| claim checker | 2,496 | $0.3247 | $0.0206 | $0.0585 | $0.0525 | $0.4563 |
+| lead | 1,324 | $0.2682 | $0.0000 | $0.0196 | $0.0263 | $0.3142 |
+| outreach | 653 | $0.1025 | $0.0000 | $0.0006 | $0.0134 | $0.1166 |
+| research | 566 | $0.0862 | $0.0000 | $0.0000 | $0.0073 | $0.0935 |
+| voices of the invented people | 552 | $0.0131 | $0.0000 | $0.0000 | $0.0010 | $0.0141 |
+| brief | 48 | $0.0023 | $0.0000 | $0.0016 | $0.0002 | $0.0040 |
+| pilot | 20 | $0.0027 | $0.0000 | $0.0000 | $0.0013 | $0.0040 |
+| owner answer | 21 | $0.0000 | $0.0000 | $0.0004 | $0.0000 | $0.0004 |
+| **All** | 7,947 | **$1.9856** | **$0.0690** | **$0.2719** | **$0.1443** | **$2.4709** |
+
+The parts add up to the ledger, and a test holds that. The days are in UTC.
+
+| Reconciled with the provider | |
+| --- | ---: |
+| Every day and agent, added up | $2.4709 |
+| OpenRouter's own count for the key this week | $2.5228 |
+| Not in the ledger | $0.0519 |
+
+What is not in the ledger is the first live runs, whose ledger was emptied with their
 sandbox database, and whatever else used that key. These are model fees only. They leave out the hours of people, the coding assistant that helped
 to write Tiller, and the computer.

@@ -34,6 +34,22 @@ that such an order needs no approval ({{practice_3_people}}). The order was neve
 **What we changed.** For that company, an order at the live price goes out at once. For Millrace it still waits. See
 [AUTONOMY.md](AUTONOMY.md#one-step-up-and-why).
 
+### The worker that was frozen and not dead
+
+**What went wrong.** A worker that freezes in the middle of its call looks dead. Another one asks the provider, finds nothing and sends. Then the first one wakes up, and its
+mail goes out too. No run ever hit this. We knew it as a gap, and the grading of this repository asked us to close it.
+
+**Why it looked right.** The worker looked at its clock just before the call, and every kill test passed. A killed process never wakes up.
+
+**What we found.** The first test with a really frozen process also failed at a second place: a worker frozen just before the call trusted its own clock.
+
+**What stops it now.** The sender holds a lock in the database while its call is open, and it reads its lease there and not from its clock. {{freezes}} freezes, {{freezes_once}} times one mail
+({{restarts_file}}). Without the lock it is {{mails_without_the_lock}}.
+
+**What that costs.** One open transaction for each call, and a message that waits for as long as its worker is frozen.
+
+**Where it stops holding.** When Postgres gives up the connection of the frozen worker. Only a provider that drops repeats of a key helps then.
+
 ### The backup checker that is not as good
 
 **What went wrong.** While these reports were made, false drafts got past the live claim checker in {{false_out}} of {{false_tries}} tries. One said

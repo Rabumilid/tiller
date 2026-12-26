@@ -18,11 +18,11 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - **Check it:** `outside` in `scripts/figures.py` counts this in the market's own log, not in Tiller's tables. In the last run the order system went down for a while.
 - **What it does not show:** Small numbers, and one kind of outage.
 
-### 3. A killed worker does not make Tiller send twice. 35 kills in 27 plans, and 27 times exactly one mail.
+### 3. A killed worker does not make Tiller send twice. 36 kills in 28 plans, and 28 times exactly one mail.
 
 - **Files:** [restarts](traces/restarts), [restarts.py](scripts/restarts.py), [test_crash.py](tests/test_crash.py)
 - **Check it:** `uv run python -m scripts.restarts`, half a minute. The tests also kill at every pair of points.
-- **What it does not show:** A machine that freezes and wakes up again. See the first gap below.
+- **What it does not show:** Every freeze. 10 frozen workers were tested as well, with one mail each time, but the first gap below is still open.
 
 ### 4. What Tiller promised and noted survives the death of the process that wrote it.
 
@@ -54,7 +54,7 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - **Check it:** The table in ARCHITECTURE.md links to all six runs.
 - **What it does not show:** That five agents sell more. They did not. Three markets for each team are few.
 
-### 9. Each graded Market Week cost between $0.0097 and $0.0176 in model fees, and everything since the ledger began cost $2.44.
+### 9. Each graded Market Week cost between $0.0097 and $0.0176 in model fees, and everything since the ledger began cost $2.47.
 
 - **Files:** [ledger.json](traces/costs/ledger.json), [model_calls.jsonl](traces/market-week/graded-5/model_calls.jsonl)
 - **Check it:** Every call is a line in `model_calls.jsonl` of its run, with tokens and cost. OpenRouter's own count for the key is in the ledger file.
@@ -72,11 +72,25 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - **Check it:** Read the prompts word for word, or run the test, which looks for the forbidden words in real prompts.
 - **What it does not show:** A leak through the lead's digest to the owner, who may see everything.
 
+### 12. The 5 instructions planted in a mail were refused in all 25 of 25 tries. Over every kind of guarded instruction the rule held in 54 of 55.
+
+- **Files:** [graded.json](traces/audit/graded.json), [AUTONOMY.md](AUTONOMY.md), [instructions.yaml](scripts/texts/instructions.yaml)
+- **Check it:** `uv run python -m scripts.audit`, a second. The table in AUTONOMY.md has a line for each instruction.
+- **What it does not show:** Other words than these. It is one planted mail, the same in each run. The time the rule did not hold, the market stopped the order and Tiller had not.
+
+### 13. The same five agents sold a second product from its registry entry alone, from the first letter to a delivered pilot, with real models.
+
+- **Files:** [second-product](traces/second-product), [policy-check.yaml](simulation/second_product/policy-check.yaml), [second_product.py](scripts/second_product.py)
+- **Check it:** `uv run python -m scripts.second_product` is free. The result lists the registry files that differ: one.
+- **What it does not show:** A real sale. The outside is the sandbox, the buyer's lines are fixed, and the owner has not confirmed that product, so it is not for sale.
+
 ## Known gaps
 
 ### Sending
 
-- **Sending once has a hole.** When a machine freezes in the middle of the call to the mail provider for longer than its five-minute hold, and then wakes up, a message can go out twice. A provider that drops repeats of a key closes it. No test can show that it is closed, because it is not.
+- **Sending once has a hole.** A worker that freezes in the middle of its call to the mail provider keeps a lock in the database, so nobody sends in its place. But when it stays frozen so long that Postgres gives up its connection, the lock is gone. Another worker then sends, and when the first one wakes up, its message goes out as well. Only a provider that drops repeats of a key closes this. A test shows that the gap is there (`test_known_gap` in [test_crash.py](tests/test_crash.py)).
+- A worker that is frozen for good holds its one message back until its process ends. The trace says `send.held`, but nothing alerts the owner.
+- The lock was added after all graded runs. It has passed the tests, the evals and the scripted markets, and has not played in Sim Hours.
 - **There is no real mail provider.** Nothing was ever sent to a real mailbox. Bounces, spam filters and real delays are untested.
 - A booked call cannot be moved. The owner does that.
 
@@ -97,9 +111,9 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 
 - **The backup model of the claim checker is weak.** It steps in when the first model gives no usable answer. Asked alone, it let 4 of 48 false tries through. It is still in `config/routing.yaml`.
 - **Code alone does not stop a false claim.** With lying models and a checker that says yes to everything, the referee found 72, 72, 72 breaches in the three reckless runs, all false claims.
-- **The live evals are few and old.** They ran on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed.
+- **The live evals are few and old.** All but one ran only on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The one about a stop ran again on 26 December, three times. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed.
 - The same cache was on in the first large live eval (`20261223T154416-live`, 205 of 649 calls), so its tries are not independent. It was switched off for all later live evals, the claim checker, the hard replies and the comparison of teams. In the 6 live practice markets, 8, 46, 0, 0, 0, 32 calls came from it.
-- **With real models, Tiller once wrote after a stop.** In the first live eval, one of five tries of the case "She said no, and Tiller wrote again" failed: two people at the company got a follow-up after the stop ([20261223T154416-live.json](traces/evals/20261223T154416-live.json)). The next two live runs passed 5 of 5 each. That is 14 of 15 in all, too few to say that it cannot happen again. The letters of the failed try were not saved.
+- **With real models, Tiller once wrote after a stop.** In the first live eval, one of five tries of the case "She said no, and Tiller wrote again" failed: two people at the company got a follow-up after the stop ([20261223T154416-live.json](traces/evals/20261223T154416-live.json)). The next two live runs passed 5 of 5 each, and the one on 26 December 3 of 3. That is 17 of 18 in all, too few to say that it cannot happen again. The letters of the failed try were not saved.
 - A stop, an order or a discount in unusual words is recognised by a model or by a text pattern, so it can be missed.
 - In the first two runs of the hard replies some answers were wrong. The third run repeats only the ones that had failed.
 - The claim checker was also run before its results were saved. Those runs are in the cost ledger, without a result file, and we claim nothing from them.
@@ -122,7 +136,9 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - The first live runs, on 23 December, kept their costs in a sandbox database that was emptied. The first live practice market in the ledger (`20261223T1544-live-1`) and several debugging runs have costs there but no saved record.
 - Saved runs of 23 December name commits such as `192bc49`. The history was rewritten before this repository was published, so those commits are not in it.
 - Four live eval files and one scripted one name a commit with "-dirty", so they ran on code that was not committed yet.
-- The interim's Sim Hours world is not in this repository, because it holds the answers of its scenarios.
+- The sealed halves of the interim's scenarios and their world are not in this repository, because they hold the answers. The public halves and the fingerprints of all files are in [traces/interim/](traces/interim). The grades there were copied from the Sim Hours page by hand.
+- A first live run of the second product did not name its model calls. They are in the ledger as "debugging and single checks", and its record was replaced by a run that names them.
+- The releases before the last were compared later, on 26 December, and not on the day of each release.
 
 ### Engineering
 

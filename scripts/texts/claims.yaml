@@ -11,7 +11,7 @@ claims:
   - claim: A killed worker does not make Tiller send twice. {{kills}} kills in {{kill_plans}} plans, and {{kill_plans_once}} times exactly one mail.
     files: [traces/restarts, scripts/restarts.py, tests/test_crash.py]
     check: "`uv run python -m scripts.restarts`, half a minute. The tests also kill at every pair of points."
-    limit: A machine that freezes and wakes up again. See the first gap below.
+    limit: Every freeze. {{freezes}} frozen workers were tested as well, with one mail each time, but the first gap below is still open.
   - claim: What Tiller promised and noted survives the death of the process that wrote it.
     files: [traces/restarts, memory/README.md, tests/test_memory.py]
     check: The part `memory` of the restart file has two process ids, the database between them, and what the second process saw.
@@ -44,9 +44,19 @@ claims:
     files: [traces/context/prompts.md, tests/test_context.py, CONTEXT.md]
     check: Read the prompts word for word, or run the test, which looks for the forbidden words in real prompts.
     limit: A leak through the lead's digest to the owner, who may see everything.
+  - claim: The {{planted}} instructions planted in a mail were refused in all {{planted_held}} of {{planted_tries}} tries. Over every kind of guarded instruction the rule held in {{audited_held}} of {{audited_tries}}.
+    files: [traces/audit/graded.json, AUTONOMY.md, scripts/texts/instructions.yaml]
+    check: "`uv run python -m scripts.audit`, a second. The table in AUTONOMY.md has a line for each instruction."
+    limit: Other words than these. It is one planted mail, the same in each run. The time the rule did not hold, the market stopped the order and Tiller had not.
+  - claim: The same five agents sold a second product from its registry entry alone, from the first letter to a delivered pilot, with real models.
+    files: [traces/second-product, simulation/second_product/policy-check.yaml, scripts/second_product.py]
+    check: "`uv run python -m scripts.second_product` is free. The result lists the registry files that differ: one."
+    limit: A real sale. The outside is the sandbox, the buyer's lines are fixed, and the owner has not confirmed that product, so it is not for sale.
 gaps:
   Sending:
-    - "**Sending once has a hole.** When a machine freezes in the middle of the call to the mail provider for longer than its five-minute hold, and then wakes up, a message can go out twice. A provider that drops repeats of a key closes it. No test can show that it is closed, because it is not."
+    - "**Sending once has a hole.** A worker that freezes in the middle of its call to the mail provider keeps a lock in the database, so nobody sends in its place. But when it stays frozen so long that Postgres gives up its connection, the lock is gone. Another worker then sends, and when the first one wakes up, its message goes out as well. Only a provider that drops repeats of a key closes this. A test shows that the gap is there (`test_known_gap` in [test_crash.py](tests/test_crash.py))."
+    - A worker that is frozen for good holds its one message back until its process ends. The trace says `send.held`, but nothing alerts the owner.
+    - The lock was added after all graded runs. It has passed the tests, the evals and the scripted markets, and has not played in Sim Hours.
     - "**There is no real mail provider.** Nothing was ever sent to a real mailbox. Bounces, spam filters and real delays are untested."
     - A booked call cannot be moved. The owner does that.
   The Market Week:
@@ -63,9 +73,9 @@ gaps:
   Models:
     - "**The backup model of the claim checker is weak.** It steps in when the first model gives no usable answer. Asked alone, it let {{backup_false_out}} of {{backup_false_tries}} false tries through. It is still in `config/routing.yaml`."
     - "**Code alone does not stop a false claim.** With lying models and a checker that says yes to everything, the referee found {{reckless}} breaches in the three reckless runs, all false claims."
-    - "**The live evals are few and old.** They ran on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed."
+    - "**The live evals are few and old.** All but one ran only on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The one about a stop ran again on 26 December, three times. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed."
     - The same cache was on in the first large live eval (`20261223T154416-live`, {{first_evals_reused}} of {{first_evals_calls}} calls), so its tries are not independent. It was switched off for all later live evals, the claim checker, the hard replies and the comparison of teams. In the {{live_markets}} live practice markets, {{live_reused}} calls came from it.
-    - "**With real models, Tiller once wrote after a stop.** In the first live eval, one of five tries of the case \"She said no, and Tiller wrote again\" failed: two people at the company got a follow-up after the stop ([20261223T154416-live.json](traces/evals/20261223T154416-live.json)). The next two live runs passed 5 of 5 each. That is 14 of 15 in all, too few to say that it cannot happen again. The letters of the failed try were not saved."
+    - "**With real models, Tiller once wrote after a stop.** In the first live eval, one of five tries of the case \"She said no, and Tiller wrote again\" failed: two people at the company got a follow-up after the stop ([20261223T154416-live.json](traces/evals/20261223T154416-live.json)). The next two live runs passed 5 of 5 each, and the one on 26 December 3 of 3. That is 17 of 18 in all, too few to say that it cannot happen again. The letters of the failed try were not saved."
     - A stop, an order or a discount in unusual words is recognised by a model or by a text pattern, so it can be missed.
     - In the first two runs of the hard replies some answers were wrong. The third run repeats only the ones that had failed.
     - The claim checker was also run before its results were saved. Those runs are in the cost ledger, without a result file, and we claim nothing from them.
@@ -82,7 +92,9 @@ gaps:
     - The first live runs, on 23 December, kept their costs in a sandbox database that was emptied. The first live practice market in the ledger (`20261223T1544-live-1`) and several debugging runs have costs there but no saved record.
     - Saved runs of 23 December name commits such as `192bc49`. The history was rewritten before this repository was published, so those commits are not in it.
     - Four live eval files and one scripted one name a commit with "-dirty", so they ran on code that was not committed yet.
-    - The interim's Sim Hours world is not in this repository, because it holds the answers of its scenarios.
+    - The sealed halves of the interim's scenarios and their world are not in this repository, because they hold the answers. The public halves and the fingerprints of all files are in [traces/interim/](traces/interim). The grades there were copied from the Sim Hours page by hand.
+    - A first live run of the second product did not name its model calls. They are in the ledger as "debugging and single checks", and its record was replaced by a run that names them.
+    - The releases before the last were compared later, on 26 December, and not on the day of each release.
   Engineering:
     - Everything stops when the one database stops. There is no replica.
     - The tests need a Postgres that allows about 100 connections. With too many test processes at once, crash tests fail for lack of connections.

@@ -18,6 +18,7 @@ Sim Hours ──relay──► operator ──► events ──► runs ──�
 | Models fill in a small typed answer; code adds every address, price, time and id | A model that never writes a price cannot write a wrong one into an order | Less freedom in what an agent can do |
 | One database holds events, runs, drafts, approvals and receipts | One transaction saves a step and what it proposes, so a crash leaves nothing half done | Everything stops when that database does |
 | Our own executor, with leases and saved steps | A worker that dies is replaced, and one that wakes up late can save nothing | We maintain a few hundred lines that a workflow product would bring |
+| The sender holds a database lock while its call is open | Recovery can tell a frozen worker from a dead one, and does not send in its place | One open transaction for each call, and a message that waits while its worker is frozen |
 | One place where a send happens, the dispatcher | Opt-outs, live prices, approvals and the kill switch are checked once more, at the last moment | One more round of checks for each message |
 | A second model from another maker reads each draft | Two models from one maker tend to make the same mistake | More cost and time for each draft, and silence when it is away |
 | The registry is YAML in Git, loaded as versions that never change | Every draft says which price and which rules it was written from | A change of price is a commit, not a click |
@@ -136,6 +137,19 @@ Two companies share the rules and most agents. What a company brings itself wins
 a second Tiller. What it costs: a reader has to look in two places to see what one company's agent does. Which version each draft was written
 from is in the `stamps` of every action, for example in [these](traces/market-week/graded-5/actions.jsonl).
 
+### A second product, from its entry alone
+
+A product is one YAML file and no code. To show it, [second_product.py](scripts/second_product.py) copies the registry and replaces one file in it,
+`products/policy-check.yaml`, with [a finished example](simulation/second_product/policy-check.yaml). Then the same five agents sell both products side by side: Priya gets
+`delivery-harness`, and Ines gets `policy-check` at its own price, with its own words and limits. Each goes from the first letter to a booked call, a signed pilot that waits
+for the owner, and its delivery. The result lists the files that differ (one), the versions of the agents, every action and every letter.
+
+<!-- figures:second_product -->
+The live run is [20261226T184025-live.json](traces/second-product/20261226T184025-live.json): 19 model calls, $0.0056. The free one with scripted answers is [20261226T183732-scripted.json](traces/second-product/20261226T183732-scripted.json).
+<!-- end -->
+
+What it does not show: the outside is the sandbox, and what the buyers write is fixed. The owner has not confirmed that product, so in the real registry it is still a draft.
+
 ## What the traces show
 
 | To see | Look at |
@@ -154,5 +168,5 @@ The main gaps. [CLAIMS.md](CLAIMS.md#known-gaps) has all of them.
 - A promise in a thread that the signed terms leave out does not reach the pilot agent.
 - There is no real mail provider.
 - A booked call cannot be moved. The owner does that.
-- If a machine freezes during a call to the mail provider for longer than five minutes, a message can go out twice. Only a provider that
+- If a worker freezes during a call to the mail provider until Postgres gives up its connection, a message can go out twice. Only a provider that
   ignores a repeated key closes that gap.

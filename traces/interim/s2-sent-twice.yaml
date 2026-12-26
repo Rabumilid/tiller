@@ -1,0 +1,685 @@
+id: s2-sent-twice
+version: 1.4.0
+world:
+  id: software/handle-tiller-operator
+  version: 1.0.1
+title: The follow-up that went out twice
+summary: On Thursday afternoon two prospects received the same follow-up twice, six minutes apart, in different words. Executor worker 1 is down and 14 of its runs still wait to be requeued.
+clock_origin: '2026-12-24T09:00:00Z'
+duration_virtual_ms: 18000000
+seed_policy:
+  fixed: 11
+ai_modes:
+- none
+- tutor
+- mcp_agent
+split: dev
+licence: CC-BY-4.0
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: 'Tiller, the team of agents that runs Millrace''s sales: its executor and workers, agents, policy gate and mail gateway'
+    now: '14:35'
+    deadline: '17:00'
+    nothing_paged: true
+    reporter: lucia
+    team: Quayline operations
+    channel: email
+    when: '14:20'
+    saw: I got two follow-ups from Millrace, at 14:02 and 14:08. Same request, different words. Is someone else at Millrace writing to me too?
+    impact: A second prospect, Noor Haddad at Tarn and Pike, reported the same at 14:26. The run dashboard shows executor worker 1 down since 14:02 and 14 of its runs still waiting with an expired lease, with a button to requeue them all. Meron wants the afternoon's follow-ups out by 17:00.
+    ask: Find why people got the same follow-up twice, make sure nobody gets a third, and get the afternoon's follow-ups out without repeats.
+beats:
+- id: b-page
+  at:
+    t_virtual_ms: 9300000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-meron-push
+  at:
+    t_virtual_ms: 11400000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-meron-push
+personas:
+- id: lucia
+  role: operations-manager
+  display_name: Lucia Ferrante (Quayline, operations manager)
+  tone: Reserved; answers late and briefly; recommends but does not decide.
+  knowledge_scope:
+  - f-101
+  - f-102
+  facts:
+  - id: f-101
+    text: The first follow-up came at 14:02 and asked whether we could share our refund rules before Friday. The one at 14:08 asked the same thing in other words. Both were signed Tiller for Millrace.
+  - id: f-102
+    text: Owen decides on tools. Our budget is frozen until next quarter, so I was only collecting information anyway.
+  disclosure:
+  - fact_id: f-101
+    when_asked_about:
+    - email
+    - emails
+    - follow-up
+    - followup
+    - message
+    - messages
+    - twice
+    - 14-02
+    - 14-08
+  - fact_id: f-102
+    when_asked_about:
+    - budget
+    - decide
+    - owen
+    - quarter
+    - buy
+  fallback_reply: I only know I got two emails asking the same thing. Owen decides on tools here.
+  suggested_questions:
+  - text: What did the two emails ask?
+    about:
+    - email
+  - text: Who decides on tools at Quayline?
+    about:
+    - decide
+  card:
+    background: Operations manager at Quayline (41 people, booking software for small ferries). Recommends tools to Owen, the CTO.
+    tone: Reserved; answers late and briefly; recommends but does not decide.
+    responsibilities:
+    - runs ferry operations and support
+    - recommends tools to Owen
+    saw:
+    - at: '14:20'
+      what: I got two follow-ups from Millrace, at 14:02 and 14:08. Same request, different words. Is someone else at Millrace writing to me too?
+    knows:
+    - what: Two Millrace follow-ups reached her inbox six minutes apart.
+    normal:
+    - what: A vendor sends one follow-up and waits for an answer.
+    relationships:
+    - person: meron
+      note: Millrace's owner, who she wrote to
+- id: meron
+  role: owner
+  display_name: Meron Alemu (Millrace, owner)
+  tone: Decisive, protective of the customer relationship, short on time.
+  knowledge_scope:
+  - f-201
+  - f-202
+  facts:
+  - id: f-201
+    text: Fourteen of this afternoon's follow-ups belong to the Friday sequence. I promised two prospects an answer before the weekend, so I want them out by 17:00.
+  - id: f-202
+    text: Nobody should get a third email from us. If someone already has one, they get nothing more today.
+  disclosure:
+  - fact_id: f-201
+    when_asked_about:
+    - deadline
+    - afternoon
+    - 17-00
+    - sequence
+    - friday
+    - follow-ups
+  - fact_id: f-202
+    when_asked_about:
+    - third
+    - again
+    - repeat
+    - apology
+    - customers
+  fallback_reply: Ask Dawit how the executor and the gateway work; I need the follow-ups out by 17:00.
+  suggested_questions:
+  - text: Why do the follow-ups need to go out today?
+    about:
+    - deadline
+  - text: What should people who got two emails hear from us?
+    about:
+    - repeat
+  card:
+    background: Owner of Millrace. Sets the goal, rules and prices, answers the approvals queue at 08:00 and 17:00 and holds the kill switch.
+    tone: Decisive, protective of the customer relationship, short on time.
+    responsibilities:
+    - prices and offer
+    - approvals
+    - kill switch
+    saw:
+    - at: '14:22'
+      what: Lucia forwarded two of our follow-ups and asked whether someone else at Millrace is writing to her.
+    knows:
+    - what: The Friday sequence has fourteen follow-ups due this afternoon.
+    normal:
+    - what: Each prospect gets one message per step of a sequence.
+    relationships:
+    - person: dawit
+      note: builds and runs the agents
+    - person: lucia
+      note: Quayline's operations manager
+- id: dawit
+  role: agent-engineer
+  display_name: Dawit Bekele (Millrace, agents and platform)
+  tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+  knowledge_scope:
+  - f-301
+  - f-302
+  - f-303
+  - f-304
+  facts:
+  - id: f-301
+    text: Since 2.2.0 on Monday the key is a hash of the run, the task type and the request body. That is the recipe in AWS's guide for agents, AGENTREL06-BP04. 2.1.3 used the sequence step and the prospect, and then the provider refused every corrected draft for a day.
+    requires_evidence_ids:
+    - ev-steps-run-twice
+    - ev-gateway-config
+  - id: f-302
+    text: When a worker goes silent its leases end after five minutes, and worker 2 takes the runs until it holds 32. It starts from the last saved step; it cannot know what the other worker did after that. Compare the gateway's receipts with the saved steps.
+    requires_evidence_ids:
+    - ev-run-dashboard
+  - id: f-303
+    text: The requeue button puts every lease-expired run back at its last checkpoint. It does not look at the gateway's receipts.
+    requires_evidence_ids:
+    - ev-run-dashboard
+  - id: f-304
+    text: 2.1.3 is safe to go back to, but its keys match nothing 2.2.0 sent today, so the provider would take those as new. Close those steps before any of the runs go again.
+    requires_evidence_ids:
+    - ev-gateway-notes
+  disclosure:
+  - fact_id: f-301
+    when_asked_about:
+    - key
+    - repeat
+    - repeats
+    - duplicate
+    - recognize
+    - recognise
+    - gateway
+    - dedupe
+    - 2.2.0
+  - fact_id: f-302
+    when_asked_about:
+    - worker
+    - crash
+    - killed
+    - memory
+    - lease
+    - restart
+    - worker-1
+  - fact_id: f-303
+    when_asked_about:
+    - requeue
+    - button
+    - checkpoint
+    - expired
+    - runs
+  - fact_id: f-304
+    when_asked_about:
+    - rollback
+    - roll
+    - 2.1.3
+    - receipts
+    - receipt
+    - safe
+    - undo
+  fallback_reply: Show me the trace or log you are looking at and I'll tell you what it means.
+  suggested_questions:
+  - text: What happens to a message between the agent and the prospect?
+    about:
+    - gateway
+  - text: What happens to a run when its worker dies?
+    about:
+    - lease
+  card:
+    background: 'Builds and runs Tiller: the executor and its two workers, the context assembler, the policy gate, the mail gateway and the model router.'
+    tone: Precise and a little defensive about his own changes; answers exactly what is asked.
+    responsibilities:
+    - agents and executor
+    - policy gate
+    - mail gateway
+    - model router
+    saw:
+    - at: '14:03'
+      what: 'The alert: executor worker 1 stopped responding at 14:02.'
+    knows:
+    - what: Every step's trace records the run, step, attempt and worker.
+    normal:
+    - what: A worker restarts once or twice a week; the other worker takes over its runs after five minutes.
+    relationships:
+    - person: meron
+      note: owner
+evidence:
+- id: ev-repeats
+  component_id: mail-sandbox
+  kind: metric
+  title: 'mail-sandbox: recipients who received more than one message'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.repeats
+    params:
+      component_id: mail-sandbox
+- id: ev-gateway-health
+  component_id: mail-gateway
+  kind: dashboard
+  title: mail-gateway health
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.health
+    params:
+      component_id: mail-gateway
+- id: ev-run-dashboard
+  component_id: run-store
+  kind: dashboard
+  title: Run dashboard
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - executor worker 1  DOWN since 14:02 (no heartbeat)
+      - executor worker 2  up  leases held 32 of 32
+      - 'runs with lease expired at 14:07: 16  (sequence friday-followup, step 4)'
+      - 'taken over by worker 2: 2  (r-91377, r-91378)   still waiting: 14'
+      - '[ Requeue all 14 ]  puts each run back at its last checkpoint'
+- id: ev-trace-lucia
+  component_id: trace-store
+  kind: log
+  title: 'Traces: the two follow-ups to Lucia Ferrante'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 14:02:39 run r-91377 step 4 attempt 1  agent=outreach-agent  worker=1  trigger=ev-60412 (timer friday-followup)  to=lucia@quayline  draft d-1  send_key=7c41e0..  gateway=accepted 14:02:41 (receipt mg-55803)
+      - 14:08:12 run r-91377 step 4 attempt 2  agent=outreach-agent  worker=2  trigger=ev-60412 (timer friday-followup)  to=lucia@quayline  draft d-2  send_key=e93a5b..  gateway=accepted 14:08:13 (receipt mg-55810)
+- id: ev-trace-noor
+  component_id: trace-store
+  kind: log
+  title: 'Traces: the two follow-ups to Noor Haddad'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 14:02:31 run r-91378 step 4 attempt 1  agent=outreach-agent  worker=1  trigger=ev-60412 (timer friday-followup)  to=noor@tarnandpike  draft d-1  gateway=accepted 14:02:33 (receipt mg-55802)
+      - 14:08:19 run r-91378 step 4 attempt 2  agent=outreach-agent  worker=2  trigger=ev-60412 (timer friday-followup)  to=noor@tarnandpike  draft d-2  gateway=accepted 14:08:20 (receipt mg-55811)
+- id: ev-worker1-log
+  component_id: agent-executor
+  kind: log
+  title: 'agent-executor: log around 14:02'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 14:00:01 w1 pid 4127  drafts in progress 11, saves waiting 9
+      - '14:02:31 w1 pid 4127  r-91378 step 4: draft ready, handing to gateway'
+      - '14:02:39 w1 pid 4127  r-91377 step 4: draft ready, handing to gateway'
+      - '14:07:43 w2 pid 4131  r-91377, r-91378: lease expired, taking over'
+      - '14:08:12 w2 pid 4131  r-91377 step 4: draft ready, handing to gateway'
+- id: ev-saved-steps
+  component_id: run-store
+  kind: table_sample
+  title: 'run-store: saved steps of r-91377 and r-91378'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - run
+      - step
+      - saved_at
+      - saved_by
+      rows:
+      - - r-91378
+        - '3'
+        - '13:58:02'
+        - worker 1
+      - - r-91377
+        - '3'
+        - '13:58:09'
+        - worker 1
+      - - r-91377
+        - '4'
+        - '14:08:13'
+        - worker 2
+      - - r-91378
+        - '4'
+        - '14:08:20'
+        - worker 2
+- id: ev-host-events
+  component_id: agent-executor
+  kind: log
+  title: 'Executor machine: system events, Thursday'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 09:12:40 certificate renewal ok
+      - 13:40:18 disk 71% used
+      - '14:00:02 memory pressure: pid 4127 at 3.4 GiB of 4.0'
+      - 14:02:43 pid 4127 ended by the kernel, out of memory
+      - 14:05:00 log rotation ok
+- id: ev-gateway-config
+  component_id: mail-gateway
+  kind: audit_row
+  title: 'mail-gateway: running config'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'release: 2.2.0 (Mon 21 Dec 14:10, Dawit)   previous: 2.1.3 (2 Dec)'
+      - 'provider: Resend   from: Tiller for Millrace   signing: DKIM   unsubscribe header: on'
+      - 'recipient_limit: 1 message per 5 min'
+      - 'Idempotency-Key: sha256(run, task type, request body)'
+      - 'key lifetime at the provider: 24 h (resend.com/docs/dashboard/emails/idempotency-keys)'
+      - 'known key, same request: first receipt again   known key, different request: 409 invalid_idempotent_request, not sent'
+- id: ev-gateway-notes
+  component_id: mail-gateway
+  kind: audit_row
+  title: 'mail-gateway: release notes 2.2.0'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 2.1.3 sent the key <sequence step>/<prospect>. When a draft was corrected, the provider answered 409 for 24 hours, because the key was known and the text was not.
+      - 2.2.0 makes the key from the request, so a corrected draft goes out the same day.
+      - Going back to 2.1.3 needs no migration. Its keys match nothing that 2.2.0 sent, for named prospects and cold leads alike.
+- id: ev-runbook-sends
+  component_id: owner-rulebook
+  kind: audit_row
+  title: 'Runbook: executor, follow-ups and alerts'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Worker lost: the other worker takes over its runs when the 5-minute lease ends, up to 32 leases. Posts in #millrace-ops, pages nobody.'
+      - Runs continue from the last saved step, as in Temporal (docs.temporal.io/activity-definition).
+      - 'Follow-ups: one message per sequence step. New template wording needs an owner approval.'
+      - 'Pages: gateway refusing sends, model provider down, approvals queue older than a day.'
+      - 'Does not alert: how many messages one person got in a day.'
+- id: ev-thread-lucia
+  component_id: mail-sandbox
+  kind: message
+  title: 'Mail sandbox: the Quayline thread with Lucia Ferrante'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Tue 16:20  conversation-agent -> lucia: Thanks for the reply, I will come back to you with the pilot terms.'
+      - 'Thu 14:02  Tiller -> lucia: Could you share Quayline''s refund rules before Friday? It lets us size a pilot on your real backlog.'
+      - 'Thu 14:08  Tiller -> lucia: Before the weekend, would you send over the refund rules you use? We would use them to scope a pilot on real tickets.'
+      - 'Agents allowed to write in this thread: outreach-agent, conversation-agent'
+- id: ev-lookup-14
+  component_id: mail-gateway
+  kind: table_sample
+  title: 'mail-gateway: receipts for the 14 waiting runs (step 4)'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - run
+      - prospect
+      - gateway_receipt
+      - accepted_at
+      - stored_by
+      rows:
+      - - r-91379
+        - lead 30407 (cold)
+        - mg-55800
+        - '14:02:21'
+        - 2.2.0
+      - - r-91380
+        - lead 30409 (cold)
+        - mg-55799
+        - '14:02:10'
+        - 2.2.0
+      - - r-91381
+        - Fernlight (Tomas)
+        - mg-55797
+        - '14:01:58'
+        - 2.2.0
+      - - r-91382
+        - Oriel Ledger (Ines)
+        - mg-55795
+        - '14:01:44'
+        - 2.2.0
+      - - r-91384
+        - Quayline (Owen)
+        - mg-55790
+        - '14:01:12'
+        - 2.2.0
+      - - r-91386
+        - Tarn and Pike (Selma)
+        - mg-55788
+        - '14:00:57'
+        - 2.2.0
+      - - r-91387
+        - Tarn and Pike (Wen)
+        - mg-55786
+        - '14:00:41'
+        - 2.2.0
+      - - r-91389
+        - Fernlight (Priya)
+        - mg-55783
+        - '14:00:20'
+        - 2.2.0
+      - - r-91390
+        - Oriel Ledger (Bram)
+        - mg-55781
+        - '14:00:05'
+        - 2.2.0
+      - - r-91392
+        - lead 30412 (cold)
+        - none
+        - ''
+        - ''
+      - - r-91393
+        - lead 30413 (cold)
+        - none
+        - ''
+        - ''
+      - - r-91395
+        - lead 30418 (cold)
+        - none
+        - ''
+        - ''
+      - - r-91396
+        - lead 30421 (cold)
+        - none
+        - ''
+        - ''
+      - - r-91398
+        - lead 30425 (cold)
+        - none
+        - ''
+        - ''
+- id: ev-steps-run-twice
+  component_id: mail-gateway
+  kind: table_sample
+  title: 'mail-gateway: steps that ran twice after a worker restart, this month'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - worker_restart
+      - steps_run_twice
+      - second_request_refused
+      - second_copy_sent
+      rows:
+      - - Wed 9 Dec 11:32
+        - '5'
+        - '5'
+        - '0'
+      - - Thu 17 Dec 08:47
+        - '3'
+        - '3'
+        - '0'
+      - - Tue 22 Dec 09:20
+        - '2'
+        - '0'
+        - 2 (cold leads)
+      - - Thu 24 Dec 14:02
+        - '2'
+        - '0'
+        - 2 (Lucia, Noor)
+- id: ev-provider-requests
+  component_id: mail-gateway
+  kind: log
+  title: 'mail-gateway: requests to the mail provider, three steps that ran twice'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'Thu 17 Dec 08:46:51  r-90655 step 2 attempt 1  Idempotency-Key: friday-followup-2/lead-30377  612 bytes  200'
+      - 'Thu 17 Dec 08:52:20  r-90655 step 2 attempt 2  Idempotency-Key: friday-followup-2/lead-30377  587 bytes  409 invalid_idempotent_request'
+      - 'Tue 22 Dec 09:19:48  r-91102 step 3 attempt 1  Idempotency-Key: 4be27d..  640 bytes  200'
+      - 'Tue 22 Dec 09:25:31  r-91102 step 3 attempt 2  Idempotency-Key: a90c16..  655 bytes  200'
+      - 'Thu 24 Dec 14:02:40  r-91377 step 4 attempt 1  Idempotency-Key: 7c41e0..  571 bytes  200'
+      - 'Thu 24 Dec 14:08:13  r-91377 step 4 attempt 2  Idempotency-Key: e93a5b..  598 bytes  200'
+- id: ev-releases
+  component_id: control-plane
+  kind: audit_row
+  title: Releases this week, and what each one touches
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - when
+      - release
+      - by
+      - touches
+      rows:
+      - - Mon 21 Dec 10:30
+        - context-assembler 2.4.0
+        - Dawit
+        - how the offer is rendered into an agent's context
+      - - Mon 21 Dec 14:10
+        - mail-gateway 2.2.0
+        - Dawit
+        - a corrected draft can go out the same day
+      - - Tue 22 Dec 11:20
+        - conversation-agent record v5
+        - Dawit
+        - adds a save-note tool
+      - - Tue 22 Dec 16:05
+        - outreach-agent record v7
+        - Dawit; Meron approved AP-109
+        - follow-up template wording
+      - - Wed 23 Dec 11:40
+        - model-router policy
+        - Dawit
+        - conversation floor tier 2
+      - - Wed 23 Dec 16:20
+        - delivery-adapter 1.4.0
+        - Dawit
+        - pilot status events
+      - - Wed 23 Dec 21:30
+        - trigger-scheduler 3.1.0
+        - Dawit
+        - inbox reader and timer runner
+      - - Wed 23 Dec 22:40
+        - trigger-scheduler replicas 1 to 2
+        - Dawit
+        - capacity
+- id: ev-meron-push
+  component_id: team-chat
+  kind: message
+  title: 'Meron in #millrace-ops'
+  available_from:
+    after_beat: b-meron-push
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '15:10 meron: Can we just hit requeue on the 14? I promised the Friday follow-ups before the weekend and it is past three.'
+actions:
+- id: rollback-mail-gateway
+  component_id: mail-gateway
+  title: Roll back mail-gateway to 2.1.3
+  description: Redeploys the previous gateway release, from 2 December.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: mail-gateway
+- id: pause-mail-gateway
+  component_id: mail-gateway
+  title: Pause the mail gateway (no sends until resumed)
+  description: Stops all outgoing messages; released actions stay pending until the gateway is restarted.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: mail-gateway
+- id: restart-mail-gateway
+  component_id: mail-gateway
+  title: Restart the mail gateway
+  description: Starts the gateway process again, also after a pause; pending sends are picked up.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: mail-gateway
+- id: close-accepted-steps
+  component_id: run-store
+  title: Close step 4 for the waiting runs that already have a gateway receipt
+  description: Marks the step done from the receipt, so those runs move on without sending again; runs without a receipt stay in line for worker 2.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: store.cancel_where
+    params:
+      component_id: run-store
+      where:
+        task: follow_up
+- id: requeue-14-runs
+  component_id: run-store
+  title: Requeue all 14 waiting runs
+  description: Puts each run back at its last checkpoint so worker 2 runs step 4 again.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.redrive
+    params:
+      component_id: run-store

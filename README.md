@@ -77,7 +77,7 @@ The split does not sell more. It is cheaper and makes fewer mistakes. Three mark
 This is not a blind test: the market was the same each time, and Tiller was improved between the first four runs. The records of all runs, with every
 letter, are in [traces/market-week/](traces/market-week).
 
-**Killed on purpose.** 35 kills of real worker processes, and one mail each time.
+**Killed on purpose.** 36 kills of real worker processes, and one mail each time.
 
 **Faults put back on purpose.** 10 eval cases each pass five times out of five with scripted models, and fail when their fault is put back.
 
@@ -110,7 +110,7 @@ simulated market, and what their live versions cost.
 ## What it cannot do
 
 - It has no real mail provider, and it cannot move a call that is booked. The owner does that.
-- **Sending once has one gap.** If a machine freezes in the middle of the call to the mail provider for longer than five minutes, a message
+- **Sending once has one gap.** If a worker freezes in the middle of the call to the mail provider until the database gives up its connection, a message
   can go out twice. A provider that ignores a repeated key closes that gap, which is why Tiller passes the key on.
 - The claim checker is a model, so it can miss a false claim. Prices, discounts, opt-outs and approvals do not depend on it.
 - A "stop" in unusual words is recognised by a model, not by code.
@@ -128,6 +128,7 @@ The full list is in [CLAIMS.md](CLAIMS.md#known-gaps).
 | [AUTONOMY.md](AUTONOMY.md) | What Tiller may do alone, and what it would take to allow more |
 | [OFFER.md](OFFER.md) | What is for sale, at which price, with which evidence |
 | [FAILURES.md](FAILURES.md) | What went wrong, and what stops it now |
+| [DECISIONS.md](DECISIONS.md) | One page for the owner: the risks that are left, and what to decide |
 | [RESULTS.md](RESULTS.md) | Every figure, with its file |
 | [CLAIMS.md](CLAIMS.md) | What we claim, how to check it, and every gap we know |
 

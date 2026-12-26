@@ -3,7 +3,7 @@
     uv run python -m scripts.reports            # writes them
     uv run python -m scripts.reports --check    # only says which of them are out of date
 
-FAILURES.md and OFFER.md are built here. RESULTS.md, CLAIMS.md, AUTONOMY.md and memory/README.md come from the texts in
+FAILURES.md and OFFER.md are built here. RESULTS.md, CLAIMS.md, AUTONOMY.md, DECISIONS.md and memory/README.md come from the texts in
 scripts/texts/, where {{name}} stands for a figure and {{table:name}} for a table of scripts/figures.py. In README.md,
 ARCHITECTURE.md and CONTEXT.md only what stands between <!-- figures:name --> and <!-- end --> is built.
 """
@@ -275,6 +275,12 @@ TABLES = {
     "registry": figures.registry,
     "notes": lambda: figures.notes(figures.GRADED[-1]),
     "costs": figures.costs,
+    "costs_by_day": figures.costs_by_day,
+    "instructions": figures.instructions,
+    "rules_kept": figures.rules_kept,
+    "releases": figures.releases,
+    "against_the_goal": figures.against_the_goal,
+    "interim": figures.interim,
     "checker": figures.checker,
     "replies": figures.replies,
 }
@@ -306,7 +312,7 @@ def with_figures(name: str):
     return build
 
 
-PARTS = {"readme_results": lambda: (TEXTS / "readme_results.md").read_text()}
+PARTS = {name: (lambda name=name: (TEXTS / f"{name}.md").read_text()) for name in ("readme_results", "second_product")}
 
 REPORTS = {
     "memory/README.md": from_text("memory"),  # first, because others link to it
@@ -315,6 +321,7 @@ REPORTS = {
     "RESULTS.md": from_text("results"),
     "CLAIMS.md": from_text("claims"),
     "AUTONOMY.md": from_text("autonomy"),
+    "DECISIONS.md": from_text("decisions"),
     "ARCHITECTURE.md": with_figures("ARCHITECTURE.md"),
     "CONTEXT.md": with_figures("CONTEXT.md"),
     "README.md": with_figures("README.md"),
