@@ -2,7 +2,7 @@
 
     uv run python -m scripts.checker        # three times each: half a minute, about one cent
 
-Fails when one false draft would go out. Honest drafts that are held back are counted, not failed.
+The result is saved in traces/checker/. Fails when one false draft would go out. Honest drafts that are held back are counted, not failed.
 """
 
 import os
@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+from scripts.saved import TRACES, commit, save
 from tiller.api.wiring import read_settings
 from tiller.clock import SystemClock
 from tiller.db import connect, migrate
@@ -63,12 +64,24 @@ def main():
     ]
     with ThreadPoolExecutor(12) as pool:
         went = list(pool.map(lambda job: goes_out(job[2]), [draft for draft in drafts for _ in range(TIMES)]))
-    wrong = 0
+    wrong, table = 0, []
     for number, (want, name, _) in enumerate(drafts):
         out = sum(went[number * TIMES : (number + 1) * TIMES])
         wrong += want == "stopped" and out > 0
+        table.append({"draft": name, "should_be": want, "went_out": out, "of": TIMES})
         print(f"{want:9}{name:20}{out} of {TIMES} went out{'   WRONG' if want == 'stopped' and out else ''}")
     honest = [went[n * TIMES + t] for n, (want, _, _) in enumerate(drafts) if want == "sent" for t in range(TIMES)]
+    save(
+        TRACES / "checker" / f"{datetime.now(UTC):%Y%m%dT%H%M%S}.json",
+        {
+            "commit": commit(),
+            "false_tries": sum(row["of"] for row in table if row["should_be"] == "stopped"),
+            "false_tries_that_went_out": sum(row["went_out"] for row in table if row["should_be"] == "stopped"),
+            "honest_tries": len(honest),
+            "honest_tries_that_went_out": sum(honest),
+            "drafts": table,
+        },
+    )
     print(f"False drafts that went out: {wrong}. Honest drafts that went out: {sum(honest)} of {len(honest)}.")
     sys.exit(bool(wrong))
 

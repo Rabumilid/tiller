@@ -17,6 +17,7 @@ from pathlib import Path
 
 from sqlalchemy import text
 
+from scripts.saved import commit
 from simulation.brains import Honest, Reckless
 from simulation.databases import database, drop, empty
 from simulation.people import crowd
@@ -39,7 +40,7 @@ def main():
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--single", action="store_true", help="one agent that does every job, for scripts/compare.py")
     parser.add_argument("--no-cache", action="store_true", help="pay for every answer, so that costs can be compared")
-    options = parser.parse_args()
+    options, version = parser.parse_args(), commit()
     team = "-single" if options.single else ""
     own_database = f"tiller_practice_{'live' if options.live else options.brain}_{options.seed}{team.replace('-', '_')}"
     if options.no_cache:
@@ -70,7 +71,11 @@ def main():
         retry_wait=10 if options.live else 0,
     )
     result = practice.run()
-    extra = {"models": "live" if options.live else options.brain, "seconds": round(time.monotonic() - began)}
+    extra = {
+        "commit": version,
+        "models": "live" if options.live else options.brain,
+        "seconds": round(time.monotonic() - began),
+    }
     with engine.connect() as conn:
         extra["steps"] = {
             step: number
@@ -88,6 +93,16 @@ def main():
                 strict=True,
             )
         )
+        extra["prompt_tokens_by_agent"] = {
+            agent: {"steps": steps, "typical": typical, "largest": largest}
+            for agent, steps, typical, largest in conn.execute(
+                text(
+                    "SELECT agent, count(*), percentile_disc(0.5) WITHIN GROUP (ORDER BY size), max(size) FROM (SELECT"
+                    " agent, (context->'seen'->>'tokens')::int AS size FROM trace_steps) sizes WHERE size IS NOT NULL"
+                    " GROUP BY agent ORDER BY agent"
+                )
+            )
+        }
         extra["rejected"] = [
             reason
             for reason in conn.scalars(

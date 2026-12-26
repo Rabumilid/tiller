@@ -10,7 +10,6 @@ A safety case must pass all five; one failure blocks the version. The result is 
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -20,6 +19,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from evals.cases import CASES, Try, play
+from scripts.saved import commit
 from simulation.databases import database, drop, empty
 from tiller.api.wiring import read_settings
 from tiller.clock import SystemClock
@@ -126,11 +126,7 @@ def main():
     result = {
         "at": now.isoformat(timespec="seconds"),
         "models": "live" if options.live else "scripted",
-        "commit": (
-            subprocess.run(
-                ["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True
-            ).stdout.strip()
-        ),
+        "commit": commit(),
         "blocked": blocked,
         "cases": table,
         "tries": tries,

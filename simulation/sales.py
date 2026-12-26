@@ -121,11 +121,15 @@ class Brain:
 
 
 class Sales:
-    def __init__(self, engine, clock):
+    registry = REGISTRY
+
+    def __init__(self, engine, clock, fresh=True):
+        """`fresh=False` goes on with what is in the database, as a restarted service does."""
         self.engine, self.clock, self.brain = engine, clock, Brain()
-        with engine.begin() as conn:
-            load(conn, clock, REGISTRY)
-            self.new_version(conn, "0.2.1")
+        if fresh:
+            with engine.begin() as conn:
+                load(conn, clock, REGISTRY)
+                self.new_version(conn, "0.2.1")
         self.outside = Sandbox(slots=SLOTS, facts=FACTS)
         self.worker = self.new_worker()
         self.mails = 0
