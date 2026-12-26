@@ -150,7 +150,7 @@ middle of the call to the mail provider, and again during the recovery. The prov
 
 ## Tests
 
-489 of 492 tests passed at commit `9f5f2b4-dirty` ([latest.json](traces/tests/latest.json)).
+492 of 492 tests passed at commit `7eb3252` ([latest.json](traces/tests/latest.json)).
 
 ## What it all cost
 

@@ -60,7 +60,7 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - **Check it:** Every call is a line in `model_calls.jsonl` of its run, with tokens and cost. OpenRouter's own count for the key is in the ledger file.
 - **What it does not show:** The cost of building Tiller, or of a real market with longer threads.
 
-### 10. 489 of 492 tests passed at commit `9f5f2b4-dirty`.
+### 10. 492 of 492 tests passed at commit `7eb3252`.
 
 - **Files:** [latest.json](traces/tests/latest.json), [tests](tests)
 - **Check it:** `uv run pytest`, a few minutes.

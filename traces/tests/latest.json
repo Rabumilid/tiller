@@ -1,12 +1,11 @@
 {
- "at": "2026-12-26T04:37:00+00:00",
- "commit": "9f5f2b4-dirty",
- "seconds": 188,
+ "at": "2026-12-26T04:46:19+00:00",
+ "commit": "7eb3252",
+ "seconds": 170,
  "workers": 14,
  "tests": 492,
  "ended": {
-  "passed": 489,
-  "failure": 3
+  "passed": 492
  },
  "by_file": {
   "packages.model_router.tests.test_model_router_package": 5,
@@ -35,9 +34,5 @@
   "tests.test_simulation": 30,
   "tests.test_timers": 13
  },
- "not_passed": [
-  "tests.test_reports::test_the_reports_are_up_to_date",
-  "tests.test_reports::test_every_link_leads_to_a_file",
-  "tests.test_reports::test_every_file_that_a_claim_names_is_there"
- ]
+ "not_passed": []
 }
