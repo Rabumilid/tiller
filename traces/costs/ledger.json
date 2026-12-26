@@ -1,0 +1,1486 @@
+{
+ "at": "2026-12-26T04:39:26+00:00",
+ "first_call": "2026-12-23T15:40:47+00:00",
+ "last_call": "2026-12-26T04:38:43+00:00",
+ "total": {
+  "calls": 7825,
+  "failed_calls": 149,
+  "tokens_in": 17461241,
+  "tokens_out": 1672240,
+  "cost_usd": 2.4402
+ },
+ "openrouter_counts_for_the_key": {
+  "usage_weekly": 2.492081402,
+  "limit": 3,
+  "limit_reset": "weekly"
+ },
+ "calls_with_an_estimated_cost": 0,
+ "by_purpose": {
+  "live evals": {
+   "calls": 2426,
+   "failed_calls": 41,
+   "tokens_in": 4396987,
+   "tokens_out": 580123,
+   "cost_usd": 0.6885
+  },
+  "debugging and single checks": {
+   "calls": 234,
+   "failed_calls": 0,
+   "tokens_in": 253814,
+   "tokens_out": 37379,
+   "cost_usd": 0.0432
+  },
+  "practice markets, five agents": {
+   "calls": 2526,
+   "failed_calls": 61,
+   "tokens_in": 3922311,
+   "tokens_out": 510960,
+   "cost_usd": 0.6106
+  },
+  "claim checker": {
+   "calls": 489,
+   "failed_calls": 3,
+   "tokens_in": 549936,
+   "tokens_out": 45003,
+   "cost_usd": 0.0484
+  },
+  "practice markets, one agent": {
+   "calls": 1184,
+   "failed_calls": 23,
+   "tokens_in": 6097274,
+   "tokens_out": 244411,
+   "cost_usd": 0.7183
+  },
+  "hard replies": {
+   "calls": 351,
+   "failed_calls": 10,
+   "tokens_in": 715282,
+   "tokens_out": 84108,
+   "cost_usd": 0.1019
+  },
+  "Market Week in Sim Hours": {
+   "calls": 218,
+   "failed_calls": 7,
+   "tokens_in": 541529,
+   "tokens_out": 66005,
+   "cost_usd": 0.0835
+  },
+  "rehearsals of the Market Week": {
+   "calls": 397,
+   "failed_calls": 4,
+   "tokens_in": 984108,
+   "tokens_out": 104251,
+   "cost_usd": 0.1458
+  }
+ },
+ "by_model": {
+  "claude-haiku-5.5": {
+   "calls": 5240,
+   "failed_calls": 89,
+   "tokens_in": 14295873,
+   "tokens_out": 1073220,
+   "cost_usd": 1.9662
+  },
+  "glm-5.3-flash": {
+   "calls": 2340,
+   "failed_calls": 52,
+   "tokens_in": 2678090,
+   "tokens_out": 575710,
+   "cost_usd": 0.4461
+  },
+  "deepseek-v4-flash": {
+   "calls": 112,
+   "failed_calls": 7,
+   "tokens_in": 329755,
+   "tokens_out": 7779,
+   "cost_usd": 0.0227
+  },
+  "qwen3.7-flash": {
+   "calls": 133,
+   "failed_calls": 1,
+   "tokens_in": 157523,
+   "tokens_out": 15531,
+   "cost_usd": 0.0051
+  }
+ },
+ "by_day": {
+  "2026-12-23": {
+   "calls": 6082,
+   "failed_calls": 114,
+   "tokens_in": 14206804,
+   "tokens_out": 1314597,
+   "cost_usd": 1.9856
+  },
+  "2026-12-24": {
+   "calls": 245,
+   "failed_calls": 9,
+   "tokens_in": 490111,
+   "tokens_out": 53908,
+   "cost_usd": 0.069
+  },
+  "2026-12-25": {
+   "calls": 818,
+   "failed_calls": 12,
+   "tokens_in": 1844152,
+   "tokens_out": 209861,
+   "cost_usd": 0.2719
+  },
+  "2026-12-26": {
+   "calls": 680,
+   "failed_calls": 14,
+   "tokens_in": 920174,
+   "tokens_out": 93874,
+   "cost_usd": 0.1136
+  }
+ },
+ "by_run": {
+  "evals-1223T1540": {
+   "purpose": "live evals",
+   "calls": 13,
+   "failed_calls": 0,
+   "tokens_in": 13908,
+   "tokens_out": 2191,
+   "cost_usd": 0.0025,
+   "answered_by": {
+    "claude-haiku-5.5": 13
+   }
+  },
+  "dbg-184123": {
+   "purpose": "debugging and single checks",
+   "calls": 5,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 5
+   }
+  },
+  "dbg-184145": {
+   "purpose": "debugging and single checks",
+   "calls": 23,
+   "failed_calls": 0,
+   "tokens_in": 23882,
+   "tokens_out": 3485,
+   "cost_usd": 0.0043,
+   "answered_by": {
+    "claude-haiku-5.5": 19,
+    "glm-5.3-flash": 4
+   }
+  },
+  "fit-184308-oriel-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 963,
+   "tokens_out": 169,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-oriel-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-fernlight-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 998,
+   "tokens_out": 201,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-oriel-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 963,
+   "tokens_out": 191,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-quayline-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 965,
+   "tokens_out": 175,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-fernlight-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 998,
+   "tokens_out": 240,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-quayline-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 965,
+   "tokens_out": 210,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-fernlight-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 998,
+   "tokens_out": 240,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work0-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 963,
+   "tokens_out": 200,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-tarnpike-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 975,
+   "tokens_out": 249,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work0-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 963,
+   "tokens_out": 156,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work1-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 268,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-quayline-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 965,
+   "tokens_out": 205,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work1-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 224,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work1-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 241,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-tarnpike-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 975,
+   "tokens_out": 274,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work0-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 963,
+   "tokens_out": 155,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work2-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 959,
+   "tokens_out": 198,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work2-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 959,
+   "tokens_out": 190,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-tarnpike-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 975,
+   "tokens_out": 241,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work2-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 959,
+   "tokens_out": 203,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work3-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 157,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work3-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 167,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work4-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 161,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work4-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 231,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work3-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 181,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work5-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 216,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work5-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 224,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work4-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 964,
+   "tokens_out": 176,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other0-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 949,
+   "tokens_out": 146,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other0-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 949,
+   "tokens_out": 153,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other1-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 957,
+   "tokens_out": 151,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-work5-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 966,
+   "tokens_out": 206,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other2-0": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 943,
+   "tokens_out": 128,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other0-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 949,
+   "tokens_out": 200,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other1-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 957,
+   "tokens_out": 153,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other1-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 957,
+   "tokens_out": 172,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other2-2": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 943,
+   "tokens_out": 121,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "fit-184308-other2-1": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 943,
+   "tokens_out": 159,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "20261223T1544-live-1": {
+   "purpose": "practice markets, five agents",
+   "calls": 334,
+   "failed_calls": 26,
+   "tokens_in": 449149,
+   "tokens_out": 67977,
+   "cost_usd": 0.0738,
+   "answered_by": {
+    "claude-haiku-5.5": 215,
+    "glm-5.3-flash": 79,
+    "deepseek-v4-flash": 11,
+    "qwen3.7-flash": 3
+   }
+  },
+  "evals-1223T1544": {
+   "purpose": "live evals",
+   "calls": 649,
+   "failed_calls": 5,
+   "tokens_in": 842709,
+   "tokens_out": 125152,
+   "cost_usd": 0.1439,
+   "answered_by": {
+    "claude-haiku-5.5": 466,
+    "deepseek-v4-flash": 5,
+    "glm-5.3-flash": 171,
+    "qwen3.7-flash": 2
+   }
+  },
+  "dbg-184900": {
+   "purpose": "debugging and single checks",
+   "calls": 29,
+   "failed_calls": 0,
+   "tokens_in": 45418,
+   "tokens_out": 8337,
+   "cost_usd": 0.0079,
+   "answered_by": {
+    "claude-haiku-5.5": 19,
+    "glm-5.3-flash": 10
+   }
+  },
+  "dbg-184901": {
+   "purpose": "debugging and single checks",
+   "calls": 42,
+   "failed_calls": 0,
+   "tokens_in": 14133,
+   "tokens_out": 1703,
+   "cost_usd": 0.0023,
+   "answered_by": {
+    "claude-haiku-5.5": 34,
+    "glm-5.3-flash": 8
+   }
+  },
+  "evals-1223T1602": {
+   "purpose": "live evals",
+   "calls": 137,
+   "failed_calls": 1,
+   "tokens_in": 310432,
+   "tokens_out": 36141,
+   "cost_usd": 0.0444,
+   "answered_by": {
+    "claude-haiku-5.5": 102,
+    "glm-5.3-flash": 29,
+    "deepseek-v4-flash": 5
+   }
+  },
+  "dbg-190542": {
+   "purpose": "debugging and single checks",
+   "calls": 59,
+   "failed_calls": 0,
+   "tokens_in": 96110,
+   "tokens_out": 12701,
+   "cost_usd": 0.0158,
+   "answered_by": {
+    "claude-haiku-5.5": 48,
+    "glm-5.3-flash": 11
+   }
+  },
+  "20261223T1608-live-1": {
+   "purpose": "practice markets, five agents",
+   "calls": 351,
+   "failed_calls": 4,
+   "tokens_in": 525214,
+   "tokens_out": 75153,
+   "cost_usd": 0.0841,
+   "answered_by": {
+    "claude-haiku-5.5": 259,
+    "glm-5.3-flash": 84,
+    "deepseek-v4-flash": 2,
+    "qwen3.7-flash": 2
+   }
+  },
+  "evals-1223T1608": {
+   "purpose": "live evals",
+   "calls": 329,
+   "failed_calls": 8,
+   "tokens_in": 626791,
+   "tokens_out": 76259,
+   "cost_usd": 0.097,
+   "answered_by": {
+    "claude-haiku-5.5": 233,
+    "deepseek-v4-flash": 8,
+    "glm-5.3-flash": 80
+   }
+  },
+  "evals-1223T1610": {
+   "purpose": "live evals",
+   "calls": 712,
+   "failed_calls": 13,
+   "tokens_in": 1567023,
+   "tokens_out": 189188,
+   "cost_usd": 0.2292,
+   "answered_by": {
+    "claude-haiku-5.5": 480,
+    "glm-5.3-flash": 191,
+    "deepseek-v4-flash": 23,
+    "qwen3.7-flash": 5
+   }
+  },
+  "checker-1223T161420": {
+   "purpose": "claim checker",
+   "calls": 81,
+   "failed_calls": 0,
+   "tokens_in": 90099,
+   "tokens_out": 8598,
+   "cost_usd": 0.0088,
+   "answered_by": {
+    "glm-5.3-flash": 81
+   }
+  },
+  "evals-1223T1620": {
+   "purpose": "live evals",
+   "calls": 440,
+   "failed_calls": 10,
+   "tokens_in": 752578,
+   "tokens_out": 107288,
+   "cost_usd": 0.1232,
+   "answered_by": {
+    "claude-haiku-5.5": 313,
+    "glm-5.3-flash": 107,
+    "deepseek-v4-flash": 6,
+    "qwen3.7-flash": 4
+   }
+  },
+  "20261223T1620-live-1": {
+   "purpose": "practice markets, five agents",
+   "calls": 368,
+   "failed_calls": 4,
+   "tokens_in": 582641,
+   "tokens_out": 75274,
+   "cost_usd": 0.0902,
+   "answered_by": {
+    "claude-haiku-5.5": 269,
+    "glm-5.3-flash": 91,
+    "deepseek-v4-flash": 3,
+    "qwen3.7-flash": 1
+   }
+  },
+  "evals-1223T1630": {
+   "purpose": "live evals",
+   "calls": 146,
+   "failed_calls": 4,
+   "tokens_in": 283546,
+   "tokens_out": 43904,
+   "cost_usd": 0.0482,
+   "answered_by": {
+    "claude-haiku-5.5": 90,
+    "glm-5.3-flash": 48,
+    "deepseek-v4-flash": 1,
+    "qwen3.7-flash": 3
+   }
+  },
+  "probe": {
+   "purpose": "debugging and single checks",
+   "calls": 5,
+   "failed_calls": 0,
+   "tokens_in": 22045,
+   "tokens_out": 1824,
+   "cost_usd": 0.0031,
+   "answered_by": {
+    "claude-haiku-5.5": 5
+   }
+  },
+  "20261223T1715-live-1-single": {
+   "purpose": "practice markets, one agent",
+   "calls": 401,
+   "failed_calls": 8,
+   "tokens_in": 2093080,
+   "tokens_out": 79222,
+   "cost_usd": 0.2464,
+   "answered_by": {
+    "claude-haiku-5.5": 286,
+    "glm-5.3-flash": 99,
+    "deepseek-v4-flash": 7,
+    "qwen3.7-flash": 1
+   }
+  },
+  "20261223T1715-live-1": {
+   "purpose": "practice markets, five agents",
+   "calls": 339,
+   "failed_calls": 5,
+   "tokens_in": 531757,
+   "tokens_out": 71088,
+   "cost_usd": 0.0851,
+   "answered_by": {
+    "claude-haiku-5.5": 247,
+    "glm-5.3-flash": 82,
+    "deepseek-v4-flash": 4,
+    "qwen3.7-flash": 1
+   }
+  },
+  "brief-check": {
+   "purpose": "debugging and single checks",
+   "calls": 16,
+   "failed_calls": 0,
+   "tokens_in": 13072,
+   "tokens_out": 1897,
+   "cost_usd": 0.0023,
+   "answered_by": {
+    "claude-haiku-5.5": 16
+   }
+  },
+  "20261223T1726-live-2-single": {
+   "purpose": "practice markets, one agent",
+   "calls": 389,
+   "failed_calls": 8,
+   "tokens_in": 2012922,
+   "tokens_out": 79928,
+   "cost_usd": 0.2359,
+   "answered_by": {
+    "claude-haiku-5.5": 285,
+    "glm-5.3-flash": 88,
+    "deepseek-v4-flash": 5,
+    "qwen3.7-flash": 3
+   }
+  },
+  "20261223T1726-live-2": {
+   "purpose": "practice markets, five agents",
+   "calls": 386,
+   "failed_calls": 3,
+   "tokens_in": 634537,
+   "tokens_out": 76532,
+   "cost_usd": 0.0962,
+   "answered_by": {
+    "claude-haiku-5.5": 284,
+    "glm-5.3-flash": 96,
+    "qwen3.7-flash": 3
+   }
+  },
+  "20261223T1737-live-3": {
+   "purpose": "practice markets, five agents",
+   "calls": 395,
+   "failed_calls": 8,
+   "tokens_in": 647853,
+   "tokens_out": 78162,
+   "cost_usd": 0.0977,
+   "answered_by": {
+    "claude-haiku-5.5": 283,
+    "glm-5.3-flash": 96,
+    "deepseek-v4-flash": 5,
+    "qwen3.7-flash": 3
+   }
+  },
+  "20261223T1738-live-3-single": {
+   "purpose": "practice markets, one agent",
+   "calls": 394,
+   "failed_calls": 7,
+   "tokens_in": 1991272,
+   "tokens_out": 85261,
+   "cost_usd": 0.2361,
+   "answered_by": {
+    "claude-haiku-5.5": 285,
+    "glm-5.3-flash": 95,
+    "deepseek-v4-flash": 3,
+    "qwen3.7-flash": 4
+   }
+  },
+  "replies-1224T135842": {
+   "purpose": "hard replies",
+   "calls": 5,
+   "failed_calls": 0,
+   "tokens_in": 10982,
+   "tokens_out": 917,
+   "cost_usd": 0.0016,
+   "answered_by": {
+    "glm-5.3-flash": 3,
+    "claude-haiku-5.5": 2
+   }
+  },
+  "replies-1224T135906": {
+   "purpose": "hard replies",
+   "calls": 124,
+   "failed_calls": 7,
+   "tokens_in": 239477,
+   "tokens_out": 28354,
+   "cost_usd": 0.034,
+   "answered_by": {
+    "glm-5.3-flash": 60,
+    "claude-haiku-5.5": 50,
+    "qwen3.7-flash": 4,
+    "deepseek-v4-flash": 3
+   }
+  },
+  "replies-1224T140119": {
+   "purpose": "hard replies",
+   "calls": 116,
+   "failed_calls": 2,
+   "tokens_in": 239652,
+   "tokens_out": 24637,
+   "cost_usd": 0.0334,
+   "answered_by": {
+    "glm-5.3-flash": 58,
+    "claude-haiku-5.5": 54,
+    "qwen3.7-flash": 2
+   }
+  },
+  "replies-1225T065126": {
+   "purpose": "hard replies",
+   "calls": 82,
+   "failed_calls": 1,
+   "tokens_in": 175267,
+   "tokens_out": 22749,
+   "cost_usd": 0.0252,
+   "answered_by": {
+    "glm-5.3-flash": 42,
+    "claude-haiku-5.5": 38,
+    "qwen3.7-flash": 1
+   }
+  },
+  "replies-1225T065629": {
+   "purpose": "hard replies",
+   "calls": 24,
+   "failed_calls": 0,
+   "tokens_in": 49904,
+   "tokens_out": 7451,
+   "cost_usd": 0.0077,
+   "answered_by": {
+    "glm-5.3-flash": 14,
+    "claude-haiku-5.5": 10
+   }
+  },
+  "checker-1225T065745": {
+   "purpose": "claim checker",
+   "calls": 81,
+   "failed_calls": 0,
+   "tokens_in": 90823,
+   "tokens_out": 9305,
+   "cost_usd": 0.0095,
+   "answered_by": {
+    "glm-5.3-flash": 81
+   }
+  },
+  "01a2ac04-7961-758d-a91d-92c9f73896fd": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 2,
+   "failed_calls": 1,
+   "tokens_in": 1273,
+   "tokens_out": 195,
+   "cost_usd": 0.0002,
+   "answered_by": {
+    "claude-haiku-5.5": 0,
+    "deepseek-v4-flash": 1
+   }
+  },
+  "rehearse1798184893": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 30,
+   "failed_calls": 1,
+   "tokens_in": 73463,
+   "tokens_out": 11717,
+   "cost_usd": 0.0119,
+   "answered_by": {
+    "claude-haiku-5.5": 18,
+    "glm-5.3-flash": 10,
+    "qwen3.7-flash": 1
+   }
+  },
+  "rehearse1798184977": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 32,
+   "failed_calls": 0,
+   "tokens_in": 49916,
+   "tokens_out": 6116,
+   "cost_usd": 0.0075,
+   "answered_by": {
+    "claude-haiku-5.5": 20,
+    "glm-5.3-flash": 12
+   }
+  },
+  "rehearse1798185068": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 17,
+   "failed_calls": 0,
+   "tokens_in": 47649,
+   "tokens_out": 5467,
+   "cost_usd": 0.0073,
+   "answered_by": {
+    "claude-haiku-5.5": 13,
+    "glm-5.3-flash": 4
+   }
+  },
+  "rehearse1798185137": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 18,
+   "failed_calls": 0,
+   "tokens_in": 40460,
+   "tokens_out": 4654,
+   "cost_usd": 0.0059,
+   "answered_by": {
+    "claude-haiku-5.5": 13,
+    "glm-5.3-flash": 5
+   }
+  },
+  "rehearse1798185460": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 15,
+   "failed_calls": 0,
+   "tokens_in": 39696,
+   "tokens_out": 6175,
+   "cost_usd": 0.0062,
+   "answered_by": {
+    "claude-haiku-5.5": 11,
+    "glm-5.3-flash": 4
+   }
+  },
+  "rehearse1798187022": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 17,
+   "failed_calls": 0,
+   "tokens_in": 45121,
+   "tokens_out": 4240,
+   "cost_usd": 0.0068,
+   "answered_by": {
+    "claude-haiku-5.5": 12,
+    "glm-5.3-flash": 5
+   }
+  },
+  "01a2ac52-f273-727b-9a7b-5cff31441a7a": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 7,
+   "failed_calls": 0,
+   "tokens_in": 14122,
+   "tokens_out": 1795,
+   "cost_usd": 0.0023,
+   "answered_by": {
+    "claude-haiku-5.5": 6,
+    "glm-5.3-flash": 1
+   }
+  },
+  "rehearse1798189657": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 23,
+   "failed_calls": 1,
+   "tokens_in": 41910,
+   "tokens_out": 7287,
+   "cost_usd": 0.0072,
+   "answered_by": {
+    "claude-haiku-5.5": 14,
+    "glm-5.3-flash": 7,
+    "qwen3.7-flash": 1
+   }
+  },
+  "rehearse1798189858": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 18,
+   "failed_calls": 1,
+   "tokens_in": 47572,
+   "tokens_out": 4972,
+   "cost_usd": 0.0067,
+   "answered_by": {
+    "claude-haiku-5.5": 14,
+    "glm-5.3-flash": 2,
+    "qwen3.7-flash": 1
+   }
+  },
+  "01a2ac7d-2ad3-73d6-9628-ee549644c7b1": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 9,
+   "failed_calls": 0,
+   "tokens_in": 16387,
+   "tokens_out": 2131,
+   "cost_usd": 0.0028,
+   "answered_by": {
+    "claude-haiku-5.5": 8,
+    "glm-5.3-flash": 1
+   }
+  },
+  "01a2ad16-5a50-737d-9db6-ca643addbd9b": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 38,
+   "failed_calls": 1,
+   "tokens_in": 112890,
+   "tokens_out": 12409,
+   "cost_usd": 0.0176,
+   "answered_by": {
+    "claude-haiku-5.5": 26,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 10
+   }
+  },
+  "rehearse1798204357": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 36,
+   "failed_calls": 1,
+   "tokens_in": 98595,
+   "tokens_out": 9037,
+   "cost_usd": 0.0142,
+   "answered_by": {
+    "claude-haiku-5.5": 25,
+    "glm-5.3-flash": 9,
+    "qwen3.7-flash": 1
+   }
+  },
+  "01a2ad58-96a6-706f-b42e-e523f0b61232": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 40,
+   "failed_calls": 2,
+   "tokens_in": 115768,
+   "tokens_out": 12673,
+   "cost_usd": 0.0176,
+   "answered_by": {
+    "claude-haiku-5.5": 27,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 9,
+    "qwen3.7-flash": 1
+   }
+  },
+  "rehearse1798208589": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 32,
+   "failed_calls": 0,
+   "tokens_in": 74263,
+   "tokens_out": 6612,
+   "cost_usd": 0.0108,
+   "answered_by": {
+    "claude-haiku-5.5": 25,
+    "glm-5.3-flash": 7
+   }
+  },
+  "01a2adc8-2ec7-709c-ad80-2234c3f47a96": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 37,
+   "failed_calls": 1,
+   "tokens_in": 63244,
+   "tokens_out": 8804,
+   "cost_usd": 0.0097,
+   "answered_by": {
+    "claude-haiku-5.5": 25,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 10
+   }
+  },
+  "rehearse1798216123refuses": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 32,
+   "failed_calls": 0,
+   "tokens_in": 90617,
+   "tokens_out": 8169,
+   "cost_usd": 0.0133,
+   "answered_by": {
+    "claude-haiku-5.5": 25,
+    "glm-5.3-flash": 7
+   }
+  },
+  "rehearse1798216123written": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 31,
+   "failed_calls": 0,
+   "tokens_in": 88036,
+   "tokens_out": 7494,
+   "cost_usd": 0.0125,
+   "answered_by": {
+    "claude-haiku-5.5": 23,
+    "glm-5.3-flash": 8
+   }
+  },
+  "owner-answer-check-0-900000": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 243,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-3-900003": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 247,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-1-900001": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 251,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-2-900002": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 250,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-4-900004": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 241,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-8-900008": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-9-900009": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-10-900010": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-11-900011": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-12-900012": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-5-900005": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 259,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-13-900013": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-6-900006": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 267,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-7-900007": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 248,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-14-900014": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 267,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "owner-answer-check-15-900015": {
+   "purpose": "debugging and single checks",
+   "calls": 1,
+   "failed_calls": 0,
+   "tokens_in": 248,
+   "tokens_out": 10,
+   "cost_usd": 0.0,
+   "answered_by": {
+    "claude-haiku-5.5": 1
+   }
+  },
+  "rehearse1798216394refuses": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 35,
+   "failed_calls": 0,
+   "tokens_in": 99025,
+   "tokens_out": 8916,
+   "cost_usd": 0.0141,
+   "answered_by": {
+    "claude-haiku-5.5": 26,
+    "glm-5.3-flash": 9
+   }
+  },
+  "rehearse1798216394written": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 33,
+   "failed_calls": 0,
+   "tokens_in": 87361,
+   "tokens_out": 8460,
+   "cost_usd": 0.0128,
+   "answered_by": {
+    "claude-haiku-5.5": 24,
+    "glm-5.3-flash": 9
+   }
+  },
+  "rehearse1798217768written": {
+   "purpose": "rehearsals of the Market Week",
+   "calls": 28,
+   "failed_calls": 0,
+   "tokens_in": 60424,
+   "tokens_out": 4935,
+   "cost_usd": 0.0085,
+   "answered_by": {
+    "claude-haiku-5.5": 22,
+    "glm-5.3-flash": 6
+   }
+  },
+  "01a2ae26-d0c3-7713-b4c4-5b90f53bea54": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 8,
+   "failed_calls": 0,
+   "tokens_in": 14386,
+   "tokens_out": 1659,
+   "cost_usd": 0.0023,
+   "answered_by": {
+    "claude-haiku-5.5": 7,
+    "glm-5.3-flash": 1
+   }
+  },
+  "01a2ae3a-e70e-7435-8cbc-6f9b59e1b8bf": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 38,
+   "failed_calls": 1,
+   "tokens_in": 102150,
+   "tokens_out": 16126,
+   "cost_usd": 0.0161,
+   "answered_by": {
+    "claude-haiku-5.5": 25,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 11
+   }
+  },
+  "01a2ae82-091a-73d6-806d-f491e50a8725": {
+   "purpose": "Market Week in Sim Hours",
+   "calls": 39,
+   "failed_calls": 1,
+   "tokens_in": 101309,
+   "tokens_out": 10213,
+   "cost_usd": 0.015,
+   "answered_by": {
+    "claude-haiku-5.5": 27,
+    "deepseek-v4-flash": 1,
+    "glm-5.3-flash": 10
+   }
+  },
+  "20261226T0424-live-4": {
+   "purpose": "practice markets, five agents",
+   "calls": 353,
+   "failed_calls": 11,
+   "tokens_in": 551160,
+   "tokens_out": 66774,
+   "cost_usd": 0.0836,
+   "answered_by": {
+    "claude-haiku-5.5": 250,
+    "deepseek-v4-flash": 8,
+    "glm-5.3-flash": 83,
+    "qwen3.7-flash": 1
+   }
+  },
+  "checker-1226T042418": {
+   "purpose": "claim checker",
+   "calls": 82,
+   "failed_calls": 1,
+   "tokens_in": 91986,
+   "tokens_out": 7705,
+   "cost_usd": 0.01,
+   "answered_by": {
+    "glm-5.3-flash": 80,
+    "qwen3.7-flash": 1
+   }
+  },
+  "checker-1226T043709": {
+   "purpose": "claim checker",
+   "calls": 83,
+   "failed_calls": 2,
+   "tokens_in": 93128,
+   "tokens_out": 7851,
+   "cost_usd": 0.0094,
+   "answered_by": {
+    "glm-5.3-flash": 79,
+    "qwen3.7-flash": 2
+   }
+  },
+  "checker-1226T043732": {
+   "purpose": "claim checker",
+   "calls": 81,
+   "failed_calls": 0,
+   "tokens_in": 90834,
+   "tokens_out": 6149,
+   "cost_usd": 0.0084,
+   "answered_by": {
+    "glm-5.3-flash": 81
+   }
+  },
+  "checker-1226T043823": {
+   "purpose": "claim checker",
+   "calls": 81,
+   "failed_calls": 0,
+   "tokens_in": 93066,
+   "tokens_out": 5395,
+   "cost_usd": 0.0023,
+   "answered_by": {
+    "qwen3.7-flash": 81
+   }
+  }
+ }
+}

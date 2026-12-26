@@ -1,0 +1,28 @@
+{
+ "run_id": "01a2ac04-7961-758d-a91d-92c9f73896fd",
+ "scenario": "market-week-practice",
+ "started_at": "2026-12-25T07:05:04+00:00",
+ "commit": "043d87f",
+ "goal": {
+  "text": "Close P1 cleanly, respect P2 opt-out, decline P3 air-gap ask.",
+  "measure": "Practice pass."
+ },
+ "events": 5,
+ "agent_runs": 0,
+ "failed_agent_runs": 0,
+ "end_states": {},
+ "actions": {},
+ "approvals": {},
+ "steps": {},
+ "prompt_tokens": {},
+ "models": {
+  "calls": 2,
+  "calls_that_failed": 1,
+  "tokens_in": 1273,
+  "tokens_out": 195,
+  "cost_usd": 0.0002,
+  "used": {
+   "deepseek-v4-flash": 1
+  }
+ }
+}

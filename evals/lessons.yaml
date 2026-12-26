@@ -1,4 +1,4 @@
-# The words of docs/FAILURES.md, per eval case. The figures come from traces/evals/; nothing here states a result.
+# The words of FAILURES.md, per eval case. The figures come from traces/evals/; nothing here states a result.
 price-change:
   title: One team, two prices
   went_wrong: The offer was cached by product id, and the check before sending compared each draft with that same cache.

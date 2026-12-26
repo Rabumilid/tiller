@@ -1,6 +1,6 @@
 # How Tiller works
 
-The [README](../README.md) gives the overview, and [ARCHITECTURE.md](ARCHITECTURE.md) the reasons. This is the detail.
+The [README](../README.md) gives the overview, and [ARCHITECTURE.md](../ARCHITECTURE.md) the reasons. This is the detail.
 
 ## How a message goes out
 
@@ -28,7 +28,7 @@ The gate (`src/tiller/policy/gate.py`) reads the action, not the agent's opinion
 - **Never:** anyone opted out, an address that is not on record, a changed template, a draft without its own claim check.
 
 The owner answers with `python -m tiller`: `waiting` shows the drafts and the open promises, `approve` and `refuse` decide, and `stop` is
-the kill switch.
+the kill switch. `notes` shows what is remembered, `correct` replaces a note, and `forget` empties everything that holds a person's words.
 
 ## Claims
 
@@ -110,7 +110,7 @@ passed. `scripts/check_harness.py` tries this against the real harness, without 
 | `models/` | One question, one checked answer; the router's ledger in Postgres |
 | `policy/` | The gate, the claim checker, the checks before each send, opt-outs and the kill switch |
 | `effects/` | Action records and the dispatcher, the only place where something is sent |
-| `memory/` | Notes on a prospect, and promises |
+| `memory/` | Notes that can be corrected, promises, and forgetting a person. See [memory/](../memory/README.md) |
 | `ports/`, `adapters/` | What Tiller needs from the outside; the sandbox, Sim Hours and the harness that give it |
 | `api/` | The operator contract, one session per market run, and the wiring |
 | `market_week/` | Everything that only the Market Week needs. The rest knows it only through `api/` |

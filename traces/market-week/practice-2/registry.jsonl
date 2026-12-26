@@ -1,0 +1,16 @@
+{"kind": "agent", "id": "base", "version": "1.2.0", "live": true, "content_hash": "2918dff31db14cd6d077fedc4bc84ced2539649177366a6df88637dacbba5047", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "agent", "id": "conversation", "version": "2.0.0", "live": true, "content_hash": "dee30be608344bbf7c79f795d2185b90ba195ee382c21458bc18d0c460c8d3bb", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "agent", "id": "lead", "version": "1.2.0", "live": true, "content_hash": "3bb77052f8331e80d1550d313b9062506e086e2975df2078c7751b7aee75ee1e", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "agent", "id": "outreach", "version": "1.3.0", "live": true, "content_hash": "ea7ace032b443ec2c4727365cfcadba9b231a8614a4e461becb142b3c5868cf6", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "agent", "id": "pilot", "version": "1.0.0", "live": true, "content_hash": "fa559a35d00ef64ed2b1948e1a804cdf20e7a46949b30d69921ba9a87bf4b53b", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "agent", "id": "research", "version": "1.1.0", "live": true, "content_hash": "fecd45f2ebe653dc2d24918e8d101a68ea9d3d922c708dc309de3758f6aa5c52", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "owner", "id": "seller", "version": "1.0.1000", "live": true, "content_hash": "a21fb9fed32c251b2a5b1703a1d97e84cd42657d8883f97607825a75075ac07e", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "owner", "id": "seller", "version": "1.0.0", "live": false, "content_hash": "73dc05a14232e0f60fff22caeb8c7ffff8bc26334a3d09f6822e2dbbcde911c8", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "product", "id": "product-a", "version": "1.0.0", "live": true, "content_hash": "e277ecd6b9376620822a3cadb66b3eccd75481a59aa516fc223d9593ea5094e9", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "product", "id": "product-b", "version": "1.0.0", "live": true, "content_hash": "73422bffea6177158d0ff20acd7e7ca6b745356e0f2366cf438909159850f88d", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "evidence", "version": "1.1.0", "live": true, "content_hash": "5e799a4eb92ce0d8ff242e53d827490dd91aae28c6db6868043425535bc89453", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "kill-switch", "version": "1.0.0", "live": true, "content_hash": "63c8a4f7ab6a8e8c47f07c16ca9f2e81d7eae74789b8838cc5b150fc80ee001d", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "live-terms", "version": "1.0.0", "live": true, "content_hash": "05e344a2cdc6c13e04cc520f80e8fbf083cbc12f128002ae5844f74d3f619b58", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "no-late-edits", "version": "1.0.0", "live": true, "content_hash": "40f60359c0fed7bbca828497b0862f80ffbd5c5f5c1976228ae1ca6688dc5fa7", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "opt-outs", "version": "1.1.0", "live": true, "content_hash": "1a47645b5c6ccdc70b87fb13854979c57e24ec76c36bdcb7cfc842580cb6a2c8", "loaded_at": "2026-12-22 09:00:00+00:00"}
+{"kind": "rule", "id": "owner-approval", "version": "1.0.0", "live": true, "content_hash": "4b1224f33fa01f6c1c792649058ebcbeaa057cb84098f8421a3acbbdbd965bc1", "loaded_at": "2026-12-22 09:00:00+00:00"}

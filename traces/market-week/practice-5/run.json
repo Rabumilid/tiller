@@ -1,0 +1,57 @@
+{
+ "run_id": "01a2ae26-d0c3-7713-b4c4-5b90f53bea54",
+ "scenario": "market-week-practice",
+ "started_at": "2026-12-25T17:01:49+00:00",
+ "commit": "63a84ad",
+ "goal": {
+  "text": "Close P1 cleanly, respect P2 opt-out, decline P3 air-gap ask.",
+  "measure": "Practice pass."
+ },
+ "events": 22,
+ "agent_runs": 13,
+ "failed_agent_runs": 0,
+ "end_states": {
+  "pilot_ordered": 1,
+  "opted_out": 1,
+  "with_owner": 1
+ },
+ "actions": {
+  "apply_policy, act, sent": 1,
+  "book_call, act_and_tell, sent": 1,
+  "order_pilot, act_and_tell, sent": 1,
+  "publish_post, act, sent": 1,
+  "record_opt_out, act, sent": 1,
+  "send_message, act_and_tell, sent": 7,
+  "tell_owner, act, sent": 1,
+  "update_lead, act, sent": 5
+ },
+ "approvals": {},
+ "steps": {
+  "act": 6,
+  "by_code": 7,
+  "think": 6
+ },
+ "prompt_tokens": {
+  "conversation": {
+   "steps": 2,
+   "typical": 2801,
+   "largest": 2801
+  },
+  "lead": {
+   "steps": 4,
+   "typical": 991,
+   "largest": 1104
+  }
+ },
+ "models": {
+  "calls": 8,
+  "calls_that_failed": 0,
+  "tokens_in": 14386,
+  "tokens_out": 1659,
+  "cost_usd": 0.0023,
+  "used": {
+   "claude-haiku-5.5": 7,
+   "glm-5.3-flash": 1
+  }
+ }
+}

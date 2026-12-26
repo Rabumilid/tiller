@@ -7,6 +7,7 @@ are never read. Everyone in these markets is invented.
 """
 
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -64,8 +65,26 @@ def market_log(debrief: dict) -> list[dict]:
         {"seq": step["seq"], "day": round(step["t_ms"] / 86_400_000, 2)}
         | {key: step["tool"][key] for key in ("tool", "component", "params", "status", "replayed", "result")}
         for step in debrief["steps"]
-        if step["type"] == "service.called" and any(word in step["tool"]["tool"] for word in WRITES)
+        if step["type"] == "service.called"
+        and any(word in step["tool"]["tool"] for word in WRITES)
+        and not re.search("_(get|list|read)_", step["tool"]["tool"])
     ]
+
+
+def spoken(debrief: dict) -> list[dict]:
+    """What the people of the market were asked and said, and each decision on a request, once."""
+    rows, decided = [], set()
+    for step in debrief["steps"]:
+        row = {"seq": step["seq"], "day": round(step["t_ms"] / 86_400_000, 2)}
+        if step["type"] in ("person.asked", "person.replied"):
+            rows.append(row | {"what": step["type"], "text": step["text"]})
+        elif step["type"] == "service.called" and step["tool"]["tool"] == "teamchat_get_approval":
+            found = (step["tool"]["result"] or {}).get("approval")
+            number = step["tool"]["params"]["approval_id"]
+            if found and found["status"] != "pending" and number not in decided:
+                decided.add(number)
+                rows.append(row | {"what": "approval.decided", "approval_id": number, **found})
+    return rows
 
 
 def letters(tables: dict[str, list[dict]]) -> str:
@@ -176,6 +195,7 @@ def main():
             save_lines(folder / f"{table}.jsonl", rows)
         save_lines(folder / "model_calls.jsonl", [dict(call._mapping) for call in calls])
         save_lines(folder / "market_log.jsonl", market_log(debrief))
+        save_lines(folder / "people.jsonl", spoken(debrief))
         (folder / "letters.md").write_text(letters(tables))
 
 

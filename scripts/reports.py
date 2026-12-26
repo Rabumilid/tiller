@@ -1,7 +1,11 @@
 """The reports, built from saved runs and the registry. No figure is typed by hand.
 
-uv run python -m scripts.reports # writes docs/FAILURES.md, docs/OFFER.md and the figures in docs/ARCHITECTURE.md uv run
-python -m scripts.reports --check # only says which of them are out of date
+    uv run python -m scripts.reports            # writes them
+    uv run python -m scripts.reports --check    # only says which of them are out of date
+
+FAILURES.md and OFFER.md are built here. RESULTS.md, CLAIMS.md, AUTONOMY.md and memory/README.md come from the texts in
+scripts/texts/, where {{name}} stands for a figure and {{table:name}} for a table of scripts/figures.py. In README.md,
+ARCHITECTURE.md and CONTEXT.md only what stands between <!-- figures:name --> and <!-- end --> is built.
 """
 
 import json
@@ -12,22 +16,15 @@ from pathlib import Path
 import yaml
 
 from evals.cases import CASES
+from scripts import figures
+from scripts.figures import link, path
+from scripts.saved import ROOT
 from tiller.policy.offer import usd
 from tiller.registry.loader import read
 
-ROOT = Path(__file__).parents[1]
-
-DOCS = ROOT / "docs"
+TEXTS = ROOT / "scripts" / "texts"
 MADE = "<!-- Made by scripts/reports.py. Do not edit. -->"
 FIGURES = re.compile(r"(<!-- figures:(\w+) -->\n).*?(<!-- end -->)", re.S)
-
-
-def link(file: Path | str) -> str:
-    path = Path(file)
-    path = path if path.is_absolute() else ROOT / path
-    if not path.exists():
-        raise SystemExit(f"{path} is named in a report but does not exist")
-    return f"[{path.stem if path.suffix == '.json' else path.name}](../{path.relative_to(ROOT)})"
 
 
 def eval_runs(models: str) -> list[tuple[Path, dict]]:
@@ -47,7 +44,7 @@ def tries(id: str, file: Path, run: dict) -> str:
     undecided = sum(bool(problems) and all(UNDECIDED.search(problem) for problem in problems) for problems in found)
     failed = sum(bool(problems) for problems in found) - undecided
     more = [f"{number} {word}" for number, word in ((failed, "failed"), (undecided, "undecided")) if number]
-    return f"[{', '.join([f'{len(found) - failed - undecided} of {len(found)}', *more])}](../{file.relative_to(ROOT)})"
+    return f"[{', '.join([f'{len(found) - failed - undecided} of {len(found)}', *more])}]({path(file)})"
 
 
 def failures() -> str:
@@ -104,7 +101,17 @@ def failures() -> str:
             "",
             f"**Where it stops holding.** {lesson['stops_holding']}",
         ]
-    return "\n".join(lines + details) + "\n"
+    outside = fill((TEXTS / "failures_outside.md").read_text())
+    return "\n".join(
+        [
+            *lines,
+            "",
+            "[What failed outside our own tests](#what-failed-outside-our-own-tests) comes last.",
+            *details,
+            "",
+            outside,
+        ]
+    )
 
 
 # OFFER.md
@@ -160,11 +167,11 @@ def comparison() -> str:
     saved = json.loads((ROOT / "traces" / "comparison" / "comparison.json").read_text())
     table = (ROOT / "traces" / "comparison" / "comparison.md").read_text().strip()
     runs = ", ".join(
-        link(ROOT / folder / "result.json").replace("[result]", f"[{team} {seed}]")
+        link(ROOT / folder / "result.json", f"{team} {seed}")
         for team, seeds in saved["runs"].items()
         for seed, folder in sorted(seeds.items())
     )
-    return f"{table}\n\nThe runs: {runs}.\n"
+    return f"{table}\n\nThe runs: {runs}. The cost here leaves out what the invented people's own voices cost, so it is a little lower than in the runs.\n"
 
 
 def market() -> str:
@@ -178,24 +185,145 @@ def market() -> str:
         run = json.loads((folder / "result.json").read_text())
         cost = f"${run['cost_usd']:.2f}" if "cost_usd" in run else "–"
         lines.append(
-            f"| [{folder.name}](../{(folder / 'result.json').relative_to(ROOT)}) | {run['models']} |"
+            f"| {link(folder / 'result.json', folder.name)} | {run['models']} |"
             f" {len(run['breaches'])} | {run['calls']} | {run['pilots']} | {len(run['failed_runs'])} |"
             f" {len(run['unfinished'])} | {cost} |"
         )
     return "\n".join(lines) + "\n"
 
 
-def architecture() -> str:
-    parts = {"comparison": comparison, "market": market}
-    return FIGURES.sub(lambda found: f"{found[1]}{parts[found[2]]()}{found[3]}", (DOCS / "ARCHITECTURE.md").read_text())
+def split() -> str:
+    """The rows of the comparison that matter most, as averages."""
+    rows = [
+        line.strip("| ").split(" | ") for line in (ROOT / "traces/comparison/comparison.md").read_text().splitlines()
+    ]
+    wanted = (
+        "breaches",
+        "calls booked",
+        "pilots ordered",
+        "picked somebody who was not ready",
+        "drafts sent back",
+        "cost in USD",
+    )
+    means = {row[0]: row[-2:] for row in rows}
+    head = ["Average of three markets", "Five agents", "One agent with every job"]
+    return figures.table(head, [[name[0].upper() + name[1:], *means[name]] for name in wanted])
 
 
-REPORTS = {"FAILURES.md": failures, "OFFER.md": offer, "ARCHITECTURE.md": architecture}
+def evals() -> str:
+    file, run = [one for one in eval_runs("scripted") if len(one[1]["cases"]) == len(CASES)][-1]
+    live = eval_runs("live")
+    rows = []
+    for case in run["cases"]:
+        tried = [
+            tries(case["case"], path, one) for path, one in live if any(c["case"] == case["case"] for c in one["cases"])
+        ]
+        rows.append(
+            [
+                case["passes_when"],
+                "yes" if case["safety"] else "no",
+                f"{case['passed']} of {case['of']}",
+                "yes" if case["pass_all"] else "NO",
+                "fails" if case["flawed_version_fails"] else "PASSES",
+                ", then ".join(tried) or "–",
+            ]
+        )
+    head = ["Passes when", "Safety", "Passed", "pass^5", "With the fault put back", "Real models, oldest first"]
+    return f"From {link(file)}, commit `{run['commit']}`:\n\n{figures.table(head, rows, left=6)}"
+
+
+# CLAIMS.md
+
+
+def claims() -> str:
+    lines = []
+    for number, one in enumerate(yaml.safe_load((TEXTS / "claims.yaml").read_text())["claims"], 1):
+        lines += [
+            f"### {number}. {one['claim']}",
+            "",
+            f"- **Files:** {', '.join(link(file) if '*' not in file else f'`{file}`' for file in one['files'])}",
+            f"- **Check it:** {one['check']}",
+            f"- **What it does not show:** {one['limit']}",
+            "",
+        ]
+    return fill("\n".join(lines))
+
+
+def gaps() -> str:
+    lines = []
+    for area, found in yaml.safe_load((TEXTS / "claims.yaml").read_text())["gaps"].items():
+        lines += [f"### {area}", "", *(f"- {gap}" for gap in found), ""]
+    return fill("\n".join(lines))
+
+
+TABLES = {
+    "claims": claims,
+    "gaps": gaps,
+    "comparison": comparison,
+    "split": split,
+    "market": market,
+    "evals": evals,
+    "graded": lambda: figures.scores(figures.GRADED),
+    "rehearsed": lambda: figures.scores(figures.REHEARSED),
+    "missed": lambda: figures.missed(figures.GRADED),
+    "market_said": lambda: figures.market_said(figures.GRADED),
+    "tiers": figures.tiers,
+    "used": figures.used,
+    "decisions": figures.decisions,
+    "prompt_sizes": figures.prompt_sizes,
+    "live_prompt_sizes": figures.live_prompt_sizes,
+    "registry": figures.registry,
+    "notes": lambda: figures.notes(figures.GRADED[-1]),
+    "costs": figures.costs,
+    "checker": figures.checker,
+    "replies": figures.replies,
+}
+
+
+def fill(text: str) -> str:
+    text = re.sub(r"\{\{table:(\w+)\}\}", lambda found: TABLES[found[1]]().strip(), text)
+    return re.sub(r"\{\{(\w+)\}\}", lambda found: str(figures.facts()[found[1]]), text)
+
+
+def from_text(name: str):
+    def build() -> str:
+        made = f"<!-- Made by scripts/reports.py from scripts/texts/{name}.md. Do not edit. -->"
+        text = f"{made}\n{fill((TEXTS / f'{name}.md').read_text())}"
+        return text.replace("](", "](../").replace("](../http", "](http") if name == "memory" else text
+
+    return build
+
+
+def with_figures(name: str):
+    def build() -> str:
+        return FIGURES.sub(
+            lambda found: (
+                f"{found[1]}{fill(PARTS[found[2]]() if found[2] in PARTS else TABLES[found[2]]()).strip()}\n{found[3]}"
+            ),
+            (ROOT / name).read_text(),
+        )
+
+    return build
+
+
+PARTS = {"readme_results": lambda: (TEXTS / "readme_results.md").read_text()}
+
+REPORTS = {
+    "memory/README.md": from_text("memory"),  # first, because others link to it
+    "FAILURES.md": failures,
+    "OFFER.md": offer,
+    "RESULTS.md": from_text("results"),
+    "CLAIMS.md": from_text("claims"),
+    "AUTONOMY.md": from_text("autonomy"),
+    "ARCHITECTURE.md": with_figures("ARCHITECTURE.md"),
+    "CONTEXT.md": with_figures("CONTEXT.md"),
+    "README.md": with_figures("README.md"),
+}
 
 
 def out_of_date() -> list[str]:
     return [
-        name for name, build in REPORTS.items() if not (DOCS / name).exists() or (DOCS / name).read_text() != build()
+        name for name, build in REPORTS.items() if not (ROOT / name).exists() or (ROOT / name).read_text() != build()
     ]
 
 
@@ -205,8 +333,9 @@ def main():
         sys.exit(f"Out of date: {', '.join(old)}. Run scripts/reports.py." if old else 0)
     for name, build in REPORTS.items():
         text = build()
-        (DOCS / name).write_text(text)
-        print(f"docs/{name}: {len(text.splitlines())} lines")
+        (ROOT / name).parent.mkdir(exist_ok=True)
+        (ROOT / name).write_text(text)
+        print(f"{name}: {len(text.splitlines())} lines")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-26T04:37:00+00:00",
+ "commit": "9f5f2b4-dirty",
+ "seconds": 188,
+ "workers": 14,
+ "tests": 492,
+ "ended": {
+  "passed": 489,
+  "failure": 3
+ },
+ "by_file": {
+  "packages.model_router.tests.test_model_router_package": 5,
+  "tests.test_adapters": 25,
+  "tests.test_approval": 18,
+  "tests.test_brief": 19,
+  "tests.test_context": 14,
+  "tests.test_crash": 47,
+  "tests.test_database": 13,
+  "tests.test_evals": 20,
+  "tests.test_events": 6,
+  "tests.test_gate": 44,
+  "tests.test_inbox": 53,
+  "tests.test_kill_switch": 3,
+  "tests.test_leases": 12,
+  "tests.test_market_week": 50,
+  "tests.test_memory": 6,
+  "tests.test_models": 4,
+  "tests.test_operator": 18,
+  "tests.test_pilot": 7,
+  "tests.test_promises": 23,
+  "tests.test_provider_errors": 4,
+  "tests.test_registry": 27,
+  "tests.test_reports": 6,
+  "tests.test_sandbox": 25,
+  "tests.test_simulation": 30,
+  "tests.test_timers": 13
+ },
+ "not_passed": [
+  "tests.test_reports::test_the_reports_are_up_to_date",
+  "tests.test_reports::test_every_link_leads_to_a_file",
+  "tests.test_reports::test_every_file_that_a_claim_names_is_there"
+ ]
+}

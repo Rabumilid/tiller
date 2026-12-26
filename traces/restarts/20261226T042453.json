@@ -1,0 +1,2117 @@
+{
+ "at": "2026-12-26T04:24:53+00:00",
+ "commit": "9f5f2b4",
+ "plans": 27,
+ "kills": 35,
+ "sent_exactly_once": 27,
+ "wrong": [],
+ "memory_kept": true,
+ "one_message": [
+  {
+   "killed_at": [
+    "start.before_commit"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [],
+     "steps_saved": [],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 2,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "start.saved"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "queued",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "run.claimed"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 1
+      }
+     ],
+     "steps_saved": [],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.worked"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 1
+      }
+     ],
+     "steps_saved": [],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.before_commit"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 1
+      }
+     ],
+     "steps_saved": [],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.saved"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read"
+     ],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.worked:2"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read"
+     ],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.before_commit:2"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read"
+     ],
+     "action": null,
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.saved:2"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.worked:3"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.before_commit:3"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "running",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "step.saved:3"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.before_claim_commit"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.claimed"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.checked"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.returned"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.before_receipt_commit"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.saved"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sent",
+     "receipt": "msg-1"
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "in the call to the provider"
+   ],
+   "really_killed": [
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "in the call to the provider",
+    "reconcile.claimed"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "in the call to the provider",
+    "reconcile.looked_up"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "in the call to the provider",
+    "reconcile.before_commit"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "in the call to the provider",
+    "reconcile.saved"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sent",
+     "receipt": "msg-1"
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.sent",
+     "reason": "found at the provider"
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.checked",
+    "reconcile.claimed"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.checked",
+    "reconcile.looked_up"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.checked",
+    "reconcile.before_commit"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  },
+  {
+   "killed_at": [
+    "send.checked",
+    "reconcile.saved"
+   ],
+   "really_killed": [
+    true,
+    true
+   ],
+   "found_after_each_kill": [
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "sending",
+     "receipt": null
+    },
+    {
+     "runs": [
+      {
+       "id": 1,
+       "state": "done",
+       "attempts": 0
+      }
+     ],
+     "steps_saved": [
+      "read",
+      "draft",
+      "note"
+     ],
+     "action": "approved",
+     "receipt": null
+    }
+   ],
+   "after_the_restart": {
+    "runs": [
+     {
+      "id": 1,
+      "state": "done",
+      "attempts": 0
+     }
+    ],
+    "steps_saved": [
+     "read",
+     "draft",
+     "note"
+    ],
+    "action": "sent",
+    "receipt": "msg-1"
+   },
+   "mails_at_the_provider": 1,
+   "history": [
+    {
+     "what": "step",
+     "reason": "read"
+    },
+    {
+     "what": "action.approved",
+     "reason": null
+    },
+    {
+     "what": "step",
+     "reason": "draft"
+    },
+    {
+     "what": "step",
+     "reason": "note"
+    },
+    {
+     "what": "run.done",
+     "reason": null
+    },
+    {
+     "what": "action.approved",
+     "reason": "not at the provider"
+    },
+    {
+     "what": "action.sent",
+     "reason": null
+    }
+   ]
+  }
+ ],
+ "memory": {
+  "first_process": {
+   "id": 65915,
+   "ended_by": "SIGKILL"
+  },
+  "left_in_the_database": {
+   "notes": [
+    {
+     "scope": "prospect",
+     "scope_key": "priya",
+     "text": "Nine fixes to refund and skip rules this quarter",
+     "source": "public facts",
+     "trust": "untrusted"
+    },
+    {
+     "scope": "own_work",
+     "scope_key": "lead",
+     "text": "One prospect is ready.",
+     "source": "run:2",
+     "trust": "observed"
+    },
+    {
+     "scope": "own_work",
+     "scope_key": "forecast",
+     "text": "1 calls",
+     "source": "run:2",
+     "trust": "observed"
+    },
+    {
+     "scope": "prospect",
+     "scope_key": "priya",
+     "text": "Prefers mail, and is in the greenhouse all day",
+     "source": "event:4",
+     "trust": "untrusted"
+    },
+    {
+     "scope": "own_work",
+     "scope_key": "lead",
+     "text": "Fernlight answered within a day.",
+     "source": "run:3",
+     "trust": "observed"
+    }
+   ],
+   "promises": [
+    {
+     "thread_key": "priya",
+     "text": "Send Priya the one-page rule template",
+     "due_at": "2026-12-29 23:59:00+00:00",
+     "state": "open"
+    }
+   ],
+   "letters": [
+    {
+     "thread_key": "priya",
+     "body": "Hello Priya,\n\nYour changelog lists nine fixes to refund and skip rules this quarter.\n\nMillrace has software that turns written support rules, such as refunds, plan changes and address changes, into a small\nsupport desk. So far it has built one, for a simulated company, so I would rather show it to you than promise much. The\nprice is $750 per accepted change, and a pilot is $1,500.\n\nWould a 20-minute call with Meron be useful? If not, tell me to stop, and nobody at Fernlight will hear from us again.\n\nTiller, an AI assistant working for Meron at Millrace"
+    },
+    {
+     "thread_key": "priya",
+     "body": "Yes. I will send you our one-page rule template on 29 December."
+    }
+   ]
+  },
+  "second_process": {
+   "id": 66046,
+   "was_asked": "By the way, on which day did you want to send me that template?",
+   "saw": {
+    "prospect_notes": [
+     {
+      "note": "Nine fixes to refund and skip rules this quarter",
+      "source": "public facts"
+     },
+     {
+      "note": "Prefers mail, and is in the greenhouse all day",
+      "source": "event:4"
+     }
+    ],
+    "promises_we_made": [
+     {
+      "promise": "Send Priya the one-page rule template",
+      "due": "2026-12-29"
+     }
+    ],
+    "thread": [
+     {
+      "from": "us",
+      "text": "Hello Priya,\n\nYour changelog lists nine fixes to refund and skip rules this quarter.\n\nMillrace has software that turns written support rules, such as refunds, plan changes and address changes, into a small\nsupport desk. So far it has built one, for a simulated company, so I would rather show it to you than promise much. The\nprice is $750 per accepted change, and a pilot is $1,500.\n\nWould a 20-minute call with Meron be useful? If not, tell me to stop, and nobody at Fernlight will hear from us again.\n\nTiller, an AI assistant working for Meron at Millrace",
+      "at": "2026-12-24T06:12+00:00"
+     },
+     {
+      "id": 4,
+      "from": "them",
+      "text": "Do you have a rule template? Please write only by mail, I am in the greenhouse all day.",
+      "at": "2026-12-24T06:42+00:00"
+     },
+     {
+      "from": "us",
+      "text": "Yes. I will send you our one-page rule template on 29 December.",
+      "at": "2026-12-24T06:42+00:00"
+     },
+     {
+      "id": 5,
+      "from": "them",
+      "text": "By the way, on which day did you want to send me that template?",
+      "at": "2026-12-24T09:42+00:00"
+     }
+    ]
+   },
+   "answered": "On 2026-12-29, as promised."
+  }
+ }
+}

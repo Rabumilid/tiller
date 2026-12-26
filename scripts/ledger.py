@@ -9,7 +9,7 @@ OpenRouter's own count for the key is saved beside it. The key also served anoth
 import json
 import re
 import urllib.request
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 
 from model_router import use_dotenv
@@ -79,6 +79,9 @@ def main():
         return {name: total(some) for name, some in groups.items()}
 
     runs = by(lambda row: row.run)
+    answered = defaultdict(Counter)
+    for row in rows:
+        answered[row.run][row.model] += row.outcome == "ok"
     save(
         TRACES / "costs" / "ledger.json",
         {
@@ -91,7 +94,9 @@ def main():
             "by_purpose": by(lambda row: purpose(row.run)),
             "by_model": by(lambda row: row.model),
             "by_day": by(lambda row: row.at.astimezone(UTC).date().isoformat()),
-            "by_run": {run: {"purpose": purpose(run), **sums} for run, sums in runs.items()},
+            "by_run": {
+                run: {"purpose": purpose(run), **sums, "answered_by": answered[run]} for run, sums in runs.items()
+            },
         },
     )
 

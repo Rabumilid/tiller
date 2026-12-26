@@ -15,7 +15,7 @@ from pathlib import Path
 
 from scripts.saved import ROOT, TRACES, commit, save
 
-WORKERS = min(16, os.cpu_count() or 4)  # each holds a few of the 100 connections that Postgres allows
+WORKERS = min(14, os.cpu_count() or 4)  # each holds a few of the 100 connections that Postgres allows
 
 
 def main():

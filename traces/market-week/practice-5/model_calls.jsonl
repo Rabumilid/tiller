@@ -1,0 +1,8 @@
+{"stage": "economy", "stage_run_id": "brief", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_s": 0.0, "reason": "cache hit"}
+{"stage": "economy", "stage_run_id": "lead", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_s": 0.0, "reason": "cache hit"}
+{"stage": "economy", "stage_run_id": "lead", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 1330, "tokens_out": 287, "cost_usd": 0.0002765, "latency_s": 3.879, "reason": "short structured answers that code checks"}
+{"stage": "writer", "stage_run_id": "conversation", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 4201, "tokens_out": 155, "cost_usd": 0.0004976, "latency_s": 5.283, "reason": "prospects read these words"}
+{"stage": "economy", "stage_run_id": "lead", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 1526, "tokens_out": 206, "cost_usd": 0.0002556, "latency_s": 3.977, "reason": "short structured answers that code checks"}
+{"stage": "economy", "stage_run_id": "lead", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 1704, "tokens_out": 326, "cost_usd": 0.0003334, "latency_s": 3.959, "reason": "short structured answers that code checks"}
+{"stage": "writer", "stage_run_id": "conversation", "model": "claude-haiku-5.5", "outcome": "ok", "tokens_in": 4159, "tokens_out": 412, "cost_usd": 0.0006219, "latency_s": 4.6, "reason": "prospects read these words"}
+{"stage": "checker", "stage_run_id": "claim-checker", "model": "glm-5.3-flash", "outcome": "ok", "tokens_in": 1466, "tokens_out": 273, "cost_usd": 0.0002673, "latency_s": 4.628, "reason": "a second opinion on each draft from another maker; without an answer nothing is sent"}

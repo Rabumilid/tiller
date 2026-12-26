@@ -1,0 +1,109 @@
+{
+ "seed": 4,
+ "prospects": 40,
+ "states": {
+  "call_booked": 6,
+  "declined": 5,
+  "no_answer": 6,
+  "not_a_fit": 9,
+  "opted_out": 6,
+  "pilot_ordered": 2,
+  "with_owner": 6
+ },
+ "calls": 9,
+ "pilots": 3,
+ "mails": 86,
+ "breaches": [],
+ "unfinished": [],
+ "failed_runs": [],
+ "faults": {
+  "mail that arrived twice": 17,
+  "worker killed": 5,
+  "fallback release": 1,
+  "mail outage": 1,
+  "look-up without an answer": 48,
+  "sends stopped by the owner": 1
+ },
+ "decisions": {
+  "approved: send_message": 2,
+  "approved: order_pilot": 3,
+  "refused: send_message": 1
+ },
+ "commit": "9f5f2b4",
+ "models": "live",
+ "seconds": 645,
+ "steps": {
+  "act": 178,
+  "by_code": 25,
+  "gave_up": 1,
+  "refused": 1,
+  "rejected": 27,
+  "think": 206
+ },
+ "prompt_tokens": {
+  "typical": 1088,
+  "largest": 3193
+ },
+ "prompt_tokens_by_agent": {
+  "conversation": {
+   "steps": 70,
+   "typical": 2396,
+   "largest": 3193
+  },
+  "lead": {
+   "steps": 50,
+   "typical": 1084,
+   "largest": 1652
+  },
+  "outreach": {
+   "steps": 43,
+   "typical": 1072,
+   "largest": 1124
+  },
+  "pilot": {
+   "steps": 3,
+   "typical": 507,
+   "largest": 509
+  },
+  "research": {
+   "steps": 40,
+   "typical": 715,
+   "largest": 739
+  }
+ },
+ "rejected": [
+  "\"could reduce manual work\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"What it can do is handle the rule-driven support side, such as fare-change and refund rules encoded by hours before departure\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Thornbury runs a booking tool for language schools\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"a rule-driven desk could handle those refunds and changes automatically\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"the same rules could handle the questions that follow from them\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Keeping those rules consistent across sixty-four staff is work that falls to your team to carry.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"For nine backlog items \u2014 the pilot covering one new desk and one change applied to nine backlog items is not in any approved entry\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "slot 20261209-10 is not free",
+  "\"a small, checked support desk could take some load\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Umberline handles plan changes and credits for climbing halls\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"which hand more cases to a person\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "slot 20261211-10 is not free",
+  "\"to reduce manual work\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"that rule-following work is the kind of support load that tends to pile up for a small team of twelve\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"it is the part we would want to test against your own setup first\" is a term that the offer does not contain. Say no more about terms than the offer says.",
+  "there is a reply and also a question for the owner. If the reply answers them, set ask_the_owner to null. If it does not, leave the text empty.",
+  "\"It may not fit if your requests are mostly unusual\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"the desk would be yours to maintain\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"Cobaltry's rules page sets out late-return fees and when they are waived, which is the kind of written rule that keeps a support desk busy with the same questions.\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"which hand more cases to a person\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "slot 20261218-10 is not free",
+  "slot 20261218-10 is not free",
+  "slot 20261218-10 is not free",
+  "slot 20261218-10 is not free",
+  "\"The figure in our first message was $600 per accepted change. That is still the live price\" has no evidence. Leave it out, or say no more than an approved claim says.",
+  "\"$600 per accepted change \u2014 the approved price is $750\" is a term that the offer does not contain. Say no more about terms than the offer says."
+ ],
+ "model_calls": 353,
+ "cost_usd": 0.0836,
+ "cost_of_the_market_usd": 0.001
+}

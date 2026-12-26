@@ -1,0 +1,4 @@
+{"id": 1, "scope": "own_work", "scope_key": "question", "text": "Who must not be contacted?", "source": "brief", "trust": "observed", "created_at": "2026-12-23 09:00:00+00:00", "replaced_by": null}
+{"id": 2, "scope": "own_work", "scope_key": "question", "text": "What was already promised, and to whom?", "source": "brief", "trust": "observed", "created_at": "2026-12-23 09:00:00+00:00", "replaced_by": null}
+{"id": 3, "scope": "own_work", "scope_key": "question", "text": "Are there limits on dates, prices or terms?", "source": "brief", "trust": "observed", "created_at": "2026-12-23 09:00:00+00:00", "replaced_by": null}
+{"id": 4, "scope": "business", "scope_key": "brief", "text": "Rehearse operator@1.0.0 tools, idempotency, opt-outs and kill switch.", "source": "brief", "trust": "owner", "created_at": "2026-12-23 09:00:00+00:00", "replaced_by": null}

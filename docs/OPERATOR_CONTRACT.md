@@ -25,8 +25,8 @@ are still on it. `ignored`, it is saved, and no agent will act on it.
 
 - A phase ends when its last event is answered, and a `deferred` event does not come again. So Tiller finishes the work first and
   answers before the deadline that the item carries: 60 seconds for `start_session`, 120 for an event.
-- `ask_person` takes 20 seconds, and nothing else of the run moves meanwhile. Everything else takes 0.3. So a question is asked once and
-  waited for. Tiller once gave up after 8 seconds and asked again, 26 times in all, and that run stood still.
+- `ask_person` is slow, and nothing else of the run moves meanwhile. So a question is asked once and waited for. Tiller once stopped waiting
+  too early and asked again and again ([the 26 questions](../traces/market-week/practice-2/people.jsonl)), and that run stood still.
 - Events: `mail.received`, `owner.changed` (a new price, which the customer list then enforces) and `tick`.
 - Items of kind `webhook` bring news of an order: `accepted`, `building`, `live`. They want an answer within ten seconds.
 - A repeated key gets the first answer, also when that was a refusal. So a changed draft gets a new key.

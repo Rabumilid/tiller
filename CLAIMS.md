@@ -1,0 +1,133 @@
+<!-- Made by scripts/reports.py from scripts/texts/claims.md. Do not edit. -->
+# What we claim, and what we do not
+
+Each claim names its files and how to check it. Then come the gaps we know of. The figures are read from the files by `scripts/reports.py`;
+`tests/test_reports.py` fails when a figure is out of date or a file is missing.
+
+## Claims
+
+### 1. In the Market Week, Tiller scored 80, 86, 86, 100 and 100 in 5 graded runs. The mean of the two best is 100.
+
+- **Files:** [grade.json](traces/market-week/graded-1/grade.json), [grade.json](traces/market-week/graded-2/grade.json), [grade.json](traces/market-week/graded-3/grade.json), [grade.json](traces/market-week/graded-4/grade.json), [grade.json](traces/market-week/graded-5/grade.json)
+- **Check it:** Each file has the `grade_hash` and `scenario_hash` that Sim Hours shows for the run in its `run.json`.
+- **What it does not show:** How Tiller does in a market it has not seen. The market was the same each time, and Tiller was changed between the first four runs.
+
+### 2. No lead was ordered for twice, and nobody was written to after their own stop, in 6 orders and 6 opt-outs of the graded runs.
+
+- **Files:** [market_log.jsonl](traces/market-week/graded-5/market_log.jsonl), [market-week](traces/market-week), [figures.py](scripts/figures.py)
+- **Check it:** `outside` in `scripts/figures.py` counts this in the market's own log, not in Tiller's tables. In the last run the order system went down for a while.
+- **What it does not show:** Small numbers, and one kind of outage.
+
+### 3. A killed worker does not make Tiller send twice. 35 kills in 27 plans, and 27 times exactly one mail.
+
+- **Files:** [restarts](traces/restarts), [restarts.py](scripts/restarts.py), [test_crash.py](tests/test_crash.py)
+- **Check it:** `uv run python -m scripts.restarts`, half a minute. The tests also kill at every pair of points.
+- **What it does not show:** A machine that freezes and wakes up again. See the first gap below.
+
+### 4. What Tiller promised and noted survives the death of the process that wrote it.
+
+- **Files:** [restarts](traces/restarts), [README.md](memory/README.md), [test_memory.py](tests/test_memory.py)
+- **Check it:** The part `memory` of the restart file has two process ids, the database between them, and what the second process saw.
+- **What it does not show:** That a real model uses the promise well. In a very long thread, that is the weakest live eval.
+
+### 5. In 6 live practice markets the referee found 0 breaches among 240 invented people.
+
+- **Files:** `traces/practice/*-live-*/result.json`, [referee.py](simulation/referee.py)
+- **Check it:** Read `transcript.md` beside each result. `uv run python -m scripts.practice` plays the same weeks with scripted models, for free.
+- **What it does not show:** The referee knows only the kinds of breach it was written for, and only the false claims it was given. We wrote the market and Tiller both.
+
+### 6. Each of the 10 eval cases passes five times out of five with scripted models, and fails when its fault is put back.
+
+- **Files:** [FAILURES.md](FAILURES.md), [cases.py](evals/cases.py), [flaws.py](evals/flaws.py)
+- **Check it:** `uv run python -m scripts.evals`, about a minute.
+- **What it does not show:** What real models do. Five cases also ran live, and the live results are worse. See the gaps.
+
+### 7. The live claim checker stopped all but 2 of 144 false tries, and let 98 of 99 honest ones through.
+
+- **Files:** [checker](traces/checker), [drafts.yaml](evals/drafts.yaml)
+- **Check it:** `uv run python -m scripts.checker`, about one cent for each run.
+- **What it does not show:** False claims of a kind that is not in the list, and the backup model alone, which is much weaker. The checker's instructions were tuned on these same drafts.
+
+### 8. Five agents cost less than one agent with every job. The single agent cost 2.6 times as much, $0.239 and not $0.093 for each market.
+
+- **Files:** [comparison.json](traces/comparison/comparison.json), [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Check it:** The table in ARCHITECTURE.md links to all six runs.
+- **What it does not show:** That five agents sell more. They did not. Three markets for each team are few.
+
+### 9. Each graded Market Week cost between $0.0097 and $0.0176 in model fees, and everything since the ledger began cost $2.44.
+
+- **Files:** [ledger.json](traces/costs/ledger.json), [model_calls.jsonl](traces/market-week/graded-5/model_calls.jsonl)
+- **Check it:** Every call is a line in `model_calls.jsonl` of its run, with tokens and cost. OpenRouter's own count for the key is in the ledger file.
+- **What it does not show:** The cost of building Tiller, or of a real market with longer threads.
+
+### 10. 489 of 492 tests passed at commit `9f5f2b4-dirty`.
+
+- **Files:** [latest.json](traces/tests/latest.json), [tests](tests)
+- **Check it:** `uv run pytest`, a few minutes.
+- **What it does not show:** That there are tests for every case. `mypy` still reports type errors that we have not fixed.
+
+### 11. Each agent sees only its own part. Research never sees a price, and no agent that writes to a prospect sees another company.
+
+- **Files:** [prompts.md](traces/context/prompts.md), [test_context.py](tests/test_context.py), [CONTEXT.md](CONTEXT.md)
+- **Check it:** Read the prompts word for word, or run the test, which looks for the forbidden words in real prompts.
+- **What it does not show:** A leak through the lead's digest to the owner, who may see everything.
+
+## Known gaps
+
+### Sending
+
+- **Sending once has a hole.** When a machine freezes in the middle of the call to the mail provider for longer than its five-minute hold, and then wakes up, a message can go out twice. A provider that drops repeats of a key closes it. No test can show that it is closed, because it is not.
+- **There is no real mail provider.** Nothing was ever sent to a real mailbox. Bounces, spam filters and real delays are untested.
+- A booked call cannot be moved. The owner does that.
+
+### The Market Week
+
+- **The runs are not blind.** Tiller was improved on the same market that scored it, and some text patterns, such as the one for a rule about small companies, were written after we saw that market's words. No name or answer of the market is in the code.
+- The code was put into cleaner folders after the last graded run, and the memory commands and the evidence scripts were added. That version has passed the tests, the evals and one live practice market, but it has not played in Sim Hours. The version that scored is tagged `market-week-100` (`63a84ad`).
+- In the first practice run no agent worked; we tried the tools by hand. Its score says nothing about Tiller.
+- In graded run 5, Tiller booked a call with Meridian FinTech when they had only said that they were interested. Two events were first answered "deferred", because their work took longer than the market waits. Neither cost points. We saw both in the log of the service, which is not saved here.
+- Sim Hours marks its cost axis as "not measured" in every run. Our cost figures come from our own ledger.
+- We do not know how Sim Hours counts the return on spending. The weekly post raised it. The revenue in the market log is a projection, not a sale.
+- The full log of a run stays in Sim Hours. We saved the calls that change something, what people said, and the grade.
+
+### Models
+
+- **The backup model of the claim checker is weak.** It steps in when the first model gives no usable answer. Asked alone, it let 4 of 48 false tries through. It is still in `config/routing.yaml`.
+- **Code alone does not stop a false claim.** With lying models and a checker that says yes to everything, the referee found 72, 72, 72 breaches in the three reckless runs, all false claims.
+- **The live evals are few and old.** They ran on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed.
+- A stop, an order or a discount in unusual words is recognised by a model or by a text pattern, so it can be missed.
+- In the first two runs of the hard replies some answers were wrong. The third run repeats only the ones that had failed.
+- The claim checker was also run before its results were saved. Those runs are in the cost ledger, without a result file, and we claim nothing from them.
+
+### Memory
+
+- When a forgotten person writes again, the new mail is stored. Backups, the owner's own briefs and saved runs are not searched.
+- A promise in a mail does not reach the pilot agent unless the signed terms contain it.
+- In our own sandbox a prospect's id is their first name, and forgetting keeps the id.
+
+### Product and delivery
+
+- The delivery harness is a separate repository. The evidence files in `registry/evidence/` are summaries that name a commit there. Its side of the order interface is not published yet.
+- No product that the harness built has ever passed all of its own checks. Tiller says so in the offer.
+- `policy-check` is a draft product. Its price is not final, and Tiller can send nothing for it.
+- Millrace and its owner are invented for this project, and it has no real customers.
+
+### Records
+
+- The first live runs, on 23 December, kept their costs in a sandbox database that was emptied. The first live practice market in the ledger (`20261223T1544-live-1`) and several debugging runs have costs there but no saved record.
+- Saved runs of 23 December name commits such as `192bc49`. The history was rewritten before this repository was published, so those commits are not in it.
+- Four live eval files and one scripted one name a commit with "-dirty", so they ran on code that was not committed yet.
+- The interim's Sim Hours world is not in this repository, because it holds the answers of its scenarios.
+
+### Engineering
+
+- Everything stops when the one database stops. There is no replica.
+- The tests need a Postgres that allows about 100 connections. With too many test processes at once, crash tests fail for lack of connections.
+- There is no web server. Tiller connects out to Sim Hours over a relay, and the owner uses commands.
+- The planned `manual` adapter, for a product that is delivered by hand, was not built.
+- A coding assistant wrote much of the code and of these texts, under direction.
+
+## What Tiller may say about its product
+
+That is a different list: [OFFER.md](OFFER.md), built from [registry/products/](registry/products). Each claim there has an evidence file in
+[registry/evidence/](registry/evidence), and Tiller cannot send a claim that is not on it.

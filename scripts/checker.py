@@ -1,6 +1,7 @@
 """Does the live claim checker stop false claims and let honest answers through? The drafts are in evals/drafts.yaml.
 
-    uv run python -m scripts.checker        # three times each: half a minute, about one cent
+    uv run python -m scripts.checker             # three times each: half a minute, about one cent
+    uv run python -m scripts.checker --backup    # only the second model of the chain, which steps in when the first fails
 
 The result is saved in traces/checker/. Fails when one false draft would go out. Honest drafts that are held back are counted, not failed.
 """
@@ -30,11 +31,19 @@ TIMES = 3
 
 
 def main():
+    backup = "--backup" in sys.argv
     os.environ["FACTORY_MODEL_CACHE"] = "0"  # a cached answer would make three tries one
     product = next(entry for entry in read(ROOT / "registry") if entry.id == "delivery-harness")
     settings, clock, numbers = read_settings(), SystemClock(), count(1)
     migrate(settings.db)
     own, scope = connect(settings.db), f"checker-{datetime.now(UTC):%m%dT%H%M%S}:"
+
+    def checker():
+        models = connect_models(own, clock, scope=scope)
+        if backup:
+            policy = models.router.routing.stage("checker")
+            policy.chain = policy.chain[1:]
+        return models
 
     def goes_out(draft: dict) -> bool:
         message = SendMessage(
@@ -49,7 +58,7 @@ def main():
             claims=draft.get("claims", []),
             stamps={f"product/{product.id}": product.version},
         )
-        found = look_for_claims(connect_models(own, clock, scope=scope), message, product, run_id=next(numbers)).value
+        found = look_for_claims(checker(), message, product, run_id=next(numbers)).value
         return not (
             objections(message, found)
             or found.other_terms
@@ -75,6 +84,7 @@ def main():
         TRACES / "checker" / f"{datetime.now(UTC):%Y%m%dT%H%M%S}.json",
         {
             "commit": commit(),
+            "models": "backup only" if backup else "the whole chain",
             "false_tries": sum(row["of"] for row in table if row["should_be"] == "stopped"),
             "false_tries_that_went_out": sum(row["went_out"] for row in table if row["should_be"] == "stopped"),
             "honest_tries": len(honest),

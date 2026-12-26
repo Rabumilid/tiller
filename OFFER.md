@@ -17,11 +17,11 @@ Built from `registry/products/`, the only place where a price lives. The agents 
 
 **What it has done**
 
-- It built a support desk for a simulated meal-box company in about 10 minutes, and applied a rule change in about 5. ([harness-run-01a2918e.md](../registry/evidence/harness-run-01a2918e.md))
-- In the last run it received 311 deliveries, handled 275 of them in the end, and paid each order once. ([harness-run-01a2918e.md](../registry/evidence/harness-run-01a2918e.md))
-- Building that desk and applying the change cost $0.21 in model fees. ([harness-run-01a2918e.md](../registry/evidence/harness-run-01a2918e.md))
-- Unclear cases go to a person, and money limits are enforced in code. ([harness-money-limits.md](../registry/evidence/harness-money-limits.md))
-- It has served one factory-built client so far, and that client was simulated. ([harness-clients.md](../registry/evidence/harness-clients.md))
+- It built a support desk for a simulated meal-box company in about 10 minutes, and applied a rule change in about 5. ([harness-run-01a2918e.md](registry/evidence/harness-run-01a2918e.md))
+- In the last run it received 311 deliveries, handled 275 of them in the end, and paid each order once. ([harness-run-01a2918e.md](registry/evidence/harness-run-01a2918e.md))
+- Building that desk and applying the change cost $0.21 in model fees. ([harness-run-01a2918e.md](registry/evidence/harness-run-01a2918e.md))
+- Unclear cases go to a person, and money limits are enforced in code. ([harness-money-limits.md](registry/evidence/harness-money-limits.md))
+- It has served one factory-built client so far, and that client was simulated. ([harness-clients.md](registry/evidence/harness-clients.md))
 
 **What it does not do**
 

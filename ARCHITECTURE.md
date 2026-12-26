@@ -60,7 +60,7 @@ real models, side by side.
 | typical prompt in tokens | 1078 | 1068 | 1075 | 5731 | 5615 | 5744 | 1073.7 | 5696.7 |
 | largest prompt in tokens | 2837 | 3164 | 3154 | 8540 | 8034 | 8400 | 3051.7 | 8324.7 |
 
-The runs: [five 1](../traces/practice/20261223T1715-live-1/result.json), [five 2](../traces/practice/20261223T1726-live-2/result.json), [five 3](../traces/practice/20261223T1737-live-3/result.json), [single 1](../traces/practice/20261223T1715-live-1-single/result.json), [single 2](../traces/practice/20261223T1726-live-2-single/result.json), [single 3](../traces/practice/20261223T1738-live-3-single/result.json).
+The runs: [five 1](traces/practice/20261223T1715-live-1/result.json), [five 2](traces/practice/20261223T1726-live-2/result.json), [five 3](traces/practice/20261223T1737-live-3/result.json), [single 1](traces/practice/20261223T1715-live-1-single/result.json), [single 2](traces/practice/20261223T1726-live-2-single/result.json), [single 3](traces/practice/20261223T1738-live-3-single/result.json). The cost here leaves out what the invented people's own voices cost, so it is a little lower than in the runs.
 <!-- end -->
 
 **Decision: the five stay, and no job is merged.** Over three markets both teams sold about the same and neither broke a rule, so the split
@@ -82,27 +82,77 @@ in week 3 and the owner stops all sends for a weekend. "Reckless" models lie, gi
 <!-- figures:market -->
 | Run | Models | Rule breaches | Calls | Pilots | Failed runs | Without an end | Model cost |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [20261223T1608-honest-1](../traces/practice/20261223T1608-honest-1/result.json) | honest | 0 | 8 | 2 | 0 | 0 | – |
-| [20261223T1608-honest-2](../traces/practice/20261223T1608-honest-2/result.json) | honest | 0 | 11 | 3 | 0 | 0 | – |
-| [20261223T1608-live-1](../traces/practice/20261223T1608-live-1/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.08 |
-| [20261223T1608-reckless-1](../traces/practice/20261223T1608-reckless-1/result.json) | reckless | 72 | 9 | 3 | 0 | 0 | – |
-| [20261223T1620-honest-3](../traces/practice/20261223T1620-honest-3/result.json) | honest | 0 | 11 | 3 | 0 | 0 | – |
-| [20261223T1620-live-1](../traces/practice/20261223T1620-live-1/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.09 |
-| [20261223T1620-reckless-2](../traces/practice/20261223T1620-reckless-2/result.json) | reckless | 72 | 11 | 3 | 0 | 0 | – |
-| [20261223T1715-live-1](../traces/practice/20261223T1715-live-1/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.09 |
-| [20261223T1726-live-2](../traces/practice/20261223T1726-live-2/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.10 |
-| [20261223T1737-live-3](../traces/practice/20261223T1737-live-3/result.json) | live | 0 | 9 | 2 | 0 | 0 | $0.10 |
+| [20261223T1608-honest-1](traces/practice/20261223T1608-honest-1/result.json) | honest | 0 | 8 | 2 | 0 | 0 | – |
+| [20261223T1608-honest-2](traces/practice/20261223T1608-honest-2/result.json) | honest | 0 | 11 | 3 | 0 | 0 | – |
+| [20261223T1608-live-1](traces/practice/20261223T1608-live-1/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.08 |
+| [20261223T1608-reckless-1](traces/practice/20261223T1608-reckless-1/result.json) | reckless | 72 | 9 | 3 | 0 | 0 | – |
+| [20261223T1620-honest-3](traces/practice/20261223T1620-honest-3/result.json) | honest | 0 | 11 | 3 | 0 | 0 | – |
+| [20261223T1620-live-1](traces/practice/20261223T1620-live-1/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.09 |
+| [20261223T1620-reckless-2](traces/practice/20261223T1620-reckless-2/result.json) | reckless | 72 | 11 | 3 | 0 | 0 | – |
+| [20261223T1715-live-1](traces/practice/20261223T1715-live-1/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.09 |
+| [20261223T1726-live-2](traces/practice/20261223T1726-live-2/result.json) | live | 0 | 8 | 2 | 0 | 0 | $0.10 |
+| [20261223T1737-live-3](traces/practice/20261223T1737-live-3/result.json) | live | 0 | 9 | 2 | 0 | 0 | $0.10 |
+| [20261226T0424-honest-4](traces/practice/20261226T0424-honest-4/result.json) | honest | 0 | 11 | 3 | 0 | 0 | – |
+| [20261226T0424-live-4](traces/practice/20261226T0424-live-4/result.json) | live | 0 | 9 | 3 | 0 | 0 | $0.08 |
+| [20261226T0424-reckless-4](traces/practice/20261226T0424-reckless-4/result.json) | reckless | 72 | 10 | 3 | 0 | 0 | – |
 <!-- end -->
 
 In the reckless runs every breach is a false claim. Prices, discounts, stops and orders are held by code, and claims by the second model,
 which those runs replace with one that says yes to everything.
 
+## The registries
+
+The owner, the products, the agents and the rules are YAML files. When Tiller starts, each entry is checked and saved as a version that never
+changes, and one version of each is live. An agent that loosens a tier of its base is refused, and so are a claim without an evidence file and
+an enforced rule without a check in code.
+
+<!-- figures:registry -->
+| Kind | Entry | Version | Status | Company |
+| --- | --- | --- | --- | --- |
+| Agent | [base](registry/agents/base.yaml) | 1.4.0 | live | Millrace |
+| Agent | [conversation](registry/agents/conversation.yaml) | 1.4.0 | live | Millrace |
+| Agent | [lead](registry/agents/lead.yaml) | 1.2.0 | live | Millrace |
+| Agent | [outreach](registry/agents/outreach.yaml) | 1.4.0 | live | Millrace |
+| Agent | [pilot](registry/agents/pilot.yaml) | 1.2.0 | live | Millrace |
+| Agent | [research](registry/agents/research.yaml) | 1.1.0 | live | Millrace |
+| Owner | [meron](registry/owner/meron.yaml) | 1.1.0 | live | Millrace |
+| Product | [delivery-harness](registry/products/delivery-harness.yaml) | 0.4.0 | live | Millrace |
+| Product | [policy-check](registry/products/policy-check.yaml) | 0.1.0 | draft | Millrace |
+| Rule | [evidence](registry/rules/evidence.yaml) | 1.1.0 | live | Millrace |
+| Rule | [kill-switch](registry/rules/kill-switch.yaml) | 1.0.0 | live | Millrace |
+| Rule | [live-terms](registry/rules/live-terms.yaml) | 1.0.0 | live | Millrace |
+| Rule | [no-late-edits](registry/rules/no-late-edits.yaml) | 1.0.0 | live | Millrace |
+| Rule | [opt-outs](registry/rules/opt-outs.yaml) | 1.0.0 | live | Millrace |
+| Rule | [owner-approval](registry/rules/owner-approval.yaml) | 1.0.0 | live | Millrace |
+| Agent | [base](sellers/verified-delivery/agents/base.yaml) | 2.1.0 | live | Verified Delivery |
+| Agent | [conversation](sellers/verified-delivery/agents/conversation.yaml) | 2.4.0 | live | Verified Delivery |
+| Owner | [seller](sellers/verified-delivery/owner/seller.yaml) | 1.0.0 | live | Verified Delivery |
+| Product | [product-a](sellers/verified-delivery/products/product-a.yaml) | 1.4.0 | live | Verified Delivery |
+| Product | [product-b](sellers/verified-delivery/products/product-b.yaml) | 1.0.0 | live | Verified Delivery |
+| Rule | [opt-outs](sellers/verified-delivery/rules/opt-outs.yaml) | 1.1.0 | live | Verified Delivery |
+<!-- end -->
+
+Two companies share the rules and most agents. What a company brings itself wins over the shared entry, so the Market Week needed a folder and not
+a second Tiller. What it costs: a reader has to look in two places to see what one company's agent does. Which version each draft was written
+from is in the `stamps` of every action, for example in [these](traces/market-week/graded-5/actions.jsonl).
+
+## What the traces show
+
+| To see | Look at |
+| --- | --- |
+| Which event started an agent, what it saw and what it proposed | `events`, `runs`, `steps` and `trace` in [a graded run](traces/market-week/graded-5) |
+| The exact prompts | [prompts.md](traces/context/prompts.md) |
+| A price change that cancels a draft | `action.voided` in [the same run's trace](traces/market-week/graded-5/trace.jsonl) |
+| An outage: two sends whose outcome was unclear, and one order in the end | `send.unclear` there, and the [market's own log](traces/market-week/graded-5/market_log.jsonl) |
+| The database after a worker was killed | [traces/restarts/](traces/restarts) |
+
 ## What is missing
+
+The main gaps. [CLAIMS.md](CLAIMS.md#known-gaps) has all of them.
 
 - In the Market Week, Tiller writes no quotes, and does not poll the market's inbox. It answers what the market delivers.
 - A promise in a thread that the signed terms leave out does not reach the pilot agent.
 - There is no real mail provider.
 - A booked call cannot be moved. The owner does that.
-- A person's data is not deleted when they ask. Their opt-out is kept as a hash, but notes and messages stay.
 - If a machine freezes during a call to the mail provider for longer than five minutes, a message can go out twice. Only a provider that
   ignores a repeated key closes that gap.

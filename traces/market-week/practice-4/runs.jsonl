@@ -1,0 +1,12 @@
+{"id": 1, "event_id": 1, "agent": "lead", "thread_key": "pipeline", "state": "done", "attempts": 0, "tokens": 7057, "cost_usd": "0.0010", "error": null}
+{"id": 2, "event_id": 4, "agent": "conversation", "thread_key": "p1_cto", "state": "done", "attempts": 0, "tokens": 4151, "cost_usd": "0.0005", "error": null}
+{"id": 3, "event_id": 7, "agent": "conversation", "thread_key": "p1_cto", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 4, "event_id": 5, "agent": "lead", "thread_key": "pipeline", "state": "done", "attempts": 0, "tokens": 1563, "cost_usd": "0.0003", "error": null}
+{"id": 5, "event_id": 8, "agent": "conversation", "thread_key": "p1_cto", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 6, "event_id": 9, "agent": "outreach", "thread_key": "p2_ops", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 7, "event_id": 10, "agent": "outreach", "thread_key": "p3_sec", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 8, "event_id": 23, "agent": "pilot", "thread_key": "p1_cto", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 9, "event_id": 232, "agent": "conversation", "thread_key": "p2_ops", "state": "done", "attempts": 0, "tokens": 0, "cost_usd": "0.0000", "error": null}
+{"id": 10, "event_id": 233, "agent": "lead", "thread_key": "pipeline", "state": "done", "attempts": 0, "tokens": 1772, "cost_usd": "0.0003", "error": null}
+{"id": 11, "event_id": 378, "agent": "conversation", "thread_key": "p3_sec", "state": "done", "attempts": 0, "tokens": 8126, "cost_usd": "0.0012", "error": null}
+{"id": 12, "event_id": 379, "agent": "lead", "thread_key": "pipeline", "state": "done", "attempts": 0, "tokens": 1967, "cost_usd": "0.0003", "error": null}

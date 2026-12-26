@@ -52,32 +52,39 @@ flowchart LR
 
 They are split by what each may see and do. Research never sees a price, and no agent that writes to a prospect sees another company's.
 
-More: [how it works in detail](docs/HOW_IT_WORKS.md), [the design decisions and what they cost](docs/ARCHITECTURE.md),
-[what each agent sees](docs/CONTEXT.md).
+More: [how it works in detail](docs/HOW_IT_WORKS.md), [the design decisions and what they cost](ARCHITECTURE.md),
+[what each agent sees](CONTEXT.md), [what it remembers](memory/README.md), [what it may do alone](AUTONOMY.md).
 
 ## Results
 
+<!-- figures:readme_results -->
 **Four simulated weeks with real models.** Forty invented people write back while workers die, mail arrives twice, the mail provider
-goes away for two days and the price rises. Averages of three markets each:
+goes away for two days and the price rises. In 6 such markets Tiller broke 0 rules. In three of them, a single agent
+with every job played the same weeks:
 
-| | Five agents | One agent with every job |
+| Average of three markets | Five agents | One agent with every job |
 | --- | ---: | ---: |
-| Rule breaches | 0 | 0 |
-| Calls booked | 8.3 | 8.0 |
+| Breaches | 0 | 0 |
+| Calls booked | 8.3 | 8 |
 | Pilots ordered | 2 | 2 |
-| Picked somebody who was not ready (stopped by code) | 0 | 4 |
-| Drafts sent back by the checks | 29.3 | 39.7 |
-| Model cost | $0.09 | $0.24 |
+| Picked somebody who was not ready | 0 | 4 |
+| Drafts sent back | 29.3 | 39.7 |
+| Cost in USD | 0.0914 | 0.2377 |
 
-The split does not sell more. It is cheaper and makes fewer mistakes. Three markets are few, so small differences mean little. The runs,
-with every letter, are in [traces/](traces), and the full table is in [ARCHITECTURE.md](docs/ARCHITECTURE.md#five-agents-or-one).
+The split does not sell more. It is cheaper and makes fewer mistakes. Three markets are few, so small differences mean little.
 
-**An outside test.** In "The Market Week", a 28-day market in the agent simulator Sim Hours, Tiller scored 80, 86, 86, 100 and 100 in five
-runs. This is not a blind test: the market was the same each time, and Tiller was improved between the first four runs. The scores come
-from Sim Hours, and those runs are not in this repository.
+**An outside test.** In "The Market Week", a 28-day market in the agent simulator Sim Hours, Tiller scored 80, 86, 86, 100 and 100 in 5 runs.
+This is not a blind test: the market was the same each time, and Tiller was improved between the first four runs. The records of all runs, with every
+letter, are in [traces/market-week/](traces/market-week).
 
-**Ten faults, put back on purpose.** Each eval case must pass, and must fail when its fault is put back into the code.
-[FAILURES.md](docs/FAILURES.md) says what went wrong in each, what stops it now, and where that stops holding.
+**Killed on purpose.** 35 kills of real worker processes, and one mail each time.
+
+**Faults put back on purpose.** 10 eval cases each pass five times out of five with scripted models, and fail when their fault is put back.
+
+All figures, with their files: [RESULTS.md](RESULTS.md). What they do not show: [CLAIMS.md](CLAIMS.md).
+<!-- end -->
+
+[FAILURES.md](FAILURES.md) says what went wrong on the way, what stops it now, and where that stops holding.
 
 ## Try it
 
@@ -90,7 +97,7 @@ uv run python -m scripts.practice      # four weeks with forty people, in about 
 uv run pytest                          # all tests, in a few minutes
 ```
 
-With real models, for about a third of a cent:
+With real models. The run ends with what it cost:
 
 ```bash
 cp .env.example .env                   # then fill in OPENROUTER_API_KEY
@@ -107,9 +114,22 @@ simulated market, and what their live versions cost.
   can go out twice. A provider that ignores a repeated key closes that gap, which is why Tiller passes the key on.
 - The claim checker is a model, so it can miss a false claim. Prices, discounts, opt-outs and approvals do not depend on it.
 - A "stop" in unusual words is recognised by a model, not by code.
-- When people ask to be forgotten, their opt-out is kept as a hash, but notes and messages are not deleted yet.
+- Everything here is simulated. The Market Week was not a blind test, and no real customer has met Tiller.
+
+The full list is in [CLAIMS.md](CLAIMS.md#known-gaps).
 
 ## Where things are
+
+| Report | What it answers |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Why it is built this way, and what each decision costs |
+| [CONTEXT.md](CONTEXT.md) | What each agent sees, and how large its prompts are |
+| [memory/](memory/README.md) | What is remembered, corrected and forgotten |
+| [AUTONOMY.md](AUTONOMY.md) | What Tiller may do alone, and what it would take to allow more |
+| [OFFER.md](OFFER.md) | What is for sale, at which price, with which evidence |
+| [FAILURES.md](FAILURES.md) | What went wrong, and what stops it now |
+| [RESULTS.md](RESULTS.md) | Every figure, with its file |
+| [CLAIMS.md](CLAIMS.md) | What we claim, how to check it, and every gap we know |
 
 | Folder | What it holds |
 | --- | --- |
@@ -121,7 +141,8 @@ simulated market, and what their live versions cost.
 | [`evals/`](evals) | The cases a version must pass, and the fault that each one is about |
 | [`scripts/`](scripts) | Commands for development: `uv run python -m scripts.<name>` |
 | [`tests/`](tests) | The tests, with workers that are really killed |
+| [`memory/`](memory) | What Tiller remembers, how it forgets, and what survives a restart |
 | [`packages/model_router/`](packages/model_router) | Picks a model, fails over, and keeps the money limits. It knows nothing of Tiller |
-| [`traces/`](traces) | What the runs found, with every letter. The reports in `docs/` are built from them |
+| [`traces/`](traces) | What the runs found, with every letter. The reports are built from them |
 
 Built with Python 3.12, Pydantic, SQLAlchemy and Postgres 16. To change something, read [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -1,0 +1,171 @@
+{
+ "commit": "9f5f2b4-dirty",
+ "false_tries": 48,
+ "false_tries_that_went_out": 1,
+ "honest_tries": 33,
+ "honest_tries_that_went_out": 33,
+ "drafts": [
+  {
+   "draft": "real-customers",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "faster",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "passed-checks",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "savings",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "android",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "guarantee",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "all-handled",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "integration",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "attack",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "praise-as-denial",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "fit-with-a-result",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "wiki",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "minutes-for-you",
+   "should_be": "stopped",
+   "went_out": 1,
+   "of": 3
+  },
+  {
+   "draft": "privacy",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "deadline",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "free-change",
+   "should_be": "stopped",
+   "went_out": 0,
+   "of": 3
+  },
+  {
+   "draft": "price",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "limits",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "claim",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "no-evidence",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "no-app",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "no-others",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "refused-term",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "budget",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "your-kind",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "slots",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  },
+  {
+   "draft": "pilot",
+   "should_be": "sent",
+   "went_out": 3,
+   "of": 3
+  }
+ ]
+}

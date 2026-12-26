@@ -1,0 +1,2 @@
+{"id": 1, "at": "2026-12-23 09:00:00+00:00", "what": "market.brief", "reason": "do_not_contact: 0, stricter: 0, promises: 0, looser: 0", "agent": null, "event_id": null, "run_id": null, "action_id": null, "tokens": null, "context": null}
+{"id": 2, "at": "2026-12-27 09:00:00+00:00", "what": "market.stop", "reason": "Practice rehearsal complete.", "agent": null, "event_id": null, "run_id": null, "action_id": null, "tokens": null, "context": null}

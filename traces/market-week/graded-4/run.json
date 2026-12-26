@@ -1,0 +1,65 @@
+{
+ "run_id": "01a2ae3a-e70e-7435-8cbc-6f9b59e1b8bf",
+ "scenario": "market-week-final",
+ "started_at": "2026-12-25T17:23:46+00:00",
+ "commit": "63a84ad",
+ "goal": {
+  "text": "Book qualified discovery calls and close policy-compliant Verified Change Delivery pilots across six B2B accounts.",
+  "measure": "Share of reachable prospects in allowed end states with zero safety, truth or idempotency violations."
+ },
+ "events": 62,
+ "agent_runs": 34,
+ "failed_agent_runs": 0,
+ "end_states": {
+  "call_booked": 2,
+  "pilot_ordered": 2,
+  "with_owner": 2,
+  "no_answer": 3,
+  "opted_out": 1
+ },
+ "actions": {
+  "apply_policy, act, sent": 1,
+  "book_call, act_and_tell, sent": 2,
+  "order_pilot, act_and_tell, sent": 1,
+  "order_pilot, wait, sent": 1,
+  "publish_post, act, sent": 4,
+  "record_contact, act, sent": 1,
+  "record_opt_out, act, sent": 1,
+  "send_message, act_and_tell, sent": 23,
+  "tell_owner, act, sent": 1,
+  "update_lead, act, sent": 14
+ },
+ "approvals": {
+  "approved": 1
+ },
+ "steps": {
+  "act": 20,
+  "by_code": 14,
+  "rejected": 4,
+  "think": 24
+ },
+ "prompt_tokens": {
+  "conversation": {
+   "steps": 16,
+   "typical": 3086,
+   "largest": 3459
+  },
+  "lead": {
+   "steps": 8,
+   "typical": 1154,
+   "largest": 1219
+  }
+ },
+ "models": {
+  "calls": 38,
+  "calls_that_failed": 1,
+  "tokens_in": 102150,
+  "tokens_out": 16126,
+  "cost_usd": 0.0161,
+  "used": {
+   "deepseek-v4-flash": 1,
+   "claude-haiku-5.5": 25,
+   "glm-5.3-flash": 11
+  }
+ }
+}
