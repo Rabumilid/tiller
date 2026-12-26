@@ -1,0 +1,74 @@
+# An example for scripts/second_product.py, used only in the sandbox. It completes the draft in registry/products/policy-check.yaml
+# with a pilot, words and a channel. The owner has not confirmed any of it, so it is not in the registry and is not for sale.
+id: policy-check
+version: 0.2.0
+status: live
+owner: meron
+fit_signs:
+  - A written support policy that people read in different ways
+offer:
+  price_usd: 300
+  unit: written review
+pilot:
+  price_usd: 150
+  terms: Fixed price. One policy of up to five pages, reviewed once.
+approved_discounts: []
+claims: []
+limits:
+  - It reviews the policy. It changes no software.
+  - It has no customers yet.
+  - It gives no legal advice.
+delivery_channel: factory_v1
+capacity: 1
+objections:
+  - says: Who uses it today?
+    answer: Nobody yet. That is why the pilot is one short policy at a fixed price.
+templates:
+  - id: first-message
+    subject: Your support policy at {company}
+    body: |
+      Hello {first_name},
+
+      {opener}
+
+      Millrace offers a written review of a support policy: it marks the rules that two people could read in two ways. It is new
+      and has no customers yet. The price is {price} per {unit}, and a pilot is {pilot_price}.
+
+      Would a 20-minute call with {owner} be useful? If not, tell me to stop, and nobody at {company} will hear from us again.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: follow-up
+    subject: Your support policy at {company}
+    body: |
+      Hello {first_name},
+
+      I wrote to you about a written review of your support policy. The price is {price} per {unit}, and a pilot is {pilot_price}.
+
+      If a 20-minute call with {owner} would help, reply with a day that suits you. If I hear nothing, I will not write again.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: call-confirmed
+    subject: Your call with {owner}
+    body: |
+      Hello {first_name},
+
+      Your call with {owner} is booked for {call_time}. If that time stops working for you, reply here.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: pilot-passed
+    subject: Your policy review is ready
+    body: |
+      Hello {first_name},
+
+      The policy review for {company} is ready, and it passed its own checks.
+
+      Tiller, an AI assistant working for {owner} at Millrace
+  - id: pilot-fallback
+    subject: Your policy review is ready, with open points
+    body: |
+      Hello {first_name},
+
+      The policy review for {company} is ready, but it did not pass all of its own checks. {owner} knows, and decides on the next
+      step with you.
+
+      Tiller, an AI assistant working for {owner} at Millrace

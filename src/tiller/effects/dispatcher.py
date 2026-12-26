@@ -2,13 +2,17 @@
 
 Before the call a row is marked `sending`, with a lease. If the worker dies, the row is looked up at the provider when
 the lease ends, and never sent again blind. If the provider cannot be asked, the owner decides.
+
+A worker that is frozen is not dead: its call can still go out when it wakes up. So it holds a lock in the database for as
+long as its call is open, and nobody sends in its place while the lock is held. Postgres lets go of the lock when the
+process is really gone.
 """
 
 import uuid
 from collections.abc import Callable
 from datetime import timedelta
 
-from sqlalchemy import Engine, Row, select, update
+from sqlalchemy import Connection, Engine, Row, func, select, update
 
 from ..clock import Clock
 from ..db.tables import actions
@@ -17,6 +21,18 @@ from ..ports import CannotLookUp, EffectPort, NotAccepted
 from ..schemas import parse_action
 from ..trace import trace
 from .actions import move, why_not
+
+CALLING = 7411  # the first half of the lock's key; the second is the row's id
+
+
+def _lease_is(conn: Connection, row: Row) -> bool:
+    """Whether the row still has the lease that this worker took. The database says so, not this worker's clock."""
+    return conn.scalar(select(actions.c.lease_token).where(actions.c.id == row.id)) == row.lease_token
+
+
+def _hold(conn: Connection, row: Row) -> bool:
+    """Take the lock of this send until the transaction ends. False when another worker has it."""
+    return bool(conn.scalar(select(func.pg_try_advisory_xact_lock(CALLING, row.id))))
 
 
 class Dispatcher:
@@ -92,22 +108,25 @@ class Dispatcher:
         self.at("send.checked")
 
         port = self.ports[row.kind]
-        # Awake too late? Then another worker may look this up while our call is on its way. Leave it to that worker.
-        if self.lease_clock.now() + port.timeout >= row.lease_until:
-            return True
-        try:
-            receipt = port.perform(row.intent_key, parse_action(row.payload))
-        except NotAccepted as error:
-            state, reason, saved = "voided", f"not accepted: {error}", None
-        except Exception as error:  # nobody knows what happened: when the lease ends, `reconcile_one` asks the provider
-            with self.engine.begin() as conn:
-                trace(conn, self.clock, "send.unclear", action_id=row.id, run_id=row.run_id, reason=repr(error))
-            return True
-        else:
-            state, reason, saved = "sent", None, {"provider_id": receipt.provider_id}
-        self.at("send.returned")
-
         with self.engine.begin() as conn:
+            # Awake too late? Then another worker may be looking this up, or has sent it. Leave it to that worker.
+            if (
+                not _hold(conn, row)
+                or not _lease_is(conn, row)
+                or self.lease_clock.now() + port.timeout >= row.lease_until
+            ):
+                return True
+            self.at("send.calling")
+            try:
+                receipt = port.perform(row.intent_key, parse_action(row.payload))
+            except NotAccepted as error:
+                state, reason, saved = "voided", f"not accepted: {error}", None
+            except Exception as error:  # nobody knows what happened: when the lease ends, `reconcile_one` asks
+                trace(conn, self.clock, "send.unclear", action_id=row.id, run_id=row.run_id, reason=repr(error))
+                return True
+            else:
+                state, reason, saved = "sent", None, {"provider_id": receipt.provider_id}
+            self.at("send.returned")
             if self._still_mine(conn, row):
                 move(conn, self.clock, row, state, reason, saved)
             self.at("send.before_receipt_commit")
@@ -120,17 +139,24 @@ class Dispatcher:
             row = self._take(conn, actions.c.state == "sending", actions.c.lease_until <= self.lease_clock.now())
             if row is None:
                 return False
-            row = self._lease_out(conn, row)
+            held = not _hold(conn, row)  # its worker is slow or frozen, but alive
+            row = self._lease_out(conn, row)  # a worker that has not called yet sees this, and does not call any more
         self.at("reconcile.claimed")
+        receipt, failed = None, None
         try:
             receipt = self.ports[row.kind].look_up(row.intent_key)
         except CannotLookUp as error:
-            state, reason, saved = "unknown", f"cannot look it up: {error}", None
-        else:
-            if receipt:
-                state, reason, saved = "sent", "found at the provider", {"provider_id": receipt.provider_id}
-            else:  # it goes back in line, so every check runs again before the send
-                state, reason, saved = "approved", "not at the provider", None
+            failed = error
+        if receipt:
+            state, reason, saved = "sent", "found at the provider", {"provider_id": receipt.provider_id}
+        elif held:  # its call may still go out, so nobody sends in its place: look again when this lease is over
+            with self.engine.begin() as conn:
+                trace(conn, self.clock, "send.held", action_id=row.id, run_id=row.run_id, reason="its worker is alive")
+            return True
+        elif failed:
+            state, reason, saved = "unknown", f"cannot look it up: {failed}", None
+        else:  # it goes back in line, so every check runs again before the send
+            state, reason, saved = "approved", "not at the provider", None
         self.at("reconcile.looked_up")
         with self.engine.begin() as conn:
             if self._still_mine(conn, row):

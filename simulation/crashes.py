@@ -52,6 +52,7 @@ POINTS = [
     "send.before_claim_commit",
     "send.claimed",
     "send.checked",
+    "send.calling",
     "send.returned",
     "send.before_receipt_commit",
     "send.saved",
@@ -238,11 +239,38 @@ def run_and_kill(db_url, provider_url, now, point):
     child.join(20)
     assert child.exitcode in (0, -signal.SIGKILL), f"worker ended with {child.exitcode}"
     if killed := child.exitcode == -signal.SIGKILL:
-        _wait_until_let_go(db_url)
+        let_go(db_url)
     return killed
 
 
-def _wait_until_let_go(db_url):
+def _frozen_at(point):
+    return numbered(lambda name: name == point and os.kill(os.getpid(), signal.SIGSTOP))
+
+
+def _sleeper(db_url, provider_url, now, point):
+    make_worker(connect(db_url), provider_url, FixedClock(now), at=_frozen_at(point)).work_until_idle()
+
+
+def freeze(db_url, provider_url, now, point):
+    """Start a worker that stops at `point` as a paused machine does: its memory and its connections stay. Wake it with
+    `wake`. The worker's own clock stands still, which is the worst case: it cannot see that it is late.
+    """
+    child = processes.Process(target=_sleeper, args=(db_url, provider_url, now, point))
+    child.start()
+    until = monotonic() + 20
+    while Path(f"/proc/{child.pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "T":
+        assert child.is_alive() and monotonic() < until, "the worker never got there"
+        sleep(0.01)
+    return child
+
+
+def wake(child):
+    os.kill(child.pid, signal.SIGCONT)
+    child.join(20)
+    assert child.exitcode == 0, f"the woken worker ended with {child.exitcode}"
+
+
+def let_go(db_url):
     """On a busy computer Postgres needs a moment to see that a worker is dead, and until then it keeps that worker's
     rows locked. A real worker skips them and looks again later. These tests look once, so they wait here.
     """
@@ -260,6 +288,17 @@ def _wait_until_let_go(db_url):
                 sleep(0.01)
     finally:
         engine.dispose()
+
+
+def cut_off(engine):
+    """End every other connection to this database, as Postgres does when a machine has been silent for too long."""
+    with engine.connect() as conn:
+        conn.execute(
+            text(
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = current_database()"
+                " AND pid <> pg_backend_pid() AND xact_start IS NOT NULL"
+            )
+        )
 
 
 def _until_idle(db_url, provider_url, ready):

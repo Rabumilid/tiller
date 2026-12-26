@@ -2,11 +2,13 @@
 
     uv run python -m scripts.restarts        # about a minute; no model is called
 
-The mail provider is a small HTTP server that does not drop repeats, so a second send would show. Two parts:
+The mail provider is a small HTTP server that does not drop repeats, so a second send would show. Three parts:
 
 1. One message, and a worker killed at every named point on its way, in the middle of the call to the provider, and again
    while the next worker clears up after the first.
-2. Memory: a worker is killed in the middle of a conversation. The next one is a new process that knows only the database.
+2. The same message, and a worker that is frozen with SIGSTOP and wakes up after another one has cleared up. Then the same
+   without the lock that stops a second send, and with a connection that Postgres has given up: both must send twice.
+3. Memory: a worker is killed in the middle of a conversation. The next one is a new process that knows only the database.
 
 The result is saved in traces/restarts/, and the script fails when a message went out twice or not at all.
 """
@@ -26,6 +28,9 @@ from simulation.crashes import (
     RECOVERY,
     T0,
     Provider,
+    cut_off,
+    freeze,
+    let_go,
     make_worker,
     processes,
     run_and_kill,
@@ -35,6 +40,7 @@ from simulation.sales import Sales, reply
 from simulation.scripted import KEYS
 from tiller.clock import FixedClock
 from tiller.db import connect
+from tiller.effects import dispatcher
 from tiller.memory import remember
 from tiller.registry.loader import load, make_live, save_version
 from tiller.registry.reads import live
@@ -100,6 +106,54 @@ def one_message(engine, url: str, provider: Provider) -> list[dict]:
         )
         print(f"{' then '.join(rows[-1]['killed_at']):60}{len(provider.sent)} mail")
     return rows
+
+
+FROZEN = ["send.claimed", "send.checked", "send.calling", "send.returned", "send.before_receipt_commit"]
+
+
+def one_frozen(engine, url: str, provider: Provider, point: str, then: str = "woken") -> dict:
+    """The first worker's clock stands still while it is frozen, so only the database can tell it that it is late."""
+    start_again(engine)
+    provider.sent.clear()
+    sleeper = freeze(url, provider.url, T0, point)
+    if then == "cut off, then woken":
+        cut_off(engine)
+    late = T0 + PAST_THE_LEASE
+    real = dispatcher._hold
+    if then == "woken, without the lock":
+        dispatcher._hold = lambda conn, row: True
+    try:
+        make_worker(engine, provider.url, FixedClock(late)).work_until_idle()
+    finally:
+        dispatcher._hold = real
+    meanwhile = {"mails": len(provider.sent), "action": held(engine)["action"]}
+    os.kill(sleeper.pid, signal.SIGKILL if then == "killed" else signal.SIGCONT)
+    sleeper.join(20)
+    if then == "killed":
+        let_go(url)
+    make_worker(engine, provider.url, FixedClock(late + PAST_THE_LEASE)).work_until_idle()
+    with engine.connect() as conn:
+        history = [
+            dict(row) for row in conn.execute(text("SELECT what, reason FROM trace_steps ORDER BY id")).mappings()
+        ]
+    print(f"{f'frozen at {point}, {then}':60}{len(provider.sent)} mail")
+    return {
+        "frozen_at": point,
+        "then": then,
+        "when_another_worker_had_cleared_up": meanwhile,
+        "in_the_end": held(engine),
+        "mails_at_the_provider": len(provider.sent),
+        "history": history,
+    }
+
+
+def frozen(engine, url: str, provider: Provider) -> dict:
+    return {
+        "with_the_lock": [one_frozen(engine, url, provider, point) for point in FROZEN]
+        + [one_frozen(engine, url, provider, point, "killed") for point in FROZEN],
+        "without_the_lock": one_frozen(engine, url, provider, "send.calling", "woken, without the lock"),
+        "known_gap": one_frozen(engine, url, provider, "send.calling", "cut off, then woken"),
+    }
 
 
 # A conversation in two processes. The first one is killed after its first answer.
@@ -178,6 +232,7 @@ def main():
     engine, provider = connect(url), Provider()
     try:
         one = one_message(engine, url, provider)
+        ice = frozen(engine, url, provider)
         kept = memory(engine, url)
     finally:
         provider.close()
@@ -191,22 +246,30 @@ def main():
         or row["after_the_restart"]["steps_saved"] != ["read", "draft", "note"]
         or not all(row["really_killed"])
     ]
+    woken = ice["with_the_lock"]
+    wrong += [
+        row["frozen_at"] for row in woken if row["mails_at_the_provider"] != 1 or row["in_the_end"]["action"] != "sent"
+    ]
+    unproven = any(ice[name]["mails_at_the_provider"] != 2 for name in ("without_the_lock", "known_gap"))
     forgotten = "29" not in kept["second_process"]["answered"]
     result = {
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "commit": commit(),
         "plans": len(one),
         "kills": sum(len(row["killed_at"]) for row in one),
-        "sent_exactly_once": len(one) - len(wrong),
+        "sent_exactly_once": sum(row["mails_at_the_provider"] == 1 for row in one),
+        "freezes": len(woken),
+        "frozen_sent_exactly_once": sum(row["mails_at_the_provider"] == 1 for row in woken),
         "wrong": wrong,
         "memory_kept": not forgotten,
         "one_message": one,
+        "frozen": ice,
         "memory": kept,
     }
     save(TRACES / "restarts" / f"{datetime.now(UTC):%Y%m%dT%H%M%S}.json", result)
     print(json.dumps(kept["second_process"]["answered"]))
     print(f"{result['kills']} kills in {len(one)} plans; sent exactly once: {result['sent_exactly_once']}.")
-    sys.exit(bool(wrong or forgotten))
+    sys.exit(bool(wrong or forgotten or unproven))
 
 
 if __name__ == "__main__":

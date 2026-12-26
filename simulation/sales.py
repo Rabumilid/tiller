@@ -128,7 +128,7 @@ class Sales:
         self.engine, self.clock, self.brain = engine, clock, Brain()
         if fresh:
             with engine.begin() as conn:
-                load(conn, clock, REGISTRY)
+                load(conn, clock, self.registry)
                 self.new_version(conn, "0.2.1")
         self.outside = Sandbox(slots=SLOTS, facts=FACTS)
         self.worker = self.new_worker()
@@ -164,13 +164,13 @@ class Sales:
         with self.engine.begin() as conn:
             self.new_version(conn, version, offer={"price_usd": usd, "unit": "accepted change"})
 
-    def meet(self, id="priya", company="fernlight", name="Fernlight"):
+    def meet(self, id="priya", company="fernlight", name="Fernlight", product="delivery-harness"):
         with self.engine.begin() as conn:
             add_prospect(
                 conn,
                 self.clock,
                 id=id,
-                product="delivery-harness",
+                product=product,
                 company=company,
                 company_name=name,
                 first_name=id.title(),

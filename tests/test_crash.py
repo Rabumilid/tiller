@@ -1,12 +1,28 @@
 """A worker killed at any point never repeats a send, and never loses one."""
 
+import os
+import signal
+
 import pytest
 from sqlalchemy import text
 
 from conftest import seed
-from simulation.crashes import PAST_THE_LEASE, POINTS, RECOVERY, T0, make_worker, numbered, run_and_kill
+from simulation.crashes import (
+    PAST_THE_LEASE,
+    POINTS,
+    RECOVERY,
+    T0,
+    cut_off,
+    freeze,
+    let_go,
+    make_worker,
+    numbered,
+    run_and_kill,
+    wake,
+)
 from simulation.databases import empty
 from tiller.clock import FixedClock
+from tiller.effects import dispatcher
 from tiller.triggers import receive
 
 KEY = "lucia:week3:1"
@@ -82,3 +98,55 @@ def test_when_the_provider_cannot_be_asked_the_owner_decides(engine, provider, d
     make_worker(engine, provider.url, FixedClock(T0 + PAST_THE_LEASE)).work_until_idle()
     assert row().state == "unknown"
     assert provider.count(KEY) == 1
+
+
+# A frozen worker: not dead, and its call may still go out when it wakes up.
+
+BEFORE_THE_ANSWER = ["send.claimed", "send.checked", "send.calling", "send.returned", "send.before_receipt_commit"]
+
+
+@pytest.mark.parametrize("point", BEFORE_THE_ANSWER)
+def test_frozen_and_woken_after_another_worker_cleared_up(engine, provider, db_url, point):
+    begin(engine)
+    sleeper = freeze(db_url, provider.url, T0, point)
+    late = T0 + PAST_THE_LEASE
+    make_worker(engine, provider.url, FixedClock(late)).work_until_idle()
+    wake(sleeper)
+    finish_and_check(engine, provider, late + PAST_THE_LEASE, f"frozen at {point}")
+
+
+def test_frozen_in_the_call_nobody_sends_in_its_place_until_it_is_dead(engine, provider, db_url):
+    begin(engine)
+    sleeper = freeze(db_url, provider.url, T0, "send.calling")
+    now = T0
+    for _ in range(3):
+        now += PAST_THE_LEASE
+        make_worker(engine, provider.url, FixedClock(now)).work_until_idle()
+        assert provider.sent == []
+    sleeper.kill()
+    sleeper.join(20)
+    let_go(db_url)
+    finish_and_check(engine, provider, now + PAST_THE_LEASE, "frozen, then killed")
+
+
+def test_without_the_lock_a_frozen_worker_sends_twice(engine, provider, db_url, monkeypatch):
+    """The fault put back, so that the tests above prove something."""
+    monkeypatch.setattr(dispatcher, "_hold", lambda conn, row: True)
+    begin(engine)
+    sleeper = freeze(db_url, provider.url, T0, "send.calling")
+    make_worker(engine, provider.url, FixedClock(T0 + PAST_THE_LEASE)).work_until_idle()
+    wake(sleeper)
+    assert provider.count(KEY) == 2
+
+
+def test_known_gap_a_frozen_worker_whose_connection_postgres_gave_up(engine, provider, db_url):
+    """Postgres then takes the worker for dead. Only a provider that drops repeats of a key can close this. If this test
+    fails because one mail went out, the gap is closed: change CLAIMS.md.
+    """
+    begin(engine)
+    sleeper = freeze(db_url, provider.url, T0, "send.calling")
+    cut_off(engine)
+    make_worker(engine, provider.url, FixedClock(T0 + PAST_THE_LEASE)).work_until_idle()
+    os.kill(sleeper.pid, signal.SIGCONT)
+    sleeper.join(20)
+    assert provider.count(KEY) == 2

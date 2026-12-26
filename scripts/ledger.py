@@ -28,6 +28,8 @@ def purpose(run: str) -> str:
         return "Market Week in Sim Hours"
     if re.match(r"^\d{8}T\d{4}-live-\d+-single$", run):
         return "practice markets, one agent"
+    if run.startswith("second-"):
+        return "second product"
     if re.match(r"^\d{8}T\d{4}-live-\d+$", run):
         return "practice markets, five agents"
     for start, name in (
@@ -59,7 +61,7 @@ def main():
             text(
                 "SELECT split_part(run_id, ':', 1) AS run, model, outcome, coalesce(tokens_in, 0) AS tokens_in,"
                 " coalesce(tokens_out, 0) AS tokens_out, coalesce(cost_usd, 0) AS cost_usd, cost_estimated, cache_hit,"
-                " to_timestamp(ts) AS at FROM model_calls ORDER BY ts"
+                " coalesce(stage_run_id, stage) AS agent, to_timestamp(ts) AS at FROM model_calls ORDER BY ts"
             )
         ).all()
 
@@ -70,7 +72,7 @@ def main():
             "from_cache": sum(row.cache_hit for row in some),
             "tokens_in": sum(row.tokens_in for row in some),
             "tokens_out": sum(row.tokens_out for row in some),
-            "cost_usd": round(sum(row.cost_usd for row in some), 4),
+            "cost_usd": round(sum(row.cost_usd for row in some), 6),
         }
 
     def by(key) -> dict:
@@ -79,6 +81,13 @@ def main():
             groups[key(row)].append(row)
         return {name: total(some) for name, some in groups.items()}
 
+    def day(row) -> str:
+        return row.at.astimezone(UTC).date().isoformat()
+
+    each: dict[str, dict[str, dict]] = defaultdict(dict)
+    for (date, agent), sums in sorted(by(lambda row: (day(row), row.agent)).items()):
+        each[date][agent] = sums
+    counted, provider = sum(row.cost_usd for row in rows), provider_says()
     runs = by(lambda row: row.run)
     answered = defaultdict(Counter)
     for row in rows:
@@ -90,11 +99,21 @@ def main():
             "first_call": rows[0].at.isoformat(timespec="seconds"),
             "last_call": rows[-1].at.isoformat(timespec="seconds"),
             "total": total(rows),
-            "openrouter_counts_for_the_key": provider_says(),
+            "openrouter_counts_for_the_key": provider,
+            "reconciled": {
+                "sum_of_every_day_and_agent_usd": round(
+                    sum(a["cost_usd"] for d in each.values() for a in d.values()), 6
+                ),
+                "ledger_usd": round(counted, 6),
+                "openrouter_this_week_usd": provider["usage_weekly"],
+                "not_in_the_ledger_usd": round(provider["usage_weekly"] - counted, 6),
+            },
             "calls_with_an_estimated_cost": sum(bool(row.cost_estimated) for row in rows),
             "by_purpose": by(lambda row: purpose(row.run)),
             "by_model": by(lambda row: row.model),
-            "by_day": by(lambda row: row.at.astimezone(UTC).date().isoformat()),
+            "by_agent": by(lambda row: row.agent),
+            "by_day": by(day),
+            "by_day_and_agent": each,
             "by_run": {
                 run: {"purpose": purpose(run), **sums, "answered_by": answered[run]} for run, sums in runs.items()
             },
