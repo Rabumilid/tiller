@@ -13,8 +13,9 @@ def git(*words: str) -> str:
 
 
 def commit() -> str:
-    """The commit that is checked out, with "-dirty" when files differ from it."""
-    return git("describe", "--always", "--dirty", "--exclude", "*")
+    """The commit that is checked out, with "-dirty" when code differs from it. Saved results and texts are not code."""
+    changed = git("status", "--porcelain", "--untracked-files=no", "--", ".", ":!traces", ":!*.md")
+    return git("rev-parse", "--short", "HEAD") + ("-dirty" if changed else "")
 
 
 def save(file: Path, value) -> Path:
