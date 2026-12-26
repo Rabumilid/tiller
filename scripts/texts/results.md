@@ -15,7 +15,8 @@ the two best is {{best_two}}. Doing nothing scores {{without_an_app}}.
 {{table:graded}}
 
 **This is not a blind test.** The market was the same each time, and Tiller was changed after each of the first three runs. The last two
-runs played the same version. Sim Hours has a sixth part, cost, and marks it as not measured, because Tiller pays for its models outside
+runs played the same version. A few of their model answers were [reused from a cache](CLAIMS.md#the-market-week), so they are not fully
+independent of each other. Sim Hours has a sixth part, cost, and marks it as not measured, because Tiller pays for its models outside
 the market.
 
 What Sim Hours marked as missed:

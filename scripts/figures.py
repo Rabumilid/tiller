@@ -377,6 +377,11 @@ def facts() -> dict[str, object]:
     five, single = (
         [load(ROOT / run / "result.json") for run in compared[team].values()] for team in ("five", "single")
     )
+    calls = [lines(folder / "model_calls.jsonl") for folder in GRADED]
+    asked = [len(some) for some in calls]
+    reused = [sum(one["reason"] == "cache hit" for one in some) for some in calls]
+    played = [file.parent.name for file in sorted((TRACES / "practice").glob("*-live-*/result.json"))]
+    played = [name for name in played if not name.endswith("-single")]
     cost = [load(folder / "run.json")["models"]["cost_usd"] for folder in GRADED]
     priced = [one for one in markets if "cost_of_the_market_usd" in one]  # the first runs did not keep the two apart
     return {
@@ -388,6 +393,11 @@ def facts() -> dict[str, object]:
         "ordered_twice": sum(one["leads_ordered_twice"] for one in seen),
         "after_a_stop": sum(one["after_a_stop"] for one in seen),
         "opt_outs": sum(one["opt_outs"] for one in seen),
+        "graded_reused": ", ".join(str(number) for number in reused[:-1]) + f" and {reused[-1]}",
+        "graded_model_calls": ", ".join(str(number) for number in asked[:-1]) + f" and {asked[-1]}",
+        "first_evals_reused": ledger["by_run"]["evals-1223T1544"]["from_cache"],
+        "first_evals_calls": ledger["by_run"]["evals-1223T1544"]["calls"],
+        "live_reused": ", ".join(str(ledger["by_run"][name]["from_cache"]) for name in played),
         "graded_cost_low": money(min(cost), 4),
         "graded_cost_high": money(max(cost), 4),
         "tests": tests["tests"],

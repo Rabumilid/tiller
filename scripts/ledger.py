@@ -58,7 +58,7 @@ def main():
         rows = conn.execute(
             text(
                 "SELECT split_part(run_id, ':', 1) AS run, model, outcome, coalesce(tokens_in, 0) AS tokens_in,"
-                " coalesce(tokens_out, 0) AS tokens_out, coalesce(cost_usd, 0) AS cost_usd, cost_estimated, latency_s,"
+                " coalesce(tokens_out, 0) AS tokens_out, coalesce(cost_usd, 0) AS cost_usd, cost_estimated, cache_hit,"
                 " to_timestamp(ts) AS at FROM model_calls ORDER BY ts"
             )
         ).all()
@@ -67,6 +67,7 @@ def main():
         return {
             "calls": len(some),
             "failed_calls": sum(row.outcome != "ok" for row in some),
+            "from_cache": sum(row.cache_hit for row in some),
             "tokens_in": sum(row.tokens_in for row in some),
             "tokens_out": sum(row.tokens_out for row in some),
             "cost_usd": round(sum(row.cost_usd for row in some), 4),

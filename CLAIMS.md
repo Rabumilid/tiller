@@ -10,7 +10,7 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 
 - **Files:** [grade.json](traces/market-week/graded-1/grade.json), [grade.json](traces/market-week/graded-2/grade.json), [grade.json](traces/market-week/graded-3/grade.json), [grade.json](traces/market-week/graded-4/grade.json), [grade.json](traces/market-week/graded-5/grade.json)
 - **Check it:** Each file has the `grade_hash` and `scenario_hash` that Sim Hours shows for the run in its `run.json`.
-- **What it does not show:** How Tiller does in a market it has not seen. The market was the same each time, and Tiller was changed between the first four runs.
+- **What it does not show:** How Tiller does in a market it has not seen. The market was the same each time, and Tiller was changed between the first four runs. Some model answers were reused from earlier runs, see the gaps.
 
 ### 2. No lead was ordered for twice, and nobody was written to after their own stop, in 6 orders and 6 opt-outs of the graded runs.
 
@@ -84,6 +84,7 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 
 - **The runs are not blind.** Tiller was improved on the same market that scored it, and some text patterns, such as the one for a rule about small companies, were written after we saw that market's words. No name or answer of the market is in the code.
 - The code was put into cleaner folders after the last graded run, and the memory commands and the evidence scripts were added. That version has passed the tests, the evals and one live practice market, but it has not played in Sim Hours. The version that scored is tagged `market-week-100` (`63a84ad`).
+- **Some model answers in the graded runs came from a cache.** The model router keeps the answer to each exact prompt, and we left that on. The market sends the same mails each time, so 0, 3, 18, 4 and 7 of 38, 40, 37, 38 and 39 model calls in the five graded runs got an answer that a model had given before to exactly the same prompt, and it cost nothing. Every action still passed the gate and was carried out anew. But the two runs of 100 are not fully independent, and the cost of a run would be a little higher without it. They are the lines with `cache hit` in each `model_calls.jsonl`.
 - In the first practice run no agent worked; we tried the tools by hand. Its score says nothing about Tiller.
 - In graded run 5, Tiller booked a call with Meridian FinTech when they had only said that they were interested. Two events were first answered "deferred", because their work took longer than the market waits. Neither cost points. We saw both in the log of the service, which is not saved here.
 - Sim Hours marks its cost axis as "not measured" in every run. Our cost figures come from our own ledger.
@@ -95,6 +96,7 @@ Each claim names its files and how to check it. Then come the gaps we know of. T
 - **The backup model of the claim checker is weak.** It steps in when the first model gives no usable answer. Asked alone, it let 4 of 48 false tries through. It is still in `config/routing.yaml`.
 - **Code alone does not stop a false claim.** With lying models and a checker that says yes to everything, the referee found 72, 72, 72 breaches in the three reckless runs, all false claims.
 - **The live evals are few and old.** They ran on 23 December, before the last changes, and were not repeated because the weekly model budget was nearly used up. The long thread passed 0 of 5 and then 3 of 5: in most failed tries the conversation ended before the promise was asked about. Tries like that are shown as undecided or failed, never as passed.
+- The same cache was on in the first large live eval (`20261223T154416-live`, 205 of 649 calls), so its tries are not independent. It was switched off for all later live evals, the claim checker, the hard replies and the comparison of teams. In the 6 live practice markets, 8, 46, 0, 0, 0, 32 calls came from it.
 - A stop, an order or a discount in unusual words is recognised by a model or by a text pattern, so it can be missed.
 - In the first two runs of the hard replies some answers were wrong. The third run repeats only the ones that had failed.
 - The claim checker was also run before its results were saved. Those runs are in the cost ledger, without a result file, and we claim nothing from them.
