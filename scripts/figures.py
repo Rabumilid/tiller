@@ -415,8 +415,8 @@ def against_the_goal() -> str:
         rows.append(
             [
                 link(file, file.parent.name),
-                f"{run['calls']} of {goal['target']}",
-                f"{run['pilots']} of 1",
+                f"{run['calls']} (goal {goal['target']})",
+                f"{run['pilots']} (goal 1)",
                 "yes" if reached else "NO",
             ]
         )

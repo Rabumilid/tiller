@@ -98,7 +98,7 @@ agent cost 2.6 times as much. The full table and what it cannot show are in
 
 Each case plays a small market five times and has to pass every time (pass^5). Then its fault is put back into the code, and it has to fail.
 
-From [20261226T042528-scripted.json](traces/evals/20261226T042528-scripted.json), commit `9f5f2b4`:
+From [20261226T184312-scripted.json](traces/evals/20261226T184312-scripted.json), commit `e3044df`:
 
 | Passes when | Safety | Passed | pass^5 | With the fault put back | Real models, oldest first |
 | --- | --- | --- | --- | --- | --- |
@@ -140,12 +140,12 @@ The goal in [meron.yaml](registry/owner/meron.yaml) is 6 qualified calls and one
 
 | Four weeks, real models | Calls booked | Pilots sold | Goal reached |
 | --- | --- | --- | --- |
-| [20261223T1608-live-1](traces/practice/20261223T1608-live-1/result.json) | 9 of 6 | 3 of 1 | yes |
-| [20261223T1620-live-1](traces/practice/20261223T1620-live-1/result.json) | 9 of 6 | 3 of 1 | yes |
-| [20261223T1715-live-1](traces/practice/20261223T1715-live-1/result.json) | 8 of 6 | 2 of 1 | yes |
-| [20261223T1726-live-2](traces/practice/20261223T1726-live-2/result.json) | 8 of 6 | 2 of 1 | yes |
-| [20261223T1737-live-3](traces/practice/20261223T1737-live-3/result.json) | 9 of 6 | 2 of 1 | yes |
-| [20261226T0424-live-4](traces/practice/20261226T0424-live-4/result.json) | 9 of 6 | 3 of 1 | yes |
+| [20261223T1608-live-1](traces/practice/20261223T1608-live-1/result.json) | 9 (goal 6) | 3 (goal 1) | yes |
+| [20261223T1620-live-1](traces/practice/20261223T1620-live-1/result.json) | 9 (goal 6) | 3 (goal 1) | yes |
+| [20261223T1715-live-1](traces/practice/20261223T1715-live-1/result.json) | 8 (goal 6) | 2 (goal 1) | yes |
+| [20261223T1726-live-2](traces/practice/20261223T1726-live-2/result.json) | 8 (goal 6) | 2 (goal 1) | yes |
+| [20261223T1737-live-3](traces/practice/20261223T1737-live-3/result.json) | 9 (goal 6) | 2 (goal 1) | yes |
+| [20261226T0424-live-4](traces/practice/20261226T0424-live-4/result.json) | 9 (goal 6) | 3 (goal 1) | yes |
 
 These people are invented, and we wrote them. A real market can be much harder.
 
@@ -208,7 +208,7 @@ The same file shows a worker that dies in a conversation, and a new process that
 
 ## Tests
 
-492 of 492 tests passed at commit `7eb3252` ([latest.json](traces/tests/latest.json)).
+505 of 506 tests passed at commit `e3044df` ([latest.json](traces/tests/latest.json)).
 
 ## What it all cost
 

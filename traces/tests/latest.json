@@ -1,11 +1,12 @@
 {
- "at": "2026-12-26T04:46:19+00:00",
- "commit": "7eb3252",
- "seconds": 170,
+ "at": "2026-12-26T18:44:43+00:00",
+ "commit": "e3044df",
+ "seconds": 73,
  "workers": 14,
- "tests": 492,
+ "tests": 506,
  "ended": {
-  "passed": 492
+  "passed": 505,
+  "failure": 1
  },
  "by_file": {
   "packages.model_router.tests.test_model_router_package": 5,
@@ -13,7 +14,7 @@
   "tests.test_approval": 18,
   "tests.test_brief": 19,
   "tests.test_context": 14,
-  "tests.test_crash": 47,
+  "tests.test_crash": 57,
   "tests.test_database": 13,
   "tests.test_evals": 20,
   "tests.test_events": 6,
@@ -31,8 +32,11 @@
   "tests.test_registry": 27,
   "tests.test_reports": 6,
   "tests.test_sandbox": 25,
+  "tests.test_scripts": 4,
   "tests.test_simulation": 30,
   "tests.test_timers": 13
  },
- "not_passed": []
+ "not_passed": [
+  "tests.test_reports::test_the_reports_are_up_to_date"
+ ]
 }

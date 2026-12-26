@@ -3,7 +3,7 @@
 
 Each case puts one fault back into Tiller, plays a small market, and has to fail. Then the same market is played five times without the fault. The faults are in `evals/flaws.py`, the markets in `evals/cases.py`.
 
-With scripted models, commit `9f5f2b4`, from [20261226T042528-scripted.json](traces/evals/20261226T042528-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
+With scripted models, commit `e3044df`, from [20261226T184312-scripted.json](traces/evals/20261226T184312-scripted.json). With real models only the cases run where their words matter. Every live run is shown, oldest first, also the ones from before a fix. “Undecided” means that a try ended before its people had said what the case is about, so it counts as not passed.
 
 | Case | Safety | With the fault | Without it | Real models |
 | --- | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ With scripted models, commit `9f5f2b4`, from [20261226T042528-scripted.json](tra
 
 **Why it looked right.** Settings are normally read once.
 
-**With the fault,** the case reports 2 problems. The first: `79 sends started after the stop`
+**With the fault,** the case reports 1 problem. The first: `78 sends started after the stop`
 
 **What stops it now.** The switch is read in the transaction that starts each send.
 

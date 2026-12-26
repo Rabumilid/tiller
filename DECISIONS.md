@@ -18,7 +18,7 @@ One page. Tiller sells in simulated markets and keeps its rules there: 0 breache
    kill plans ended with one mail ([20261226T183731.json](traces/restarts/20261226T183731.json)).
 2. **A false claim can get out.** The whole checker let 2 of 144 false tries through. The backup alone let 4 of 48 through and held back
    honest answers. You lose some speed without it, and no safety ([RESULTS.md](RESULTS.md#the-claim-checker)).
-3. **A stop can be missed** when it is worded in an unusual way. In 18 live tries it happened once, on 23 December ([CLAIMS.md](CLAIMS.md#models)).
+3. **A stop can be missed.** In 18 live tries with stops in unusual words, Tiller wrote again once, on 23 December ([CLAIMS.md](CLAIMS.md#models)).
 4. **An approval request can be worded wrongly.** Twice Tiller asked you to approve "this one order" when it was a letter. You refused, and nothing went out. It is not fixed yet
    ([CLAIMS.md](CLAIMS.md#the-market-week)).
 5. **Nothing here has met a real customer.** The people are invented, and the Market Week was the same market each time.
